@@ -15,11 +15,11 @@ export default function Chip({ children, active, size = 'md', onClick }: ChipPro
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        'pressable shrink-0 rounded-full border font-semibold transition',
-        size === 'sm' ? 'px-3 py-1.5 text-[12.5px]' : 'px-3.5 py-2 text-[13.5px]',
+        'pressable shrink-0 rounded-[10px] font-semibold transition-colors duration-200',
+        size === 'sm' ? 'px-3 py-1.5 text-[13px]' : 'px-3.5 py-2 text-[14px]',
         active
-          ? 'border-brand-500 bg-brand-500 text-white'
-          : 'border-ink-200 bg-white text-ink-700 active:bg-ink-50',
+          ? 'bg-ink-900 text-paper'
+          : 'bg-white text-ink-700 ring-1 ring-inset ring-ink-200 hover:bg-ink-50 active:bg-ink-100',
       )}
     >
       {children}

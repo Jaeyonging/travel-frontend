@@ -6,11 +6,13 @@ export interface EmptyStateProps {
   title: string
   description?: ReactNode
   action?: ReactNode
+  /** 아래에 다른 내용이 이어질 때 세로 여백을 줄임 */
+  compact?: boolean
 }
 
-export default function EmptyState({ icon = 'search', title, description, action }: EmptyStateProps) {
+export default function EmptyState({ icon = 'search', title, description, action, compact }: EmptyStateProps) {
   return (
-    <div className="px-8 py-20 text-center">
+    <div className={compact ? 'px-8 pb-8 pt-10 text-center' : 'px-8 py-20 text-center'}>
       <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-ink-50 text-ink-300">
         <Icon name={icon} size={28} />
       </span>

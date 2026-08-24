@@ -4,33 +4,46 @@ export default {
   theme: {
     extend: {
       colors: {
+        /* 종이 바탕 — 순백 대신 따뜻한 오프화이트 */
+        paper: '#f7f5ef',
+        /* 잉크 — 따뜻한 기운의 회색 한 계열만 */
         ink: {
-          900: '#14171c',
-          800: '#232830',
-          700: '#3a4049',
-          500: '#6e7683',
-          300: '#a6acb6',
-          200: '#d6d9de',
-          100: '#e9ebef',
-          50: '#f5f6f8',
+          900: '#1b1f1a',
+          800: '#2f3530',
+          700: '#4b524c',
+          500: '#6f766f',
+          300: '#9aa19a',
+          200: '#d3d0c6',
+          100: '#e6e3d9',
+          50: '#efece4',
         },
+        /* 숲 — 포인트 1색 */
         brand: {
-          50: '#e9f6f6',
-          100: '#cdeaea',
-          200: '#a3d8da',
-          300: '#6fbdc0',
-          400: '#3a9ba3',
-          500: '#0e7c86',
-          600: '#0a6470',
-          700: '#084f5a',
-          900: '#04333c',
+          50: '#e9efe9',
+          100: '#d4e2d8',
+          200: '#b0cbb9',
+          300: '#7fae93',
+          400: '#3f7a63',
+          500: '#1b4d3c',
+          600: '#16402f',
+          700: '#103023',
+          900: '#0a1f16',
+        },
+        /* 앰버 — 강조(별점·추천·번호)에만 조금 */
+        amber: {
+          50: '#faf2e3',
+          100: '#f3e4cd',
+          300: '#e3bd7f',
+          500: '#c9852b',
+          600: '#a86c1f',
+          700: '#85541a',
         },
         coral: {
-          50: '#fff2ee',
-          100: '#ffe0d6',
-          300: '#ffa789',
-          500: '#ff6b4a',
-          600: '#e8543a',
+          50: '#fff1f1',
+          100: '#ffdede',
+          300: '#ff8a8a',
+          500: '#f04452',
+          600: '#d6323f',
         },
         sand: {
           50: '#fbf8f3',
@@ -41,6 +54,7 @@ export default {
         },
       },
       fontFamily: {
+        display: ['Paperlogy', 'Wanted Sans Variable', 'Wanted Sans', 'Apple SD Gothic Neo', 'sans-serif'],
         sans: [
           'Wanted Sans Variable',
           'Wanted Sans',
@@ -52,9 +66,9 @@ export default {
         ],
       },
       boxShadow: {
-        card: '0 1px 2px rgba(20,23,28,.04), 0 6px 20px -14px rgba(20,23,28,.35)',
-        sheet: '0 -8px 40px -12px rgba(20,23,28,.22)',
-        app: '0 0 80px rgba(20,23,28,.10)',
+        card: '0 1px 2px rgba(27,31,26,.04), 0 6px 20px -12px rgba(27,31,26,.22)',
+        sheet: '0 -8px 40px -12px rgba(27,31,26,.22)',
+        app: '0 0 80px rgba(27,31,26,.10)',
       },
       transitionTimingFunction: {
         spring: 'cubic-bezier(.22,1,.36,1)',

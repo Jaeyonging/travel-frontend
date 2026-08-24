@@ -1,14 +1,14 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Icon from '@/components/icon'
-import MockMap from '@/components/map'
+import TripMap from '@/components/map'
 import { Button, Chip, EmptyState, StatRow } from '@/components/ui'
 import { TopBar } from '@/components/layout'
 import { useToast } from '@/components/feedback'
 import { PlaceDetailSheet, PlaceRow } from '@/features/places'
-import { CATEGORY_META, DAY_COLORS } from '@/lib/constants'
+import { CATEGORY_META } from '@/lib/constants'
 import { formatMinutes } from '@/lib/format'
-import { useCandidates } from '@/store'
+import { useCandidates, useCatalog } from '@/store'
 import { ROUTES } from '@/app/routes'
 import type { Place, PlaceCategory } from '@/types'
 
@@ -27,6 +27,7 @@ export default function SavedPage() {
   const navigate = useNavigate()
   const toast = useToast()
   const { candidates, toggleCandidate } = useCandidates()
+  const { regions, places } = useCatalog()
 
   const [filter, setFilter] = useState<SavedFilter>('all')
   const [detail, setDetail] = useState<Place | null>(null)
@@ -35,6 +36,17 @@ export default function SavedPage() {
   const list = candidates.filter((p) =>
     filter === 'all' ? true : filter === 'sns' ? p.source === 'sns' : p.category === filter,
   )
+
+  // 지도 마커는 아래 목록과 같은 순서·번호로, 색은 권역별
+  const regionColor = (regionId: string) =>
+    regions.find((r) => r.id === regionId)?.color ?? '#1f5f4a'
+  const markers = list.map((place, i) => ({
+    place,
+    index: i + 1,
+    color: regionColor(place.regionId),
+    active: detail?.id === place.id,
+  }))
+  const legend = regions.filter((r) => list.some((p) => p.regionId === r.id))
 
   const stats = useMemo(() => {
     const stayMinutes = candidates.reduce((sum, p) => sum + p.stayMinutes, 0)
@@ -45,11 +57,21 @@ export default function SavedPage() {
     }
   }, [candidates])
 
+  // 빈 상태에서 바로 담아볼 수 있는 실사진 장소 (관광지 우선)
+  const starters = useMemo(
+    () =>
+      places
+        .filter((p) => p.image.startsWith('http') && p.category === 'attraction')
+        .slice(0, 4),
+    [places],
+  )
+
   if (candidates.length === 0) {
     return (
       <div>
         <TopBar title="담은 곳" />
         <EmptyState
+          compact={starters.length > 0}
           icon="bookmark"
           title="아직 담은 곳이 없어요"
           description={
@@ -65,6 +87,39 @@ export default function SavedPage() {
             </Button>
           }
         />
+        {starters.length > 0 && (
+          <section className="border-t border-ink-100 pb-6 pt-5">
+            <div className="flex items-end justify-between px-5">
+              <div>
+                <h2 className="text-[16px] font-bold tracking-tight">먼저 담아볼 만한 곳</h2>
+                <p className="mt-1 text-[12.5px] text-ink-500">링크 없이도 바로 담을 수 있어요</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate(ROUTES.explore)}
+                className="pressable flex items-center gap-0.5 text-[13px] font-semibold text-brand-600"
+              >
+                탐색 <Icon name="chevron-right" size={14} strokeWidth={2.2} />
+              </button>
+            </div>
+            <ul className="mt-2 divide-y divide-ink-100">
+              {starters.map((place) => (
+                <li key={place.id}>
+                  <PlaceRow
+                    place={place}
+                    saved={false}
+                    onToggle={() => {
+                      toggleCandidate(place.id)
+                      toast('담은 곳에 추가했어요', 'success')
+                    }}
+                    onOpen={() => setDetail(place)}
+                  />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        <PlaceDetailSheet place={detail} onClose={() => setDetail(null)} />
       </div>
     )
   }
@@ -85,33 +140,27 @@ export default function SavedPage() {
         }
       />
 
-      {showMap && (
+      {showMap && list.length > 0 && (
         <div className="relative">
-          <MockMap
-            markers={candidates.map((place, i) => ({
-              place,
-              index: i + 1,
-              color: place.city === '속초' ? DAY_COLORS[1] : DAY_COLORS[0],
-              active: detail?.id === place.id,
-            }))}
-            height={260}
-            showLabels={false}
-            onSelect={(id) => setDetail(candidates.find((p) => p.id === id) ?? null)}
+          <TripMap
+            markers={markers}
+            height={300}
+            showLabels
+            onSelect={(id) => setDetail(list.find((p) => p.id === id) ?? null)}
           />
-          <div className="absolute bottom-3 left-3 flex gap-1.5">
-            {[
-              [DAY_COLORS[0], '강릉 권역'],
-              [DAY_COLORS[1], '속초 권역'],
-            ].map(([color, label]) => (
-              <span
-                key={label}
-                className="flex items-center gap-1 rounded-full bg-white/90 px-2 py-1 text-[10.5px] font-bold text-ink-700 backdrop-blur"
-              >
-                <span className="h-2 w-2 rounded-full" style={{ background: color }} />
-                {label}
-              </span>
-            ))}
-          </div>
+          {legend.length > 1 && (
+            <div className="absolute bottom-3 left-3 flex flex-wrap gap-1.5">
+              {legend.map((r) => (
+                <span
+                  key={r.id}
+                  className="flex items-center gap-1 rounded-full bg-white/90 px-2 py-1 text-[10.5px] font-bold text-ink-700 backdrop-blur"
+                >
+                  <span className="h-2 w-2 rounded-full" style={{ background: r.color }} />
+                  {r.name}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
       )}
 

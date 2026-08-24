@@ -19,8 +19,7 @@ export default function BottomTabBar({ hidden = false, savedCount = 0 }: BottomT
     >
       <div className="relative">
         {/* 유리처럼 비치는 배경 레이어 */}
-        <div className="absolute inset-0 rounded-t-[26px] border-t border-white/60 bg-white/[0.94] shadow-[0_-10px_34px_-14px_rgba(20,23,28,.30)] backdrop-blur-md" />
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-px rounded-t-[26px] bg-gradient-to-r from-transparent via-ink-200/70 to-transparent" />
+        <div className="absolute inset-0 border-t border-ink-200 bg-paper/95 backdrop-blur-md" />
 
         <div className="relative flex h-[68px] items-stretch">
           {TABS.map((tab) =>
@@ -50,21 +49,11 @@ function PrimaryTab({ tab }: { tab: TabItem }) {
     >
       {({ isActive }) => (
         <>
-          {/* 활성일 때 은은하게 퍼지는 빛 */}
-          <span
-            className={cn(
-              'pointer-events-none absolute left-1/2 top-1.5 h-12 w-12 -translate-x-1/2 rounded-full bg-brand-400 blur-xl transition-opacity duration-500',
-              isActive ? 'opacity-40' : 'opacity-0',
-            )}
-          />
           <span
             key={isActive ? 'on' : 'off'}
             className={cn(
-              'pressable-sm relative -mt-1.5 grid h-[46px] w-[46px] place-items-center rounded-[18px] text-white transition-all duration-300 ease-spring',
-              'bg-gradient-to-br from-brand-400 to-brand-600',
-              isActive
-                ? 'scale-100 shadow-[0_8px_18px_-6px_rgba(14,124,134,.65)] ring-[3px] ring-white/90'
-                : 'scale-[0.92] opacity-[0.88] shadow-[0_4px_10px_-4px_rgba(20,23,28,.35)]',
+              'pressable-sm relative grid h-9 w-9 place-items-center rounded-xl transition-colors duration-200',
+              isActive ? 'bg-brand-500 text-paper' : 'text-ink-300',
             )}
           >
             <Icon name={tab.icon} size={22} strokeWidth={2.1} />
@@ -72,7 +61,7 @@ function PrimaryTab({ tab }: { tab: TabItem }) {
           <span
             className={cn(
               'relative text-[9.5px] transition-colors duration-200',
-              isActive ? 'font-extrabold text-brand-600' : 'font-semibold text-ink-300',
+              isActive ? 'font-bold text-brand-600' : 'font-semibold text-ink-300',
             )}
           >
             {tab.label}
@@ -90,7 +79,7 @@ function SideTab({ tab, badge }: { tab: TabItem; badge: number }) {
       to={tab.to}
       className={({ isActive }) =>
         cn(
-          'pressable-sm flex flex-1 flex-col items-center justify-center gap-[3px] transition-colors duration-200',
+          'pressable-sm relative flex flex-1 flex-col items-center justify-center gap-[3px] transition-colors duration-200',
           isActive ? 'text-brand-600' : 'text-ink-300',
         )
       }
@@ -98,9 +87,16 @@ function SideTab({ tab, badge }: { tab: TabItem; badge: number }) {
       {({ isActive }) => (
         <>
           <span
+            aria-hidden
             className={cn(
-              'relative grid h-8 w-[52px] place-items-center rounded-full transition-all duration-300 ease-spring',
-              isActive ? 'bg-brand-50' : 'bg-transparent',
+              'absolute inset-x-5 top-0 h-[2px] origin-center rounded-b bg-brand-500 transition-transform duration-300 ease-spring',
+              isActive ? 'scale-x-100' : 'scale-x-0',
+            )}
+          />
+          <span
+            className={cn(
+              'relative grid h-8 w-[52px] place-items-center transition-all duration-300 ease-spring',
+              isActive ? 'text-brand-600' : '',
             )}
           >
             <span key={isActive ? 'on' : 'off'} className={cn(isActive && 'animate-tab-pop')}>
@@ -109,7 +105,7 @@ function SideTab({ tab, badge }: { tab: TabItem; badge: number }) {
             {badge > 0 && (
               <span
                 key={badge}
-                className="absolute right-2 top-0 grid h-[15px] min-w-[15px] animate-badge-pop place-items-center rounded-full bg-coral-500 px-1 text-[9px] font-bold text-white ring-2 ring-white"
+                className="absolute right-2 top-0 grid h-[15px] min-w-[15px] animate-badge-pop place-items-center rounded-full bg-amber-500 px-1 text-[9px] font-bold text-white ring-2 ring-paper"
               >
                 {badge}
               </span>

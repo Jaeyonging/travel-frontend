@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import Icon from '@/components/icon'
+import { useReveal } from '@/hooks/useReveal'
 import { cn } from '@/lib/cn'
 
 export interface SectionProps {
@@ -20,23 +21,25 @@ export default function Section({
   children,
   className,
 }: SectionProps) {
+  const { ref, shown } = useReveal<HTMLElement>()
   return (
-    <section className={cn('py-6', className)}>
-      <div className="mb-3 flex items-end justify-between gap-3 px-5">
-        <div>
-          <h2 className="text-[17px] font-extrabold leading-tight tracking-tight">{title}</h2>
-          {desc && <p className="mt-1 text-[12.5px] leading-snug text-ink-500">{desc}</p>}
+    <section ref={ref} className={cn('reveal py-7', shown && 'reveal-in', className)}>
+      <div className="mb-3 px-5">
+        <div className="flex items-center gap-3">
+          <h2 className="shrink-0 text-[19px] font-extrabold leading-tight text-ink-900 min-[380px]:text-[20px]">{title}</h2>
+          <span aria-hidden className="h-px flex-1 bg-ink-200" />
+          {action && (
+            <button
+              type="button"
+              onClick={onAction}
+              className="pressable flex shrink-0 items-center gap-0.5 text-[13px] font-semibold text-brand-600"
+            >
+              {action}
+              <Icon name="chevron-right" size={14} strokeWidth={2.2} />
+            </button>
+          )}
         </div>
-        {action && (
-          <button
-            type="button"
-            onClick={onAction}
-            className="pressable flex shrink-0 items-center gap-0.5 text-[12.5px] font-bold text-ink-500"
-          >
-            {action}
-            <Icon name="chevron-right" size={14} strokeWidth={2.2} />
-          </button>
-        )}
+        {desc && <p className="mt-1.5 text-[13px] leading-snug text-ink-500">{desc}</p>}
       </div>
       {children}
     </section>

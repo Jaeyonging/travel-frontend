@@ -16,19 +16,19 @@ export default function AppShell() {
   const fullscreen = isFullscreenRoute(pathname)
 
   return (
-    <div className="flex min-h-screen justify-center bg-ink-100">
-      <div className="pointer-events-none fixed inset-0 hidden bg-[radial-gradient(120%_80%_at_50%_-10%,#cdeaea_0%,#e9ebef_45%,#e9ebef_100%)] lg:block" />
-
-      <div className="relative flex w-full max-w-[480px] flex-col bg-white shadow-app">
+    <div className="flex min-h-screen justify-center bg-ink-50">
+      <div className="relative flex w-full max-w-[480px] flex-col bg-paper lg:shadow-app">
         <OfflineBanner />
 
         <PageTransition
           pathname={pathname}
           className={cn('flex-1', fullscreen ? 'pb-6' : 'pb-[82px]')}
         >
-          <ErrorBoundary resetKey={pathname}>
-            <Outlet />
-          </ErrorBoundary>
+          <main id="main">
+            <ErrorBoundary resetKey={pathname}>
+              <Outlet />
+            </ErrorBoundary>
+          </main>
         </PageTransition>
 
         <BottomTabBar hidden={fullscreen} savedCount={candidateIds.length} />

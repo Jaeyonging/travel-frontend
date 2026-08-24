@@ -15,7 +15,7 @@ export default function FestivalCarousel({ festivals }: { festivals: Festival[] 
             className="h-[120px] w-full rounded-2xl"
           >
             {festival.matchedDate && (
-              <span className="absolute left-2 top-2 rounded-md bg-coral-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
+              <span className="absolute left-2 top-2 rounded-md bg-amber-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
                 여행 기간과 겹쳐요
               </span>
             )}

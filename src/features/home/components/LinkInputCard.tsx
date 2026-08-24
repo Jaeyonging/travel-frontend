@@ -1,9 +1,13 @@
 import { useState } from 'react'
 import Icon from '@/components/icon'
+import Photo from '@/components/photo'
 import { Button } from '@/components/ui'
-import type { SnsContent } from '@/types'
+import { sceneOfPlace } from '@/lib/scene'
+import type { Place, SnsContent } from '@/types'
 
 export interface LinkInputCardProps {
+  /** 표지 사진으로 쓸 대표 명소 (없으면 일러스트) */
+  cover?: Place
   samples: SnsContent[]
   onAnalyze: (url: string) => void
   onPasteFallback: () => string
@@ -12,6 +16,7 @@ export interface LinkInputCardProps {
 
 /** 홈 최상단 — SNS 링크 입력 히어로 */
 export default function LinkInputCard({
+  cover,
   samples,
   onAnalyze,
   onPasteFallback,
@@ -29,33 +34,47 @@ export default function LinkInputCard({
     } catch {
       /* 클립보드 권한 없음 — 예시 링크로 대체 */
     }
-    setUrl(onPasteFallback())
-    onToast('예시 링크를 넣었어요')
+    const fallback = onPasteFallback()
+    setUrl(fallback)
+    onToast(fallback ? '예시 링크를 넣었어요' : '클립보드를 읽지 못했어요. 링크를 직접 붙여넣어 주세요')
   }
 
   return (
-    <section className="relative overflow-hidden bg-brand-600 px-5 pb-6 pt-6 text-white">
-      <div className="pointer-events-none absolute -right-16 -top-10 h-48 w-48 rounded-full bg-brand-400/40 blur-2xl" />
-      <div className="pointer-events-none absolute -bottom-20 left-4 h-40 w-40 rounded-full bg-coral-500/25 blur-2xl" />
-
+    <section className="pb-6">
+      {/* 풀블리드 실사진 표지 */}
       <div className="relative">
-        <p className="text-[12.5px] font-bold text-brand-100">2025~2026 강원 방문의 해</p>
-        <h1 className="mt-1.5 text-[24px] font-extrabold leading-[1.32] tracking-tight">
-          SNS에서 본 그곳,
-          <br />
-          링크만 붙여넣으면 일정이 돼요
-        </h1>
+        {cover ? (
+          <Photo seed={cover.id} src={cover.image} width={800} alt={cover.name} kind={sceneOfPlace(cover)} className="h-[300px] w-full" />
+        ) : (
+          <Photo seed="hero" kind="mountain" mood="day" className="h-[300px] w-full" />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-ink-900/80 via-ink-900/20 to-ink-900/10" />
+        <div className="absolute inset-x-0 bottom-0 px-5 pb-16">
+          <h1 className="text-[30px] font-extrabold leading-[1.18] tracking-[-0.02em] text-paper min-[380px]:text-[33px]">
+            영상 속 강원도를
+            <br />
+            일정으로.
+          </h1>
+          <p className="mt-2.5 max-w-[30ch] text-[13.5px] leading-relaxed text-paper/80">
+            유튜브 링크 하나면 영상 속 장소를 찾아 담고, 실제 이동 시간으로 일정까지 짜 드려요.
+          </p>
+        </div>
+        {cover && (
+          <p className="absolute right-4 top-3 text-[10px] font-semibold text-paper/60">{cover.name} · 한국관광공사</p>
+        )}
+      </div>
 
-        <div className="mt-4 rounded-2xl bg-white p-2 shadow-lg">
+      <div className="relative -mt-10 px-5">
+        <div className="rounded-[18px] bg-white p-2 shadow-[0_14px_36px_-16px_rgba(27,31,26,.4)] ring-1 ring-ink-900/5">
           <div className="flex items-center gap-2 px-2">
-            <Icon name="link" size={18} className="shrink-0 text-ink-300" />
+            <Icon name="link" size={20} className="shrink-0 text-brand-500" />
             <input
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && onAnalyze(url)}
-              placeholder="유튜브 · 인스타 링크 붙여넣기"
-              aria-label="SNS 링크"
-              className="h-11 w-full bg-transparent text-[14px] text-ink-900 outline-none placeholder:text-ink-300"
+              placeholder="https://youtube.com/..."
+              aria-label="유튜브 링크"
+              className="h-12 w-full bg-transparent text-[15px] text-ink-900 outline-none placeholder:text-ink-300"
             />
             {url ? (
               <button
@@ -70,7 +89,7 @@ export default function LinkInputCard({
               <button
                 type="button"
                 onClick={handlePaste}
-                className="pressable shrink-0 rounded-lg bg-ink-50 px-2.5 py-1.5 text-[12px] font-bold text-ink-700"
+                className="pressable shrink-0 rounded-[10px] bg-ink-50 px-3 py-2 text-[13px] font-bold text-ink-700"
               >
                 붙여넣기
               </button>
@@ -78,8 +97,8 @@ export default function LinkInputCard({
           </div>
 
           <Button size="lg" full className="mt-2" onClick={() => onAnalyze(url)}>
-            <Icon name="sparkle" size={17} strokeWidth={2.2} />
-            여행지 찾아내기
+            <Icon name="sparkle" size={18} strokeWidth={2.2} />
+            영상 속 여행지 찾기
           </Button>
         </div>
 
@@ -89,7 +108,7 @@ export default function LinkInputCard({
               key={sample.id}
               type="button"
               onClick={() => onAnalyze(sample.url)}
-              className="pressable flex shrink-0 items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-[12px] font-semibold backdrop-blur"
+              className="pressable flex shrink-0 items-center gap-1.5 rounded-[10px] bg-white px-3 py-1.5 text-[12px] font-semibold text-ink-700 ring-1 ring-inset ring-ink-200"
             >
               <Icon name={sample.platform === 'youtube' ? 'play' : 'instagram'} size={12} />
               {sample.title.slice(0, 12)}…

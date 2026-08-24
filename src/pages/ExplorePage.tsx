@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import Icon from '@/components/icon'
 import { Button, Chip, EmptyState } from '@/components/ui'
 import { useToast } from '@/components/feedback'
-import { PlaceDetailSheet, PlaceRow, usePlaceFilter, type CategoryFilter } from '@/features/places'
+import { PlaceDetailSheet, PlaceRow, PlaceRowSkeleton, usePlaceFilter, type CategoryFilter } from '@/features/places'
 import { CATEGORY_META, CATEGORY_ORDER } from '@/lib/constants'
 import { cn } from '@/lib/cn'
 import { useCandidates, useCatalog } from '@/store'
@@ -16,9 +16,9 @@ const CATEGORY_FILTERS: { id: CategoryFilter; label: string }[] = [
 ]
 
 const SORTS = [
-  { id: 'rating', label: '평점순' },
-  { id: 'review', label: '리뷰순' },
-  { id: 'sns', label: 'SNS 언급순' },
+  { id: 'recommend', label: '추천순' },
+  { id: 'name', label: '이름순' },
+  { id: 'sns', label: 'SNS 추출순' },
 ] as const
 
 export default function ExplorePage() {
@@ -31,11 +31,27 @@ export default function ExplorePage() {
   const filter = usePlaceFilter(places, state?.regionId ?? 'east-coast')
   const [detail, setDetail] = useState<Place | null>(null)
 
-  // 전체 카탈로그가 수천 곳이라 한 번에 다 그리지 않고 나눠서 렌더링
+  // 전체 카탈로그가 수천 곳이라 한 번에 다 그리지 않고,
+  // 목록 끝 감지(IntersectionObserver)로 스크롤에 따라 이어서 렌더링
   const PAGE_SIZE = 40
   const [limit, setLimit] = useState(PAGE_SIZE)
   useEffect(() => setLimit(PAGE_SIZE), [filter.result])
   const visiblePlaces = filter.result.slice(0, limit)
+
+  const sentinelRef = useCallback((el: HTMLDivElement | null) => {
+    observerRef.current?.disconnect()
+    if (!el) return
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) setLimit((prev) => prev + PAGE_SIZE)
+      },
+      { rootMargin: '800px 0px' }, // 끝에 닿기 전에 미리 로드
+    )
+    io.observe(el)
+    observerRef.current = io
+  }, [])
+  const observerRef = useRef<IntersectionObserver | null>(null)
+  useEffect(() => () => observerRef.current?.disconnect(), [])
 
   const handleToggle = (place: Place) => {
     const wasSaved = isCandidate(place.id)
@@ -45,9 +61,9 @@ export default function ExplorePage() {
 
   return (
     <div>
-      <header className="sticky top-0 z-30 bg-white/95 pt-3 backdrop-blur-md">
+      <header className="sticky top-0 z-30 bg-paper/95 pt-3 backdrop-blur-md">
         <div className="px-5">
-          <div className="flex items-center gap-2 rounded-2xl bg-ink-50 px-3.5">
+          <div className="flex items-center gap-2 rounded-2xl bg-white px-3.5 ring-1 ring-inset ring-ink-200">
             <Icon name="search" size={18} className="text-ink-300" />
             <input
               value={filter.query}
@@ -137,10 +153,8 @@ export default function ExplorePage() {
             ))}
           </ul>
           {filter.result.length > limit && (
-            <div className="px-5 py-4">
-              <Button variant="outline" size="lg" full onClick={() => setLimit(limit + PAGE_SIZE)}>
-                더 보기 ({limit}/{filter.result.length})
-              </Button>
+            <div ref={sentinelRef} className="border-t border-ink-100">
+              <PlaceRowSkeleton rows={3} />
             </div>
           )}
         </>
@@ -156,7 +170,7 @@ export default function ExplorePage() {
 
       <div className="px-5 pb-6 pt-4">
         <p className="text-[11.5px] leading-relaxed text-ink-300">
-          목록은 한국관광공사 지역기반 관광정보 조회 API 결과를 가정한 목업 데이터입니다.
+          한국관광공사 국문관광정보 서비스 OpenAPI에 등록된 강원도 장소예요. 매일 자정에 새로 받아옵니다.
         </p>
       </div>
 

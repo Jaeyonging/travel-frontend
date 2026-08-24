@@ -12,7 +12,7 @@ import {
   VerificationSummary,
   useSnsAnalysis,
 } from '@/features/sns'
-import { useCandidates, useCatalog } from '@/store'
+import { useCandidates } from '@/store'
 import { ROUTES } from '@/app/routes'
 import type { Place } from '@/types'
 
@@ -21,10 +21,9 @@ export default function ExtractResultPage() {
   const { state } = useLocation() as { state?: { url?: string } }
   const toast = useToast()
 
-  const { snsContents } = useCatalog()
   const { candidateIds, isCandidate, toggleCandidate, addCandidates } = useCandidates()
 
-  const url = state?.url ?? snsContents[0]?.url ?? ''
+  const url = state?.url ?? ''
   const analysis = useSnsAnalysis(url)
   const [detail, setDetail] = useState<Place | null>(null)
   const [scopeOpen, setScopeOpen] = useState(false)
@@ -81,18 +80,21 @@ export default function ExtractResultPage() {
     navigate(ROUTES.planNew, { state: scope === 'found' ? { placeIds: foundIds } : undefined })
   }
 
+  // 메인 흐름: 찾은 장소를 담고 바로 일정 만들기 (담아둔 곳이 더 있으면 범위만 물어본다)
   const handlePrimary = () => {
-    if (notAdded.length > 0) {
-      addCandidates(foundIds)
-      toast(`${notAdded.length}곳을 담았어요`)
-      return
-    }
-    // 담아둔 장소가 더 있으면 어떤 범위로 만들지 물어봅니다
     if (otherSavedCount > 0) {
       setScopeOpen(true)
       return
     }
     goToPlan('found')
+  }
+  const handleSaveOnly = () => {
+    if (notAdded.length === 0) {
+      navigate(ROUTES.saved)
+      return
+    }
+    addCandidates(foundIds)
+    toast(`${notAdded.length}곳을 담았어요`, 'success')
   }
 
   return (
@@ -109,6 +111,20 @@ export default function ExtractResultPage() {
           보여드려요.
         </p>
       </div>
+
+      {places.length === 0 && (
+        <div className="mx-5 mt-4 rounded-2xl bg-sand-100 p-4">
+          <p className="text-[13.5px] font-extrabold text-sand-700">영상에서 장소 이름을 찾지 못했어요</p>
+          <p className="mt-1 text-[12px] leading-relaxed text-sand-700">
+            설명글에 장소 이름이 없거나, 관광공사 카탈로그에 없는 가게일 수 있어요. 탐색에서 직접 담거나 다른
+            영상으로 시도해 보세요.
+          </p>
+          <div className="mt-3 flex gap-2">
+            <Button size="md" onClick={() => navigate(ROUTES.explore)}>탐색에서 담기</Button>
+            <Button size="md" variant="outline" onClick={() => navigate(ROUTES.home)}>다른 링크</Button>
+          </div>
+        </div>
+      )}
 
       <ul className="mt-4">
         {places.map((place) => (
@@ -137,19 +153,16 @@ export default function ExtractResultPage() {
         </p>
       </div>
 
-      <div className="sticky bottom-0 z-40 flex gap-2 border-t border-ink-100 bg-white px-5 py-3 pb-safe">
-        <Button
-          variant="outline"
-          size="lg"
-          className="shrink-0"
-          onClick={() => navigate(ROUTES.saved)}
-        >
-          담은 곳
-        </Button>
-        <Button size="lg" full onClick={handlePrimary}>
-          {notAdded.length ? `${notAdded.length}곳 모두 담기` : '이 장소들로 일정 만들기'}
-        </Button>
-      </div>
+      {places.length > 0 && (
+        <div className="sticky bottom-0 z-40 flex gap-2 border-t border-ink-100 bg-white px-5 py-3 pb-safe">
+          <Button variant="outline" size="lg" className="shrink-0" onClick={handleSaveOnly}>
+            {notAdded.length ? '담기만' : '담은 곳'}
+          </Button>
+          <Button size="lg" full onClick={handlePrimary}>
+            이 {places.length}곳으로 일정 만들기
+          </Button>
+        </div>
+      )}
 
       <PlanScopeSheet
         open={scopeOpen}
