@@ -1,5 +1,7 @@
 import type {
   AuthResponse,
+  ServerUserState,
+  ServerUserStateInput,
   BootstrapData,
   GenerateItineraryInput,
   GenerateItineraryResult,
@@ -33,7 +35,14 @@ export const api = {
 
   generateItinerary: (input: GenerateItineraryInput): Promise<GenerateItineraryResult> => {
     throwIfSimulated()
-    return post('/api/itinerary/generate', input)
+    // 로그인돼 있으면 토큰을 같이 보내 일정 소유자를 기록한다 (삭제 권한)
+    let token: string | null = null
+    try { token = JSON.parse(window.localStorage.getItem('gp:auth') || 'null')?.token ?? null } catch { /* 무시 */ }
+    return request('/api/itinerary/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify(input),
+    })
   },
 
   /** 읽음 처리 — 화면은 낙관적으로 먼저 갱신하고 서버에는 비동기로 반영 */
@@ -43,11 +52,34 @@ export const api = {
   markAllNotificationsRead: (): Promise<{ ok: boolean }> =>
     post('/api/notifications/read-all', {}),
 
+  /** 저장된 일정 단건 (기기에 없을 때 — 새로고침/공유 링크) */
+  getTrip: (id: string): Promise<GenerateItineraryResult> => request(`/api/trips/${encodeURIComponent(id)}`),
+
+  /** 일정 삭제 (WAF가 DELETE를 막아 POST 사용) */
+  deleteTrip: (id: string, token?: string | null): Promise<{ ok: boolean }> =>
+    request(`/api/trips/${encodeURIComponent(id)}/delete`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: '{}',
+    }),
+
   /** 게스트(체험) 계정 — 24시간 유효 */
   loginGuest: (): Promise<AuthResponse> => post('/api/auth/guest', {}),
 
   /** 카카오 인가코드 → JWT */
   loginKakao: (code: string): Promise<AuthResponse> => post('/api/auth/kakao', { code }),
+
+  /** 계정 상태 조회 — 없으면 null */
+  getMyState: (token: string): Promise<ServerUserState | null> =>
+    request('/api/me/state', { headers: { Authorization: `Bearer ${token}` } }),
+
+  /** 계정 상태 저장 (클라이언트가 병합한 최종본) */
+  saveMyState: (token: string, state: ServerUserStateInput): Promise<{ ok: boolean }> =>
+    request('/api/me/state', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(state),
+    }),
 
   /** 세션 유효성 확인 (토큰 만료 시 401) */
   me: (token: string): Promise<{ id: number; nickname: string; profile_image: string | null }> =>

@@ -1,7 +1,9 @@
-import { createContext, useCallback, useMemo, useState, type ReactNode } from 'react'
-import { ErrorState, LoadingScreen } from '@/components/feedback'
+import { createContext, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { BootSplash, ErrorState } from '@/components/feedback'
 import { api } from '@/lib/api'
 import { useAsync } from '@/hooks/useAsync'
+import { useAuth } from '@/features/auth'
+import { useRef } from 'react'
 import type {
   AppNotification,
   BootstrapData,
@@ -12,18 +14,19 @@ import type {
   SnsContent,
   TripCondition,
 } from '@/types'
-import { DEFAULT_CONDITION, INITIAL_ANALYZED_IDS, INITIAL_CANDIDATE_IDS } from './defaults'
+import { DEFAULT_CONDITION } from './defaults'
 
 export interface AppStoreValue {
-  /** 카탈로그 (서버 /api/bootstrap 응답) */
+  /** 공용 카탈로그 (서버 /api/bootstrap 응답 — 공공데이터) */
   places: Place[]
   regions: Region[]
   festivals: Festival[]
+  /** 이 기기에서 분석한 SNS 콘텐츠 */
   snsContents: SnsContent[]
-  /** 권역별로 준비된 일정 전부 */
+  /** 이 기기에서 만든 일정 전부 */
   itineraries: Itinerary[]
-  /** 홈과 MY에서 대표로 보여주는 여행 */
-  itinerary: Itinerary
+  /** 홈과 MY에서 대표로 보여주는 여행 (가장 최근 저장한 일정, 없으면 null) */
+  itinerary: Itinerary | null
 
   /** 사용자 상태 */
   candidateIds: string[]
@@ -33,7 +36,7 @@ export interface AppStoreValue {
   excludedPlaceIds: string[]
   notifications: AppNotification[]
   unreadCount: number
-  /** 저장한 여행 id 목록 */
+  /** 저장한 여행 id 목록 (최근 것이 앞) */
   savedTripIds: string[]
   /** 사용자가 직접 바꾼 Day별 장소 순서. 키는 `${일정id}-${day}` */
   dayOrders: Record<string, string[]>
@@ -43,8 +46,11 @@ export interface AppStoreValue {
   isCandidate: (id: string) => boolean
   toggleCandidate: (id: string) => void
   removeCandidate: (id: string) => void
+  removeCandidates: (ids: string[]) => void
   addCandidates: (ids: string[]) => void
   markAnalyzed: (id: string) => void
+  addSnsContent: (content: SnsContent) => void
+  addItinerary: (itinerary: Itinerary) => void
   setCondition: (condition: TripCondition) => void
   toggleExcluded: (id: string) => void
   markNotificationRead: (id: string) => void
@@ -52,85 +58,292 @@ export interface AppStoreValue {
   setDayOrder: (key: string, placeIds: string[]) => void
   resetDayOrder: (key: string) => void
   addSavedTrip: (id: string) => void
+  /** 저장 목록과 기기 보관분에서 일정 제거 (서버 기록도 비동기 삭제) */
+  removeSavedTrip: (id: string) => void
 }
 
 export const AppStoreContext = createContext<AppStoreValue | null>(null)
 
-const BOOT_STEPS = ['서버에 연결하는 중', '장소와 일정 불러오는 중']
+/** 기기(브라우저)에 남기는 사용자 상태 — 로그인 연동 전까지 이 기기에서만 유지 */
+const STORAGE_KEY = 'gp:user-state'
+interface PersistedState {
+  candidateIds: string[]
+  analyzedIds: string[]
+  snsContents: SnsContent[]
+  itineraries: Itinerary[]
+  savedTripIds: string[]
+  dayOrders: Record<string, string[]>
+  condition: TripCondition
+}
+const EMPTY: PersistedState = {
+  candidateIds: [],
+  analyzedIds: [],
+  snsContents: [],
+  itineraries: [],
+  savedTripIds: [],
+  dayOrders: {},
+  condition: DEFAULT_CONDITION,
+}
+function toServerInput(s: PersistedState) {
+  return {
+    candidateIds: s.candidateIds,
+    analyzedIds: s.analyzedIds,
+    snsContentIds: s.snsContents.map((c) => c.id),
+    savedTripIds: s.savedTripIds,
+    dayOrders: s.dayOrders,
+    condition: s.condition,
+  }
+}
+
+function loadPersisted(): PersistedState {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY)
+    return raw ? { ...EMPTY, ...(JSON.parse(raw) as Partial<PersistedState>) } : EMPTY
+  } catch {
+    return EMPTY
+  }
+}
 
 /** 부트스트랩이 끝나야 앱을 그린다 — 로딩/실패 화면을 여기서 처리 */
 export function AppStoreProvider({ children }: { children: ReactNode }) {
   const boot = useAsync<BootstrapData>(() => api.getBootstrap(), [])
 
   if (boot.isError) {
-    return <ErrorState error={boot.error} onRetry={boot.retry} full />
+    return (
+      <BootSplash>
+        <div className="mt-6 w-full max-w-[360px]">
+          <ErrorState error={boot.error} onRetry={boot.retry} />
+        </div>
+      </BootSplash>
+    )
   }
   if (!boot.data) {
-    return <LoadingScreen title="여행 데이터를 불러오고 있어요" steps={BOOT_STEPS} current={1} />
+    return <BootSplash />
   }
   return <LoadedStoreProvider data={boot.data}>{children}</LoadedStoreProvider>
 }
 
+/** 기기 상태와 계정 상태를 합친다 — 둘 다 유지(합집합), 순서는 최근 것이 앞 */
+function mergeStates(local: PersistedState, remote: PersistedState): PersistedState {
+  const uniq = <T,>(arr: T[], key: (t: T) => string) => {
+    const seen = new Set<string>()
+    return arr.filter((x) => (seen.has(key(x)) ? false : (seen.add(key(x)), true)))
+  }
+  return {
+    candidateIds: uniq([...local.candidateIds, ...remote.candidateIds], (x) => x),
+    analyzedIds: uniq([...local.analyzedIds, ...remote.analyzedIds], (x) => x),
+    snsContents: uniq([...local.snsContents, ...remote.snsContents], (c) => c.id),
+    itineraries: uniq([...local.itineraries, ...remote.itineraries], (it) => it.id),
+    savedTripIds: uniq([...local.savedTripIds, ...remote.savedTripIds], (x) => x),
+    dayOrders: { ...remote.dayOrders, ...local.dayOrders },
+    condition: local.condition,
+  }
+}
+
 function LoadedStoreProvider({ data, children }: { data: BootstrapData; children: ReactNode }) {
-  const [candidateIds, setCandidateIds] = useState<string[]>(INITIAL_CANDIDATE_IDS)
-  const [analyzedIds, setAnalyzedIds] = useState<string[]>(INITIAL_ANALYZED_IDS)
-  const [condition, setCondition] = useState<TripCondition>(DEFAULT_CONDITION)
+  const [persisted, setPersisted] = useState<PersistedState>(() => loadPersisted())
   const [excludedPlaceIds, setExcludedPlaceIds] = useState<string[]>([])
   const [notifications, setNotifications] = useState<AppNotification[]>(data.notifications)
-  const [dayOrders, setDayOrders] = useState<Record<string, string[]>>({})
-  const [savedTripIds, setSavedTripIds] = useState<string[]>(
-    data.itinerary ? [data.itinerary.id] : [],
+  const { token, user } = useAuth()
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(persisted))
+    } catch {
+      /* 저장 공간 부족 등 — 화면 동작에는 영향 없음 */
+    }
+  }, [persisted])
+
+  // --- 계정 동기화 ---
+  // · 이 기기에서 그 계정으로 처음 로그인: 기기 상태와 계정 상태를 합쳐(합집합) 올린다
+  // · 이미 동기화된 기기에서 다시 로드(새로고침 등): 서버 상태로 덮어쓴다 — 삭제가 되살아나지 않게
+  // · 이후 변경은 0.8초 디바운스 업로드, 페이지를 닫거나 새로고침할 땐 남은 변경을 즉시 전송
+  // · 로그아웃하면 기기 데이터를 비운다
+  const SYNCED_KEY = 'gp:synced-user'
+  const DIRTY_KEY = 'gp:dirty' // 아직 서버에 올라가지 않은 변경이 있음 (새로고침 경합 대비)
+  const syncedUserRef = useRef<number | null>(null)
+  const hydratedRef = useRef(false)
+  const dirtyRef = useRef(false)
+  const latestRef = useRef(persisted)
+  latestRef.current = persisted
+
+  useEffect(() => {
+    if (!token || !user) {
+      if (syncedUserRef.current !== null || window.localStorage.getItem(SYNCED_KEY)) {
+        syncedUserRef.current = null
+        hydratedRef.current = false
+        window.localStorage.removeItem(SYNCED_KEY)
+        window.localStorage.removeItem(DIRTY_KEY)
+        setPersisted(EMPTY)
+      }
+      return
+    }
+    if (syncedUserRef.current === user.id) return
+    syncedUserRef.current = user.id
+    hydratedRef.current = false
+    const firstTimeOnDevice = window.localStorage.getItem(SYNCED_KEY) !== String(user.id)
+    let cancelled = false
+    api
+      .getMyState(token)
+      .then((remote) => {
+        if (cancelled) return
+        const remoteState: PersistedState | null = remote
+          ? {
+              candidateIds: remote.candidateIds,
+              analyzedIds: remote.analyzedIds,
+              snsContents: remote.snsContents,
+              itineraries: remote.itineraries,
+              savedTripIds: remote.savedTripIds,
+              dayOrders: remote.dayOrders,
+              condition: remote.condition ?? latestRef.current.condition,
+            }
+          : null
+        const pendingLocal = window.localStorage.getItem(DIRTY_KEY) === '1'
+        setPersisted((local) => {
+          // 서버에 못 올린 변경이 기기에 남아 있으면 기기 것이 최신 — 서버를 기기 상태로 맞춘다
+          const next = !remoteState || pendingLocal ? local : firstTimeOnDevice ? mergeStates(local, remoteState) : remoteState
+          if (firstTimeOnDevice || !remoteState || pendingLocal) {
+            void api.saveMyState(token, toServerInput(next)).then(() => window.localStorage.removeItem(DIRTY_KEY)).catch(() => {})
+          }
+          return next
+        })
+        window.localStorage.setItem(SYNCED_KEY, String(user.id))
+        hydratedRef.current = true
+        dirtyRef.current = false
+      })
+      .catch(() => {
+        hydratedRef.current = true // 서버 실패 시에도 기기 상태로 계속 사용
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [token, user])
+
+  useEffect(() => {
+    if (!token || !hydratedRef.current) return
+    dirtyRef.current = true
+    window.localStorage.setItem(DIRTY_KEY, '1')
+    const t = window.setTimeout(() => {
+      void api
+        .saveMyState(token, toServerInput(persisted))
+        .then(() => {
+          dirtyRef.current = false
+          window.localStorage.removeItem(DIRTY_KEY)
+        })
+        .catch(() => {})
+    }, 800)
+    return () => window.clearTimeout(t)
+  }, [persisted, token])
+
+  // 닫기/새로고침 직전: 디바운스 대기 중인 변경을 keepalive로 바로 보낸다
+  useEffect(() => {
+    if (!token) return
+    const flush = () => {
+      if (!dirtyRef.current) return
+      try {
+        void fetch('/api/me/state', {
+          method: 'POST',
+          keepalive: true,
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify(toServerInput(latestRef.current)),
+        })
+        dirtyRef.current = false
+      } catch {
+        /* 무시 */
+      }
+    }
+    window.addEventListener('pagehide', flush)
+    document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && flush())
+    return () => window.removeEventListener('pagehide', flush)
+  }, [token])
+
+  const update = useCallback(
+    (patch: (prev: PersistedState) => Partial<PersistedState>) =>
+      setPersisted((prev) => ({ ...prev, ...patch(prev) })),
+    [],
   )
 
   const placeMap = useMemo(() => new Map(data.places.map((p) => [p.id, p])), [data.places])
-
   const getPlace = useCallback((id: string) => placeMap.get(id), [placeMap])
 
-  const toggleCandidate = useCallback((id: string) => {
-    setCandidateIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
-    )
-  }, [])
+  const toggleCandidate = useCallback(
+    (id: string) =>
+      update((s) => ({
+        candidateIds: s.candidateIds.includes(id)
+          ? s.candidateIds.filter((x) => x !== id)
+          : [...s.candidateIds, id],
+      })),
+    [update],
+  )
+  const removeCandidate = useCallback(
+    (id: string) => update((s) => ({ candidateIds: s.candidateIds.filter((x) => x !== id) })),
+    [update],
+  )
+  const removeCandidates = useCallback(
+    (ids: string[]) => update((s) => ({ candidateIds: s.candidateIds.filter((x) => !ids.includes(x)) })),
+    [update],
+  )
+  const addCandidates = useCallback(
+    (ids: string[]) =>
+      update((s) => ({ candidateIds: Array.from(new Set([...s.candidateIds, ...ids])) })),
+    [update],
+  )
+  const markAnalyzed = useCallback(
+    (id: string) =>
+      update((s) => ({ analyzedIds: s.analyzedIds.includes(id) ? s.analyzedIds : [...s.analyzedIds, id] })),
+    [update],
+  )
+  const addSnsContent = useCallback(
+    (content: SnsContent) =>
+      update((s) => ({
+        snsContents: [content, ...s.snsContents.filter((c) => c.id !== content.id)],
+        analyzedIds: s.analyzedIds.includes(content.id) ? s.analyzedIds : [...s.analyzedIds, content.id],
+      })),
+    [update],
+  )
+  const addItinerary = useCallback(
+    (itinerary: Itinerary) =>
+      update((s) => ({
+        itineraries: [itinerary, ...s.itineraries.filter((it) => it.id !== itinerary.id)],
+      })),
+    [update],
+  )
+  const setCondition = useCallback(
+    (condition: TripCondition) => update(() => ({ condition })),
+    [update],
+  )
+  const setDayOrder = useCallback(
+    (key: string, placeIds: string[]) =>
+      update((s) => ({ dayOrders: { ...s.dayOrders, [key]: placeIds } })),
+    [update],
+  )
+  const resetDayOrder = useCallback(
+    (key: string) =>
+      update((s) => {
+        const next = { ...s.dayOrders }
+        delete next[key]
+        return { dayOrders: next }
+      }),
+    [update],
+  )
+  const addSavedTrip = useCallback(
+    (id: string) =>
+      update((s) => ({
+        savedTripIds: s.savedTripIds.includes(id) ? s.savedTripIds : [id, ...s.savedTripIds],
+      })),
+    [update],
+  )
 
-  const removeCandidate = useCallback((id: string) => {
-    setCandidateIds((prev) => prev.filter((x) => x !== id))
-  }, [])
-
-  const addCandidates = useCallback((ids: string[]) => {
-    setCandidateIds((prev) => Array.from(new Set([...prev, ...ids])))
-  }, [])
-
-  const markAnalyzed = useCallback((id: string) => {
-    setAnalyzedIds((prev) => (prev.includes(id) ? prev : [...prev, id]))
-  }, [])
-
-  const markNotificationRead = useCallback((id: string) => {
-    setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, read: true } : n)),
-    )
-    void api.markNotificationRead(id).catch(() => {}) // 실패해도 화면 상태는 유지
-  }, [])
-
-  const markAllNotificationsRead = useCallback(() => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
-    void api.markAllNotificationsRead().catch(() => {})
-  }, [])
-
-  const setDayOrder = useCallback((key: string, placeIds: string[]) => {
-    setDayOrders((prev) => ({ ...prev, [key]: placeIds }))
-  }, [])
-
-  const resetDayOrder = useCallback((key: string) => {
-    setDayOrders((prev) => {
-      const next = { ...prev }
-      delete next[key]
-      return next
-    })
-  }, [])
-
-  const addSavedTrip = useCallback((id: string) => {
-    setSavedTripIds((prev) => (prev.includes(id) ? prev : [id, ...prev]))
-  }, [])
+  const removeSavedTrip = useCallback(
+    (id: string) => {
+      update((s) => ({
+        savedTripIds: s.savedTripIds.filter((x) => x !== id),
+        itineraries: s.itineraries.filter((it) => it.id !== id),
+      }))
+      void api.deleteTrip(id, token).catch(() => {})
+    },
+    [update, token],
+  )
 
   const toggleExcluded = useCallback((id: string) => {
     setExcludedPlaceIds((prev) =>
@@ -138,19 +351,30 @@ function LoadedStoreProvider({ data, children }: { data: BootstrapData; children
     )
   }, [])
 
-  const value = useMemo<AppStoreValue>(
-    () => ({
+  const markNotificationRead = useCallback((id: string) => {
+    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)))
+    void api.markNotificationRead(id).catch(() => {}) // 실패해도 화면 상태는 유지
+  }, [])
+  const markAllNotificationsRead = useCallback(() => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
+    void api.markAllNotificationsRead().catch(() => {})
+  }, [])
+
+  const value = useMemo<AppStoreValue>(() => {
+    const { candidateIds, analyzedIds, snsContents, itineraries, savedTripIds, dayOrders, condition } =
+      persisted
+    const getItinerary = (id: string) => itineraries.find((it) => it.id === id)
+    const latestSavedId = savedTripIds.find((id) => getItinerary(id))
+    return {
       places: data.places,
       regions: data.regions,
       festivals: data.festivals,
-      snsContents: data.snsContents,
-      itineraries: data.itineraries,
-      itinerary: data.itinerary,
+      snsContents,
+      itineraries,
+      itinerary: latestSavedId ? getItinerary(latestSavedId) ?? null : null,
 
       candidateIds,
-      candidates: candidateIds
-        .map((id) => placeMap.get(id))
-        .filter((p): p is Place => Boolean(p)),
+      candidates: candidateIds.map((id) => placeMap.get(id)).filter((p): p is Place => Boolean(p)),
       analyzedIds,
       condition,
       excludedPlaceIds,
@@ -158,14 +382,17 @@ function LoadedStoreProvider({ data, children }: { data: BootstrapData; children
       unreadCount: notifications.filter((n) => !n.read).length,
       savedTripIds,
       dayOrders,
-      getItinerary: (id) => data.itineraries.find((it) => it.id === id),
+      getItinerary,
 
       getPlace,
       isCandidate: (id) => candidateIds.includes(id),
       toggleCandidate,
       removeCandidate,
+      removeCandidates,
       addCandidates,
       markAnalyzed,
+      addSnsContent,
+      addItinerary,
       setCondition,
       toggleExcluded,
       markNotificationRead,
@@ -173,30 +400,31 @@ function LoadedStoreProvider({ data, children }: { data: BootstrapData; children
       setDayOrder,
       resetDayOrder,
       addSavedTrip,
-    }),
-    [
-      data,
-      candidateIds,
-      analyzedIds,
-      condition,
-      excludedPlaceIds,
-      notifications,
-      savedTripIds,
-      dayOrders,
-      placeMap,
-      getPlace,
-      toggleCandidate,
-      removeCandidate,
-      addCandidates,
-      markAnalyzed,
-      toggleExcluded,
-      markNotificationRead,
-      markAllNotificationsRead,
-      setDayOrder,
-      resetDayOrder,
-      addSavedTrip,
-    ],
-  )
+      removeSavedTrip,
+    }
+  }, [
+    data,
+    persisted,
+    excludedPlaceIds,
+    notifications,
+    placeMap,
+    getPlace,
+    toggleCandidate,
+    removeCandidate,
+    removeCandidates,
+    addCandidates,
+    markAnalyzed,
+    addSnsContent,
+    addItinerary,
+    setCondition,
+    toggleExcluded,
+    markNotificationRead,
+    markAllNotificationsRead,
+    setDayOrder,
+    resetDayOrder,
+    addSavedTrip,
+    removeSavedTrip,
+  ])
 
   return <AppStoreContext.Provider value={value}>{children}</AppStoreContext.Provider>
 }

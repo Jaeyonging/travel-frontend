@@ -14,10 +14,32 @@ export interface BootstrapData {
   regions: Region[]
   festivals: Festival[]
   snsContents: SnsContent[]
-  /** 홈과 MY에서 대표로 보여주는 여행 */
-  itinerary: Itinerary
+  /** 대표 일정 — 사용자별 데이터라 서버는 null을 내려주고, 앱이 기기 저장분에서 고른다 */
+  itinerary: Itinerary | null
   itineraries: Itinerary[]
   notifications: AppNotification[]
+}
+
+/** GET /api/me/state — 계정에 저장된 사용자 상태 (콘텐츠·일정은 서버가 조립) */
+export interface ServerUserState {
+  candidateIds: string[]
+  analyzedIds: string[]
+  snsContents: SnsContent[]
+  itineraries: Itinerary[]
+  savedTripIds: string[]
+  dayOrders: Record<string, string[]>
+  condition: TripCondition | null
+  updatedAt: string
+}
+
+/** POST /api/me/state — id만 올린다 */
+export interface ServerUserStateInput {
+  candidateIds: string[]
+  analyzedIds: string[]
+  snsContentIds: string[]
+  savedTripIds: string[]
+  dayOrders: Record<string, string[]>
+  condition: TripCondition | null
 }
 
 /** 로그인 사용자 */

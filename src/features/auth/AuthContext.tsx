@@ -22,6 +22,8 @@ interface StoredSession {
 
 export interface AuthValue {
   user: AuthUser | null
+  /** 서버 동기화용 JWT (비로그인 null) */
+  token: string | null
   isLoggedIn: boolean
   /** 카카오 키가 설정돼 있어 실제 카카오 로그인이 가능한지 */
   kakaoReady: boolean
@@ -88,6 +90,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AuthValue>(
     () => ({
       user: session?.user ?? null,
+      token: session?.token ?? null,
       isLoggedIn: Boolean(session),
       kakaoReady: Boolean(KAKAO_REST_KEY),
       startKakaoLogin,

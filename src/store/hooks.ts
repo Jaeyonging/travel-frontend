@@ -9,15 +9,15 @@ export function useStore(): AppStoreValue {
 
 /** 담은 곳 관련 상태만 필요한 화면용 셀렉터 */
 export function useCandidates() {
-  const { candidateIds, candidates, isCandidate, toggleCandidate, removeCandidate, addCandidates } =
+  const { candidateIds, candidates, isCandidate, toggleCandidate, removeCandidate, removeCandidates, addCandidates } =
     useStore()
-  return { candidateIds, candidates, isCandidate, toggleCandidate, removeCandidate, addCandidates }
+  return { candidateIds, candidates, isCandidate, toggleCandidate, removeCandidate, removeCandidates, addCandidates }
 }
 
 /** 카탈로그(장소·권역·축제·SNS) 셀렉터 */
 export function useCatalog() {
-  const { places, regions, festivals, snsContents, getPlace } = useStore()
-  return { places, regions, festivals, snsContents, getPlace }
+  const { places, regions, festivals, snsContents, getPlace, addSnsContent } = useStore()
+  return { places, regions, festivals, snsContents, getPlace, addSnsContent }
 }
 
 /** 일정 관련 셀렉터 */
@@ -26,8 +26,10 @@ export function useTrip() {
     itineraries,
     itinerary,
     getItinerary,
+    addItinerary,
     savedTripIds,
     addSavedTrip,
+    removeSavedTrip,
     condition,
     setCondition,
     excludedPlaceIds,
@@ -41,8 +43,10 @@ export function useTrip() {
     itineraries,
     itinerary,
     getItinerary,
+    addItinerary,
     savedTripIds,
     addSavedTrip,
+    removeSavedTrip,
     condition,
     setCondition,
     excludedPlaceIds,

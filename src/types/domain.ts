@@ -60,10 +60,40 @@ export interface MoveInfo {
   distanceKm: number
   minutes: number
   mode: 'car' | 'walk' | 'transit'
+  /** 실도로 경로 [lat, lng][] — 카카오 길찾기 결과가 있을 때만 (없으면 직선) */
+  path?: [number, number][]
+  /** Day 첫 장소의 이동 — 전날 마지막 장소에서 출발 */
+  fromPrevDay?: boolean
+  /** 대중교통(도시 간) — 공공데이터(TAGO) 시외버스·열차 시간표 */
+  transit?: TransitInfo
+}
+
+export interface TransitLeg {
+  type: 'bus' | 'train'
+  from: string
+  to: string
+  durationMin: number | null
+  count: number
+  firstDep: string
+  lastDep: string
+  /** 출발 시각 목록 (최대 40개) */
+  departures: string[]
+  grades: string[]
+  fare: number | null
+  /** 해당 방향 시간표가 없어 역방향 기준으로 추정 */
+  timetableMissing: boolean
+  /** 여행일 시간표가 아직 없어 현재 운행 시간표로 대신함 */
+  approxDate?: boolean
+}
+
+export interface TransitInfo {
+  legs: TransitLeg[]
 }
 
 export interface ItineraryItem {
   placeId: string
+  /** 담은 곳이 아니라 비는 시간을 채우려고 플래너가 넣은 주변 추천 */
+  recommended?: boolean
   startTime: string
   endTime: string
   slot: SlotType

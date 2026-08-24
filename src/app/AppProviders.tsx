@@ -8,13 +8,13 @@ import { AppStoreProvider } from '@/store'
 export default function AppProviders({ children }: { children: ReactNode }) {
   return (
     <ErrorBoundary>
-      <AppStoreProvider>
-        <AuthProvider>
+      <AuthProvider>
+        <AppStoreProvider>
           <ToastProvider>
             <BrowserRouter>{children}</BrowserRouter>
           </ToastProvider>
-        </AuthProvider>
-      </AppStoreProvider>
+        </AppStoreProvider>
+      </AuthProvider>
     </ErrorBoundary>
   )
 }
