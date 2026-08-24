@@ -1,5 +1,6 @@
 export { default as PlaceCard } from './components/PlaceCard'
 export { default as PlaceRow } from './components/PlaceRow'
+export { default as PlaceRowSkeleton } from './components/PlaceRowSkeleton'
 export { default as PlaceDetailSheet } from './components/PlaceDetailSheet'
 export { default as PlaceVerificationCard } from './components/PlaceVerificationCard'
 export { default as SaveButton } from './components/SaveButton'

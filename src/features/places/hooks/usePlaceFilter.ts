@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import type { Place, PlaceCategory } from '@/types'
 
 export type CategoryFilter = PlaceCategory | 'all'
-export type SortKey = 'rating' | 'review' | 'sns'
+export type SortKey = 'recommend' | 'name' | 'sns'
 
 export interface PlaceFilterState {
   query: string
@@ -17,10 +17,10 @@ export interface PlaceFilterState {
 }
 
 const SORTERS: Record<SortKey, (a: Place, b: Place) => number> = {
-  rating: (a, b) => b.rating - a.rating,
-  review: (a, b) => b.reviewCount - a.reviewCount,
-  sns: (a, b) =>
-    (b.source === 'sns' ? 1 : 0) - (a.source === 'sns' ? 1 : 0) || b.rating - a.rating,
+  // 서버가 내려준 순서(실사진 보유 우선)를 그대로 유지
+  recommend: () => 0,
+  name: (a, b) => a.name.localeCompare(b.name, 'ko'),
+  sns: (a, b) => (b.source === 'sns' ? 1 : 0) - (a.source === 'sns' ? 1 : 0),
 }
 
 function matchesQuery(place: Place, query: string) {
@@ -38,7 +38,7 @@ export function usePlaceFilter(places: Place[], initialRegionId = 'east-coast'):
   const [query, setQuery] = useState('')
   const [regionId, setRegionId] = useState(initialRegionId)
   const [category, setCategory] = useState<CategoryFilter>('all')
-  const [sort, setSort] = useState<SortKey>('rating')
+  const [sort, setSort] = useState<SortKey>('recommend')
 
   const result = useMemo(() => {
     const filtered = places.filter(

@@ -50,7 +50,7 @@ export default function PlaceDetailSheet({ place, onClose }: PlaceDetailSheetPro
 
   return (
     <Sheet open={!!place} onClose={onClose}>
-      <Photo seed={shown.id} src={shown.image} kind={sceneOfPlace(shown)} className="h-48 w-full">
+      <Photo seed={shown.id} src={shown.image} alt={shown.name} kind={sceneOfPlace(shown)} className="h-48 w-full">
         <button
           type="button"
           onClick={onClose}

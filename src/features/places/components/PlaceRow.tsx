@@ -33,7 +33,7 @@ export default function PlaceRow({ place, saved, onToggle, onOpen, rank }: Place
       )}
 
       <Photo
-        seed={place.id} src={place.image}
+        seed={place.id} src={place.image} alt={place.name} width={320}
         kind={sceneOfPlace(place)}
         className="h-[76px] w-[76px] shrink-0 rounded-xl"
       />
@@ -50,7 +50,7 @@ export default function PlaceRow({ place, saved, onToggle, onOpen, rank }: Place
         <div className="mt-1 flex items-center gap-2">
           {place.rating > 0 && (
             <span className="flex items-center gap-0.5 text-[12px] font-bold">
-              <Icon name="star" size={12} filled className="text-coral-500" />
+              <Icon name="star" size={12} filled className="text-amber-500" />
               {place.rating.toFixed(1)}
               <span className="ml-0.5 font-medium text-ink-300">
                 ({formatCount(place.reviewCount)})

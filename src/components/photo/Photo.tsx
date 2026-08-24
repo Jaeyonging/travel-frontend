@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
+import { thumb, type ThumbWidth } from '@/lib/thumb'
 import { DAYTIME_MOODS, MOODS, type Mood } from './moods'
 import { createRandom, pick } from './random'
 import { renderScene } from './scenes'
@@ -13,6 +14,10 @@ export interface PhotoProps {
   seed: string
   /** 실제 사진 URL(관광공사 firstimage). URL이 아니거나 로드 실패면 일러스트로 폴백 */
   src?: string | null
+  /** 서버 리사이즈 폭 (기본 480) — 작은 썸네일은 160/320으로 */
+  width?: ThumbWidth
+  /** 실사진 대체 텍스트 (장소명). 장식용이면 생략 */
+  alt?: string
   kind?: SceneKind
   mood?: Mood
   className?: string
@@ -24,12 +29,12 @@ export interface PhotoProps {
  * 사진이 없는 장소는 일러스트 풍경으로 폴백합니다.
  * 씬 구현은 scenes.tsx, 색은 moods.ts로 분리되어 있습니다.
  */
-export default function Photo({ seed, src, kind = 'beach', mood, className, children }: PhotoProps) {
+export default function Photo({ seed, src, width = 480, alt = '', kind = 'beach', mood, className, children }: PhotoProps) {
   const scene = useMemo(() => buildScene(seed, kind, mood), [seed, kind, mood])
   const [failed, setFailed] = useState(false)
   useEffect(() => setFailed(false), [src])
 
-  const photoUrl = src && /^https?:\/\//.test(src) && !failed ? src : null
+  const photoUrl = !failed ? thumb(src, width) : null
 
   return (
     <div className={cn('relative overflow-hidden bg-ink-100', className)}>
@@ -44,7 +49,7 @@ export default function Photo({ seed, src, kind = 'beach', mood, className, chil
       {photoUrl && (
         <img
           src={photoUrl}
-          alt=""
+          alt={alt}
           loading="lazy"
           onError={() => setFailed(true)}
           className="absolute inset-0 h-full w-full object-cover"

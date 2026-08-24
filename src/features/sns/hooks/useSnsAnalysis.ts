@@ -1,6 +1,7 @@
 import { useCallback } from 'react'
 import { useAsync, useTimedSteps } from '@/hooks'
 import { api } from '@/lib/api'
+import { useStore } from '@/store'
 import type { SnsAnalysisResult } from '@/types'
 
 export const ANALYSIS_STEPS = [
@@ -23,11 +24,13 @@ export function clearAnalysisCache() {
 /** SNS URL 분석 요청과 진행 단계 상태 */
 export function useSnsAnalysis(url: string) {
   const cached = analysisCache.get(url) ?? null
+  const { addSnsContent } = useStore()
 
   const request = useAsync<SnsAnalysisResult>(
     async () => {
       const result = await api.analyzeSnsUrl(url)
       analysisCache.set(url, result)
+      addSnsContent(result.content)
       return result
     },
     [url],
