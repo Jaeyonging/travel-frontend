@@ -11,6 +11,7 @@ import {
   NotificationsPage,
   PlanNewPage,
   PlanResultPage,
+  PrivacyPage,
   SavedPage,
   TripsPage,
 } from '@/pages'
@@ -37,6 +38,7 @@ export default function AppRouter() {
           <Route path={ROUTES.my} element={<MyPage />} />
           <Route path={ROUTES.kakaoCallback} element={<KakaoCallbackPage />} />
           <Route path={ROUTES.notifications} element={<NotificationsPage />} />
+          <Route path={ROUTES.privacy} element={<PrivacyPage />} />
           <Route path={ROUTES.extractResult} element={<ExtractResultPage />} />
           <Route path={ROUTES.planNew} element={<PlanNewPage />} />
           <Route path={ROUTES.planPattern} element={<PlanResultPage />} />

@@ -7,6 +7,7 @@ export const ROUTES = {
   my: '/my',
   kakaoCallback: '/auth/kakao',
   notifications: '/notifications',
+  privacy: '/privacy',
   extractResult: '/extract/result',
   planNew: '/plan/new',
   plan: (id: string) => `/plan/${id}`,

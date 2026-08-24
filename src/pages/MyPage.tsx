@@ -12,11 +12,34 @@ import { formatMinutes } from '@/lib/format'
 import { useCandidates, useCatalog, useTrip } from '@/store'
 import { ROUTES } from '@/app/routes'
 
-const MENU: { icon: IconName; label: string; sub?: string }[] = [
-  { icon: 'bell', label: '알림 설정' },
-  { icon: 'shield', label: '데이터 및 개인정보', sub: '원본 영상은 저장하지 않아요' },
-  { icon: 'share', label: '친구에게 앱 공유하기' },
+type MenuAction = 'notifications' | 'privacy' | 'share'
+const MENU: { icon: IconName; label: string; sub?: string; action: MenuAction }[] = [
+  { icon: 'bell', label: '알림', sub: '새 축제와 일정 소식', action: 'notifications' },
+  { icon: 'shield', label: '데이터 및 개인정보', sub: '원본 영상은 저장하지 않아요', action: 'privacy' },
+  { icon: 'share', label: '친구에게 앱 공유하기', sub: 'travel.jaeyonging.com', action: 'share' },
 ]
+
+const APP_URL = 'https://travel.jaeyonging.com/'
+
+/** 앱 링크 공유: 기기 공유 시트가 있으면 그걸, 없으면 클립보드 복사 */
+async function shareApp(): Promise<'shared' | 'copied' | 'failed'> {
+  const data = { title: '강원 플랜잇', text: '유튜브 링크 하나로 강원도 여행 일정 만들기', url: APP_URL }
+  if (navigator.share) {
+    try {
+      await navigator.share(data)
+      return 'shared'
+    } catch {
+      /* 사용자가 취소 → 복사로 폴백하지 않음 */
+      return 'failed'
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(APP_URL)
+    return 'copied'
+  } catch {
+    return 'failed'
+  }
+}
 
 /** 비로그인 상태의 로그인 유도 카드 */
 function LoginCard() {
@@ -46,7 +69,7 @@ function LoginCard() {
     <div className="mx-5 my-4 rounded-2xl bg-ink-50 p-5">
       <p className="text-[16px] font-extrabold tracking-tight">로그인하고 여행을 저장하세요</p>
       <p className="mt-1 text-[12.5px] leading-relaxed text-ink-500">
-        담은 곳과 만든 일정을 계정에 보관하고, 어느 기기에서든 이어서 볼 수 있어요.
+        지금 담은 곳과 일정은 이 기기에만 있어요. 로그인하면 계정에 보관돼 어느 기기에서든 이어서 볼 수 있어요.
       </p>
       <div className="mt-4 space-y-2">
         <button
@@ -68,11 +91,19 @@ function LoginCard() {
 export default function MyPage() {
   const navigate = useNavigate()
   const toast = useToast()
+
+  const handleMenu = async (action: MenuAction) => {
+    if (action === 'notifications') return navigate(ROUTES.notifications)
+    if (action === 'privacy') return navigate(ROUTES.privacy)
+    const r = await shareApp()
+    if (r === 'copied') toast('앱 주소를 복사했어요', 'success')
+    else if (r === 'failed') toast('공유할 수 없어요. 주소를 직접 전달해 주세요.', 'warn')
+  }
   const { user, isLoggedIn, logout } = useAuth()
 
   const { candidates } = useCandidates()
   const { snsContents } = useCatalog()
-  const { itinerary } = useTrip()
+  const { itinerary, savedTripIds } = useTrip()
   const { canInstall, installed, install } = usePwaInstall()
 
   const totalStay = candidates.reduce((sum, p) => sum + p.stayMinutes, 0)
@@ -112,8 +143,8 @@ export default function MyPage() {
               </div>
               <p className="mt-0.5 text-[12px] text-ink-500">
                 {user.isGuest
-                  ? '게스트는 24시간 동안 유지돼요 · 카카오 연동 시 영구 저장'
-                  : '담은 곳과 일정이 계정에 저장돼요'}
+                  ? '담은 곳과 일정이 게스트 계정에 저장돼요 · 24시간 뒤 만료, 카카오 연동 시 영구 보관'
+                  : '담은 곳과 일정이 카카오 계정에 저장돼요 · 다른 기기에서도 이어서'}
               </p>
             </div>
             <button
@@ -131,7 +162,7 @@ export default function MyPage() {
                 { label: '등록 콘텐츠', value: `${snsContents.length}개` },
                 { label: '담은 곳', value: `${candidates.length}곳` },
                 { label: '예상 체류', value: formatMinutes(totalStay) },
-                { label: '만든 일정', value: '1개' },
+                { label: '만든 일정', value: `${savedTripIds.length}개` },
               ]}
             />
           </div>
@@ -197,7 +228,8 @@ export default function MyPage() {
           <li key={menu.label}>
             <button
               type="button"
-              className="flex w-full items-center gap-3 px-5 py-3.5 text-left active:bg-ink-50"
+              onClick={() => handleMenu(menu.action)}
+              className="flex w-full items-center gap-3 px-5 py-3.5 text-left hover:bg-ink-50 active:bg-ink-100"
             >
               <Icon name={menu.icon} size={19} className="text-ink-500" />
               <span className="min-w-0 flex-1">
@@ -220,14 +252,16 @@ export default function MyPage() {
       <Divider />
 
       <div className="px-5 pb-6">
-        <Button
-          variant="outline"
-          size="md"
-          full
-          onClick={() => navigate(ROUTES.plan(itinerary.id))}
-        >
-          추천 일정 보러가기
-        </Button>
+        {itinerary && (
+          <Button
+            variant="outline"
+            size="md"
+            full
+            onClick={() => navigate(ROUTES.plan(itinerary.id))}
+          >
+            최근 일정 보러가기
+          </Button>
+        )}
         <p className="mt-4 text-[11px] leading-relaxed text-ink-300">
           2026 관광데이터 활용 공모전 웹앱 개발 부문 · 한국관광공사 국문관광정보 서비스 OpenAPI
           실데이터(강원도 장소 3,000여 곳·축제) 활용 · 카카오 로그인 연동
