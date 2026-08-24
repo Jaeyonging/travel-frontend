@@ -1,5 +1,5 @@
 /* 강원 플랜잇 서비스 워커 — 앱 셸 캐싱 + 오프라인 폴백 */
-const VERSION = 'v2'
+const VERSION = 'v3'
 const SHELL = `shell-${VERSION}`
 const RUNTIME = `runtime-${VERSION}`
 const SHELL_FILES = ['/', '/index.html', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png']
