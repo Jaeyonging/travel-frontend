@@ -38,7 +38,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
   },
   {
     title: '문의',
-    body: ['강원 플랜잇 운영자: jaeyong.choi@sena.com', '시행일: 2026년 8월 24일'],
+    body: ['강원 플랜잇 운영자: wodyd1318@naver.com', '시행일: 2026년 8월 24일'],
   },
 ]
 

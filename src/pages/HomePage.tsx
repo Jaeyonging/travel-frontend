@@ -260,7 +260,7 @@ export default function HomePage() {
         </p>
         <p className="mt-4 flex gap-4 text-[12px] font-semibold text-ink-700">
           <Link to={ROUTES.privacy} className="underline-offset-2 hover:underline">개인정보 처리방침</Link>
-          <a href="mailto:jaeyong.choi@sena.com" className="underline-offset-2 hover:underline">문의</a>
+          <a href="mailto:wodyd1318@naver.com" className="underline-offset-2 hover:underline">문의</a>
         </p>
       </footer>
 
