@@ -53,9 +53,7 @@ Thumbs.db
 ehthumbs.db
 desktop.ini
 
-# Claude Code 로컬 설정 (권한 등 개인 설정)
-.claude/settings.local.json
-CLAUDE.md
+# 로컬 전용 개인 설정
 
 # 배포 도구
 .vercel

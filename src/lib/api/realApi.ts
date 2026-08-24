@@ -19,7 +19,7 @@ function post<T>(url: string, body: unknown): Promise<T> {
 }
 
 /**
- * 실제 백엔드 API. 시그니처는 목업(mockApi)과 동일 — 명세는 .claude/api.md.
+ * 실제 백엔드 API. 시그니처는 목업(mockApi)과 동일 — 명세는 백엔드 api 문서 참고.
  * throwIfSimulated는 MY 탭 개발자 설정의 에러 화면 확인용 스위치입니다.
  */
 export const api = {
