@@ -45,13 +45,14 @@ export default function TimelineItem({
       </div>
 
       <Photo
-        seed={place.id} src={place.image}
+        seed={place.id} src={place.image} alt={place.name} width={320}
         kind={sceneOfPlace(place)}
         className="h-[84px] w-[84px] shrink-0 rounded-xl"
       />
 
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-1">
+          {item.recommended && <Badge className="bg-amber-50 text-amber-700">주변 추천</Badge>}
           <Badge className={slot.className}>{slot.label}</Badge>
           <Badge className="bg-ink-50 text-ink-700">{CATEGORY_META[place.category].label}</Badge>
           <VerifyChip level={place.verification} />

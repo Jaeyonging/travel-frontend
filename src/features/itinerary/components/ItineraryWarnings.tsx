@@ -5,10 +5,11 @@ import type { ItineraryWarning } from '@/types'
 /** 권역 이탈·과밀 일정 등 AI가 감지한 경고 목록 */
 export default function ItineraryWarnings({
   warnings,
-  onSplit,
+  actionFor,
 }: {
   warnings: ItineraryWarning[]
-  onSplit?: () => void
+  /** 경고별 실제 동작 — 라벨이 있으면 버튼 표시 */
+  actionFor?: (warning: ItineraryWarning) => { label: string; run: () => void } | null
 }) {
   if (warnings.length === 0) return null
 
@@ -33,15 +34,18 @@ export default function ItineraryWarnings({
           <div className="min-w-0">
             <p className="text-[12.5px] font-extrabold text-ink-900">{warning.title}</p>
             <p className="mt-1 text-[11.5px] leading-relaxed text-ink-500">{warning.detail}</p>
-            {warning.level === 'warn' && (
-              <button
-                type="button"
-                onClick={onSplit}
-                className="pressable mt-2 rounded-lg bg-white px-2.5 py-1.5 text-[11.5px] font-bold text-ink-700"
-              >
-                일정 나누기
-              </button>
-            )}
+            {(() => {
+              const action = actionFor?.(warning)
+              return action ? (
+                <button
+                  type="button"
+                  onClick={action.run}
+                  className="pressable mt-2 rounded-lg bg-white px-2.5 py-1.5 text-[11.5px] font-bold text-brand-600"
+                >
+                  {action.label}
+                </button>
+              ) : null
+            })()}
           </div>
         </div>
       ))}

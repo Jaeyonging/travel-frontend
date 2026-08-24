@@ -18,7 +18,7 @@ export default function TripCard({ itinerary, onOpen }: TripCardProps) {
       onClick={onOpen}
       className="pressable relative w-full overflow-hidden rounded-2xl text-left"
     >
-      <Photo seed="trip-cover" kind="beach" className="h-[132px] w-full">
+      <Photo seed="trip-cover" kind="beach" mood="day" className="h-[132px] w-full">
         <div className="absolute inset-0 bg-gradient-to-t from-ink-900/80 via-ink-900/20 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 p-4">
           <Badge className="bg-white/20 text-white backdrop-blur">

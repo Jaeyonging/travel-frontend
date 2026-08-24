@@ -129,7 +129,7 @@ export default function DayReorderList({ places, onReorder }: DayReorderListProp
               </span>
 
               <Photo
-                seed={place.id} src={place.image}
+                seed={place.id} src={place.image} width={160}
                 kind={sceneOfPlace(place)}
                 className="h-10 w-10 shrink-0 rounded-lg"
               />

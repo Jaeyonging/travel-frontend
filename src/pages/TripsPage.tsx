@@ -1,8 +1,9 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Photo from '@/components/photo'
 import Icon from '@/components/icon'
-import { Button } from '@/components/ui'
 import { TopBar } from '@/components/layout'
+import { useToast } from '@/components/feedback'
 import { TripCard } from '@/features/itinerary'
 import { formatDateRange, formatKm, formatPercent } from '@/lib/format'
 import { sceneOfPlace } from '@/lib/scene'
@@ -17,7 +18,9 @@ const TIPS = [
 
 export default function TripsPage() {
   const navigate = useNavigate()
-  const { getItinerary, savedTripIds } = useTrip()
+  const toast = useToast()
+  const { getItinerary, savedTripIds, removeSavedTrip } = useTrip()
+  const [confirmId, setConfirmId] = useState<string | null>(null)
   const { getPlace } = useCatalog()
   const { candidates } = useCandidates()
 
@@ -34,9 +37,43 @@ export default function TripsPage() {
           <div key={trip.id} className="overflow-hidden rounded-2xl bg-ink-50">
             <TripCard itinerary={trip} onOpen={() => navigate(ROUTES.plan(trip.id))} />
             <div className="p-4">
-              <p className="text-[12.5px] font-semibold text-ink-700">
-                {formatDateRange(trip.startDate, trip.endDate)}
-              </p>
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[12.5px] font-semibold text-ink-700">
+                  {formatDateRange(trip.startDate, trip.endDate)}
+                </p>
+                {confirmId === trip.id ? (
+                  <span className="flex items-center gap-1.5 text-[12px]">
+                    <span className="text-ink-500">삭제할까요?</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        removeSavedTrip(trip.id)
+                        setConfirmId(null)
+                        toast('일정을 삭제했어요', 'remove')
+                      }}
+                      className="pressable rounded-md bg-coral-500 px-2 py-1 font-bold text-white"
+                    >
+                      삭제
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmId(null)}
+                      className="pressable rounded-md border border-ink-200 px-2 py-1 font-bold text-ink-700"
+                    >
+                      취소
+                    </button>
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmId(trip.id)}
+                    aria-label="일정 삭제"
+                    className="pressable rounded-md p-1 text-ink-300 active:text-coral-500"
+                  >
+                    <Icon name="trash" size={16} />
+                  </button>
+                )}
+              </div>
               <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[12px] text-ink-500">
                 <span>장소 {trip.summary.totalPlaces}곳</span>
                 <span>이동 {formatKm(trip.summary.totalDistanceKm)}</span>
@@ -53,6 +90,7 @@ export default function TripsPage() {
                         <Photo
                           key={place.id}
                           seed={place.id}
+                          src={place.image} width={160}
                           kind={sceneOfPlace(place)}
                           className="h-8 w-8 rounded-full ring-2 ring-white"
                         />
@@ -85,7 +123,7 @@ export default function TripsPage() {
 
       <section className="mt-8 px-5">
         <h2 className="text-[15px] font-extrabold tracking-tight">지난 여행</h2>
-        <div className="mt-3 rounded-2xl bg-ink-50 py-10 text-center">
+        <div className="mt-3 border-t border-ink-100 pt-4">
           <p className="text-[13px] font-semibold text-ink-500">아직 지난 여행이 없어요</p>
           <p className="mt-1 text-[12px] text-ink-300">
             여행이 끝나면 다녀온 장소가 여기에 모여요
@@ -94,9 +132,9 @@ export default function TripsPage() {
       </section>
 
       <section className="mt-8 px-5">
-        <div className="rounded-2xl bg-ink-50 p-4">
-          <p className="text-[13px] font-extrabold">일정을 더 잘 만드는 법</p>
-          <ul className="mt-2.5 space-y-2 text-[12.5px] leading-relaxed text-ink-500">
+        <h2 className="text-[15px] font-extrabold tracking-tight">일정을 더 잘 만드는 법</h2>
+        <div className="mt-3 border-t border-ink-100 pt-4">
+          <ul className="space-y-2.5 text-[13px] leading-relaxed text-ink-700">
             {TIPS.map((tip) => (
               <li key={tip} className="flex gap-2">
                 <Icon name="check" size={14} className="mt-0.5 shrink-0 text-brand-500" />
@@ -104,15 +142,13 @@ export default function TripsPage() {
               </li>
             ))}
           </ul>
-          <Button
-            variant="outline"
-            size="md"
-            full
-            className="mt-3"
+          <button
+            type="button"
             onClick={() => navigate(ROUTES.home)}
+            className="pressable mt-4 flex items-center gap-0.5 text-[13px] font-semibold text-brand-600"
           >
-            SNS 링크로 장소 더 담기
-          </Button>
+            SNS 링크로 장소 더 담기 <Icon name="chevron-right" size={14} strokeWidth={2.2} />
+          </button>
         </div>
       </section>
     </div>

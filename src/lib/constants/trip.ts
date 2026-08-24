@@ -49,4 +49,4 @@ export const SLOT_META: Record<SlotType, { label: string; className: string }> =
 }
 
 /** 지도 마커 색 (Day 구분) */
-export const DAY_COLORS = ['#0e7c86', '#ff6b4a', '#8e6a26', '#0a6470']
+export const DAY_COLORS = ['#1f5f4a', '#d97706', '#2563eb', '#7c3aed']

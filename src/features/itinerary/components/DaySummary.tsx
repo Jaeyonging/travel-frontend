@@ -60,27 +60,21 @@ export default function DaySummary({
         </button>
       </div>
 
-      <div className="mt-3 grid grid-cols-2 gap-2">
+      <div className="mt-4 grid grid-cols-4 divide-x divide-ink-100 border-y border-ink-100 py-3.5">
         {cells.map((cell) => (
-          <div
-            key={cell.label}
-            className={cn(
-              'rounded-2xl px-4 py-3.5',
-              cell.tone === 'move' ? 'bg-brand-50' : 'bg-ink-50',
-            )}
-          >
+          <div key={cell.label} className="px-2 text-center first:pl-0 last:pr-0">
             <p
               className={cn(
-                'flex items-center gap-1 text-[11.5px] font-semibold',
+                'flex items-center justify-center gap-1 text-[11px] font-semibold',
                 cell.tone === 'move' ? 'text-brand-600' : 'text-ink-500',
               )}
             >
-              <Icon name={cell.icon} size={13} strokeWidth={2} />
+              <Icon name={cell.icon} size={12} strokeWidth={2} />
               {cell.label}
             </p>
             <p
               className={cn(
-                'mt-1.5 text-[20px] font-extrabold leading-none tracking-tight',
+                'mt-1.5 whitespace-nowrap text-[15.5px] font-extrabold leading-none tracking-tight',
                 cell.tone === 'move' ? 'text-brand-700' : 'text-ink-900',
               )}
             >
@@ -89,10 +83,7 @@ export default function DaySummary({
           </div>
         ))}
       </div>
-
-      <p className="mt-2.5 px-1 text-[11.5px] leading-relaxed text-ink-500">
-        아래 두 칸은 장소 사이를 옮겨다니는 데 쓰는 시간이에요. 머무는 시간과 따로 계산했습니다.
-      </p>
+      <p className="mt-2 text-[11.5px] text-ink-300">초록 칸은 장소 사이 이동, 회색 칸은 머무는 시간이에요.</p>
     </section>
   )
 }

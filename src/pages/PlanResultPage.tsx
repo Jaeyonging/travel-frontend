@@ -1,9 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import Icon from '@/components/icon'
-import MockMap from '@/components/map'
+import MockMap, { type MapLink } from '@/components/map'
 import { Button, Sheet, StatRow } from '@/components/ui'
-import { useToast } from '@/components/feedback'
+import { ErrorState, LoadingScreen, useToast } from '@/components/feedback'
 import {
   AlternativePlaces,
   DayReorderList,
@@ -23,19 +23,20 @@ import {
 import { PlaceDetailSheet } from '@/features/places'
 import { DAY_COLORS } from '@/lib/constants'
 import { formatKm, formatMinutes, formatPercent } from '@/lib/format'
-import { useCatalog, useTrip } from '@/store'
+import { useAsync } from '@/hooks/useAsync'
+import { ApiError, api } from '@/lib/api'
+import { preloadKakaoShare, shareItinerary } from '@/lib/kakaoShare'
+import { useCandidates, useCatalog, useTrip } from '@/store'
 import { ROUTES } from '@/app/routes'
-import type { Place } from '@/types'
+import type { Itinerary, Place } from '@/types'
 
-export default function PlanResultPage() {
+function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
   const navigate = useNavigate()
   const toast = useToast()
 
-  const { id } = useParams<{ id: string }>()
   const { places, getPlace } = useCatalog()
+  const { candidateIds } = useCandidates()
   const {
-    itinerary: defaultItinerary,
-    getItinerary,
     excludedPlaceIds,
     toggleExcluded,
     dayOrders,
@@ -43,17 +44,29 @@ export default function PlanResultPage() {
     resetDayOrder,
   } = useTrip()
 
-  // 주소의 id로 해당 일정을 찾습니다. 없으면 대표 일정을 보여줍니다.
-  const itinerary = (id ? getItinerary(id) : undefined) ?? defaultItinerary
-
   const [dayIndex, setDayIndex] = useState(0)
   const [detail, setDetail] = useState<Place | null>(null)
   const [mapOpen, setMapOpen] = useState(false)
+  useEffect(() => preloadKakaoShare(), []) // 공유 버튼 누르기 전에 SDK 준비
+  // 바텀시트가 화면 밖에서 올라오는 동안 지도를 만들면 마커 위치가 어긋난다 → 애니메이션이 끝난 뒤 마운트
+  const [sheetMapReady, setSheetMapReady] = useState(false)
+  useEffect(() => {
+    if (!mapOpen) {
+      setSheetMapReady(false)
+      return
+    }
+    const t = window.setTimeout(() => setSheetMapReady(true), 380)
+    return () => window.clearTimeout(t)
+  }, [mapOpen])
   const [reordering, setReordering] = useState(false)
 
   const isMultiDay = itinerary.days.length > 1
   const day = itinerary.days[Math.min(dayIndex, itinerary.days.length - 1)]
   const dayColor = DAY_COLORS[dayIndex % DAY_COLORS.length]
+
+  const dayIdx = itinerary.days.findIndex((d) => d.day === day.day)
+  const prevDay = itinerary.days[dayIdx - 1]
+  const prevDayLast = prevDay ? getPlace(prevDay.items[prevDay.items.length - 1]?.placeId) : undefined
 
   const orderKey = `${itinerary.id}-${day.day}`
   const customOrder = dayOrders[orderKey]
@@ -62,8 +75,8 @@ export default function PlanResultPage() {
   const items = useMemo(() => {
     const visible = day.items.filter((item) => !excludedPlaceIds.includes(item.placeId))
     const ordered = applyOrder(visible, customOrder)
-    return customOrder ? recalculateSchedule(ordered, getPlace) : ordered
-  }, [day, excludedPlaceIds, customOrder, getPlace])
+    return customOrder ? recalculateSchedule(ordered, getPlace, prevDayLast) : ordered
+  }, [day, excludedPlaceIds, customOrder, getPlace, prevDayLast])
 
   const stats = useMemo(() => summarizeDay(items, getPlace), [items, getPlace])
 
@@ -72,6 +85,35 @@ export default function PlanResultPage() {
     index: i + 1,
     color: dayColor,
   }))
+  // 카카오 길찾기가 준 실도로 경로 — 사용자가 순서를 바꾼 구간은 경로가 없어 직선으로 표시
+  const paths = items.map((item) => item.moveFromPrev?.path ?? null)
+
+  // 다른 Day의 장소는 회색 'D1'·'D2' 마커로 같이 보여주고, 전날 마지막 ↔ 오늘 첫 장소를 점선으로 이어
+  // Day를 넘겨도 하나의 여행으로 읽히게 한다
+  const contextMarkers = itinerary.days
+    .filter((d) => d.day !== day.day)
+    .flatMap((d) =>
+      d.items
+        .map((item) => getPlace(item.placeId))
+        .filter((p): p is Place => Boolean(p))
+        .map((place) => ({ place, muted: true, label: `D${d.day}` })),
+    )
+  // 다른 Day의 동선은 회색으로 깔고, 전날 마지막 → 오늘 첫 장소는 오늘 색 점선(실도로 경로 있으면 그대로)
+  const links: MapLink[] = []
+  for (const d of itinerary.days) {
+    if (d.day === day.day) continue
+    d.items.forEach((item, i) => {
+      if (i === 0) return
+      const from = getPlace(d.items[i - 1].placeId)
+      const to = getPlace(item.placeId)
+      if (from && to) links.push({ from, to, path: item.moveFromPrev?.path, style: 'ghost' })
+    })
+  }
+  if (prevDayLast && items[0]) {
+    const first = getPlace(items[0].placeId)
+    if (first) links.push({ from: prevDayLast, to: first, path: items[0].moveFromPrev?.path, style: 'connector', color: dayColor })
+  }
+  const allMarkers = [...contextMarkers, ...markers]
 
   const alternatives = useMemo(
     () =>
@@ -83,7 +125,30 @@ export default function PlanResultPage() {
     .map((id) => getPlace(id))
     .filter((p): p is Place => Boolean(p))
 
-  const share = () => toast('공유 링크를 복사했어요 (목업)')
+  // 하단 노란 버튼: 카카오톡 공유
+  const share = async () => {
+    try {
+      const how = await shareItinerary(itinerary, getPlace)
+      if (how === 'kakao') toast('카카오톡을 열고 있어요', 'default')
+      if (how === 'copied') toast('공유 링크를 복사했어요', 'success')
+    } catch {
+      toast('공유에 실패했어요. 잠시 후 다시 시도해 주세요.', 'warn')
+    }
+  }
+  // 상단 공유 아이콘: 링크 복사 (받는 사람은 앱 설치·로그인 없이 바로 열림)
+  const copyLink = async () => {
+    const url = `${window.location.origin}/plan/${encodeURIComponent(itinerary.id)}`
+    try {
+      await navigator.clipboard.writeText(url)
+      toast('일정 링크를 복사했어요', 'success')
+    } catch {
+      if (navigator.share) {
+        try { await navigator.share({ title: itinerary.title, url }) } catch { /* 취소 */ }
+      } else {
+        toast('복사에 실패했어요. 주소창의 링크를 직접 복사해 주세요.', 'warn')
+      }
+    }
+  }
 
   const handleReorder = (from: number, to: number) => {
     const ids = moveItem(items.map((item) => item.placeId), from, to)
@@ -92,7 +157,7 @@ export default function PlanResultPage() {
 
   return (
     <div className="pb-2">
-      <TripHero itinerary={itinerary} onShare={share} />
+      <TripHero itinerary={itinerary} onShare={copyLink} />
 
       {isMultiDay && (
         <div className="px-5 pb-4 pt-5">
@@ -112,19 +177,50 @@ export default function PlanResultPage() {
 
       <ItineraryWarnings
         warnings={itinerary.warnings}
-        onSplit={() => toast('권역별 일정 분리는 준비 중이에요', 'default')}
+        actionFor={(w) => {
+          const tripPlaceIds = itinerary.days.flatMap((d) => d.items.map((i) => i.placeId))
+          if (w.title.includes('시간이 부족')) {
+            // 뺀 장소는 담은 곳에 남아 있으므로 일정 장소 + 담은 곳 전부로, 종료일 하루 늘려 재생성
+            const end = new Date(itinerary.endDate)
+            end.setDate(end.getDate() + 1)
+            return {
+              label: '하루 늘려 다시 만들기',
+              run: () =>
+                navigate(ROUTES.planNew, {
+                  state: {
+                    placeIds: Array.from(new Set([...tripPlaceIds, ...candidateIds])),
+                    condition: { startDate: itinerary.startDate, endDate: end.toISOString().slice(0, 10) },
+                  },
+                }),
+            }
+          }
+          if (w.title.includes('빡빡')) {
+            return {
+              label: '여유 있게 다시 만들기',
+              run: () =>
+                navigate(ROUTES.planNew, {
+                  state: { placeIds: tripPlaceIds, condition: { pace: 'relaxed' } },
+                }),
+            }
+          }
+          return null
+        }}
       />
 
       {isMultiDay && (
         <DayTabs days={itinerary.days} activeIndex={dayIndex} onChange={setDayIndex} />
       )}
 
-      <button type="button" onClick={() => setMapOpen(true)} className="relative block w-full">
-        <MockMap markers={markers} route height={180} showLabels={false} />
-        <span className="absolute bottom-3 right-3 rounded-full bg-white px-3 py-1.5 text-[11.5px] font-bold text-ink-700 shadow-sm">
+      <div className="relative w-full">
+        <MockMap markers={allMarkers} paths={paths} links={links} route height={200} showLabels={false} />
+        <button
+          type="button"
+          onClick={() => setMapOpen(true)}
+          className="pressable absolute bottom-3 right-3 z-10 rounded-full bg-white px-3 py-1.5 text-[11.5px] font-bold text-ink-700 shadow-sm"
+        >
           전체 동선 크게 보기
-        </span>
-      </button>
+        </button>
+      </div>
 
       <DaySummary
         day={day}
@@ -169,7 +265,13 @@ export default function PlanResultPage() {
           const place = getPlace(item.placeId)!
           return (
             <li key={item.placeId}>
-              {i > 0 && item.moveFromPrev && <MoveBadge move={item.moveFromPrev} />}
+              {item.moveFromPrev && (
+                <MoveBadge
+                  move={item.moveFromPrev}
+                  from={i > 0 ? getPlace(items[i - 1].placeId) : prevDayLast}
+                  to={place}
+                />
+              )}
               <TimelineItem
                 item={item}
                 place={place}
@@ -198,7 +300,11 @@ export default function PlanResultPage() {
           variant="outline"
           size="lg"
           className="shrink-0 whitespace-nowrap px-4"
-          onClick={() => navigate(ROUTES.planNew)}
+          onClick={() =>
+            navigate(ROUTES.planNew, {
+              state: { placeIds: itinerary.days.flatMap((d) => d.items.map((i) => i.placeId)) },
+            })
+          }
         >
           다시 만들기
         </Button>
@@ -208,7 +314,11 @@ export default function PlanResultPage() {
       </div>
 
       <Sheet open={mapOpen} onClose={() => setMapOpen(false)} title={`DAY ${day.day} 전체 동선`}>
-        <MockMap markers={markers} route height={380} />
+        {sheetMapReady ? (
+          <MockMap markers={allMarkers} paths={paths} links={links} route height={380} />
+        ) : (
+          <div className="h-[380px] w-full rounded-2xl bg-ink-100" />
+        )}
         <ol className="mt-3 px-5">
           {markers.map((marker, i) => (
             <li key={marker.place.id} className="flex items-center gap-2.5 py-2">
@@ -230,4 +340,32 @@ export default function PlanResultPage() {
       <PlaceDetailSheet place={detail} onClose={() => setDetail(null)} />
     </div>
   )
+}
+
+/** 주소의 id로 일정을 찾는다. 기기에 저장돼 있으면 바로, 없으면(새로고침·공유 링크) 서버에서 가져온다 */
+export default function PlanResultPage() {
+  const navigate = useNavigate()
+  const { id } = useParams<{ id: string }>()
+  const { getItinerary, addItinerary } = useTrip()
+  const local = id ? getItinerary(id) : undefined
+  const remote = useAsync<Itinerary>(() => api.getTrip(id ?? ''), [id], {
+    immediate: !local && Boolean(id),
+  })
+
+  useEffect(() => {
+    if (remote.data) addItinerary(remote.data)
+  }, [remote.data, addItinerary])
+
+  const itinerary = local ?? remote.data ?? null
+  if (itinerary) return <PlanResultView itinerary={itinerary} />
+  if (!id || remote.isError) {
+    return (
+      <ErrorState
+        error={remote.error ?? new ApiError('notFound', '일정을 찾을 수 없어요')}
+        full
+        onSecondary={() => navigate(ROUTES.home)}
+      />
+    )
+  }
+  return <LoadingScreen title="일정을 불러오고 있어요" steps={['저장된 일정 찾는 중']} current={0} />
 }

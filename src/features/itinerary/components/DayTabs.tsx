@@ -9,7 +9,7 @@ export interface DayTabsProps {
 
 export default function DayTabs({ days, activeIndex, onChange }: DayTabsProps) {
   return (
-    <div className="sticky top-0 z-30 mt-5 border-b border-ink-100 bg-white/95 backdrop-blur">
+    <div className="sticky top-0 z-30 mt-5 border-b border-ink-200 bg-paper/95 backdrop-blur">
       <div className="flex px-5" role="tablist">
         {days.map((day, i) => (
           <button
@@ -23,7 +23,7 @@ export default function DayTabs({ days, activeIndex, onChange }: DayTabsProps) {
               i === activeIndex ? 'text-ink-900' : 'text-ink-300',
             )}
           >
-            <p className="text-[14px] font-extrabold">DAY {day.day}</p>
+            <p className="font-display text-[15px] font-extrabold">DAY {day.day}</p>
             <p className="mt-0.5 text-[11px] font-semibold">
               {day.date.slice(5).replace('-', '.')} · {day.label}
             </p>

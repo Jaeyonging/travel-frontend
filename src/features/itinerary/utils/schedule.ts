@@ -36,6 +36,8 @@ export function estimateMove(from: Place, to: Place): { distanceKm: number; minu
 export function recalculateSchedule(
   items: ItineraryItem[],
   getPlace: (id: string) => Place | undefined,
+  /** 전날 마지막 장소 — 있으면 첫 장소까지의 이동도 계산해 표시 */
+  prevDayLast?: Place,
 ): ItineraryItem[] {
   if (items.length === 0) return items
 
@@ -48,7 +50,15 @@ export function recalculateSchedule(
 
     let moveFromPrev = item.moveFromPrev
     if (i === 0) {
-      moveFromPrev = null
+      if (prevDayLast && place) {
+        // 원래 첫 장소 그대로면 서버가 계산한 실경로를, 바뀌었으면 추정치를 쓴다
+        moveFromPrev =
+          item.moveFromPrev?.fromPrevDay
+            ? item.moveFromPrev
+            : { ...estimateMove(prevDayLast, place), mode: 'car', fromPrevDay: true }
+      } else {
+        moveFromPrev = null
+      }
     } else if (place && prevPlace) {
       const mode = item.moveFromPrev?.mode ?? 'car'
       const estimated = estimateMove(prevPlace, place)

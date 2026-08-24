@@ -37,7 +37,7 @@ export default function SelectedPlacesStrip({
           {places.map((place) => (
             <div key={place.id} className="relative w-[68px] shrink-0">
               <Photo
-                seed={place.id} src={place.image}
+                seed={place.id} src={place.image} width={160}
                 kind={sceneOfPlace(place)}
                 className="h-[68px] w-[68px] rounded-xl"
               />

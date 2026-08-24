@@ -15,18 +15,18 @@ import type { Itinerary, Place, TripCondition } from '@/types'
 
 export default function PlanNewPage() {
   const navigate = useNavigate()
-  const { state } = useLocation() as { state?: { placeIds?: string[] } }
+  const { state } = useLocation() as { state?: { placeIds?: string[]; condition?: Partial<TripCondition> } }
 
-  const { candidates } = useCandidates()
+  const { candidates, removeCandidates } = useCandidates()
   const { regions, getPlace } = useCatalog()
-  const { condition, setCondition, addSavedTrip } = useTrip()
+  const { condition, setCondition, addSavedTrip, addItinerary } = useTrip()
 
   // 특정 장소만 넘겨받으면 그 장소로 시작합니다 (분석 결과에서 바로 온 경우)
   const [selectedIds, setSelectedIds] = useState<string[]>(
     () => state?.placeIds ?? candidates.map((p) => p.id),
   )
   const [subsetMode, setSubsetMode] = useState(Boolean(state?.placeIds))
-  const [draft, setDraft] = useState<TripCondition>(condition)
+  const [draft, setDraft] = useState<TripCondition>({ ...condition, ...(state?.condition ?? {}) })
 
   const selectedPlaces = useMemo(
     () => selectedIds.map((id) => getPlace(id)).filter((p): p is Place => Boolean(p)),
@@ -36,10 +36,14 @@ export default function PlanNewPage() {
   const handleSuccess = useCallback(
     (itinerary: Itinerary) => {
       setCondition(draft)
+      addItinerary(itinerary)
       addSavedTrip(itinerary.id)
+      // 일정으로 옮겨진 장소는 담은 곳에서 정리 — 다음 일정과 섞이지 않게 (일정 화면의 '다시 만들기'는 일정 안의 장소로 시작)
+      const used = itinerary.days.flatMap((d) => d.items.map((i) => i.placeId))
+      removeCandidates(used)
       navigate(ROUTES.plan(itinerary.id), { replace: true })
     },
-    [draft, navigate, setCondition, addSavedTrip],
+    [draft, navigate, setCondition, addItinerary, addSavedTrip, removeCandidates],
   )
 
   const generation = useItineraryGeneration(handleSuccess)
