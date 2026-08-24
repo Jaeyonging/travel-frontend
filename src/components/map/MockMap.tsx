@@ -11,18 +11,34 @@ export interface MapMarkerInput {
   index?: number
   color?: string
   active?: boolean
+  /** 맥락용(다른 Day) 마커 — 회색으로 작게, index 대신 label 표시 */
+  muted?: boolean
+  label?: string
+}
+
+export interface MapLink {
+  from: Place
+  to: Place
+  /** 실도로 경로 [lat,lng][] — 없으면 직선 */
+  path?: [number, number][]
+  style: 'ghost' | 'connector'
+  color?: string
 }
 
 export interface MockMapProps {
   markers: MapMarkerInput[]
   /** 마커를 순서대로 잇는 동선 표시 */
   route?: boolean
+  /** i번째 마커로 들어오는 실도로 경로 [lat,lng][] (없는 구간은 직선). 카카오맵에서만 사용 */
+  paths?: ([number, number][] | null | undefined)[]
+  /** 보조 선 — ghost: 다른 Day의 동선(회색), connector: 전날 마지막 → 오늘 첫 장소(오늘 색, 점선). 카카오맵에서만 사용 */
+  links?: MapLink[]
   height?: number
   showLabels?: boolean
   onSelect?: (placeId: string) => void
 }
 
-const DEFAULT_COLOR = '#0e7c86'
+const DEFAULT_COLOR = '#1f5f4a'
 
 /**
  * 카카오지도 API 연동 전 단계의 목업 지도.
