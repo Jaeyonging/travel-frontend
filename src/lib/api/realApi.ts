@@ -33,6 +33,16 @@ export const api = {
     return post('/api/sns/analyze', { url })
   },
 
+  /** 분석을 백그라운드 작업으로 시작. 이미 분석된 링크면 result가 바로 옴 */
+  startSnsAnalysis: (url: string): Promise<{ result?: SnsAnalysisResult; jobId?: string; stage?: string }> => {
+    throwIfSimulated()
+    return post('/api/sns/analyze/start', { url })
+  },
+
+  /** 작업 진행 상태. stage: fetch | extract | verify | geocode | done */
+  getSnsAnalysisJob: (jobId: string): Promise<{ stage: string; result?: SnsAnalysisResult; error?: { status: number; message: string } }> =>
+    request(`/api/sns/analyze/jobs/${encodeURIComponent(jobId)}`),
+
   generateItinerary: (input: GenerateItineraryInput): Promise<GenerateItineraryResult> => {
     throwIfSimulated()
     // 로그인돼 있으면 토큰을 같이 보내 일정 소유자를 기록한다 (삭제 권한)

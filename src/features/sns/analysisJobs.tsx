@@ -1,0 +1,173 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useToast } from '@/components/feedback'
+import { api } from '@/lib/api'
+import { ApiError, kindFromStatus, toApiError } from '@/lib/api/errors'
+import { useStore } from '@/store'
+import { ROUTES } from '@/app/routes'
+import type { SnsAnalysisResult } from '@/types'
+
+export type AnalysisStage = 'fetch' | 'extract' | 'verify' | 'geocode' | 'done'
+export const STAGE_INDEX: Record<AnalysisStage, number> = { fetch: 0, extract: 1, verify: 2, geocode: 3, done: 4 }
+
+export interface AnalysisJob {
+  url: string
+  jobId?: string
+  stage: AnalysisStage
+  result?: SnsAnalysisResult
+  error?: { status: number; message: string }
+  startedAt: number
+}
+
+interface AnalysisJobsValue {
+  jobs: Record<string, AnalysisJob>
+  /** 분석 시작 (이미 진행 중이거나 결과가 있으면 그대로 둠) */
+  start: (url: string) => void
+  /** 실패한 분석을 처음부터 다시 */
+  retry: (url: string) => void
+}
+
+const Ctx = createContext<AnalysisJobsValue | null>(null)
+const STORAGE_KEY = 'gp:analysis-jobs'
+const POLL_MS = 900
+const MAX_WAIT_MS = 4 * 60 * 1000
+
+/** 새로고침해도 진행 중인 작업을 이어서 폴링할 수 있게 url → jobId만 저장 */
+function loadPersisted(): Record<string, AnalysisJob> {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    if (!raw) return {}
+    const saved = JSON.parse(raw) as Record<string, { jobId: string; startedAt: number }>
+    const out: Record<string, AnalysisJob> = {}
+    for (const [url, j] of Object.entries(saved)) {
+      if (Date.now() - j.startedAt < 10 * 60 * 1000) out[url] = { url, jobId: j.jobId, stage: 'fetch', startedAt: j.startedAt }
+    }
+    return out
+  } catch {
+    return {}
+  }
+}
+function persist(jobs: Record<string, AnalysisJob>) {
+  try {
+    const running = Object.fromEntries(
+      Object.values(jobs).filter((j) => j.jobId && !j.result && !j.error).map((j) => [j.url, { jobId: j.jobId, startedAt: j.startedAt }]),
+    )
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(running))
+  } catch {
+    /* 저장 실패는 무시 */
+  }
+}
+
+/**
+ * 링크 분석을 화면과 무관하게 백그라운드에서 돌립니다.
+ * 로딩 화면을 떠나 다른 화면을 둘러봐도 계속 진행되고, 끝나면 알림과 토스트로 알려줍니다.
+ */
+export function AnalysisJobsProvider({ children }: { children: ReactNode }) {
+  const [jobs, setJobs] = useState<Record<string, AnalysisJob>>(loadPersisted)
+  const { addPlaces, addSnsContent, addNotification } = useStore()
+  const toast = useToast()
+  const polling = useRef(false)
+
+  const complete = useCallback(
+    (url: string, result: SnsAnalysisResult, notify: boolean) => {
+      addPlaces(result.places)
+      addSnsContent(result.content)
+      setJobs((prev) => ({ ...prev, [url]: { ...(prev[url] ?? { url, startedAt: Date.now() }), stage: 'done', result, error: undefined } }))
+      if (notify) {
+        const count = result.places.length
+        const title = result.content.title.length > 40 ? `${result.content.title.slice(0, 40)}…` : result.content.title
+        addNotification({
+          id: `local-${Date.now().toString(36)}`,
+          type: 'analysis',
+          title: count ? `장소 추출이 끝났어요 (${count}곳)` : '장소 추출이 끝났어요',
+          body: count ? `${title}에서 강원도 장소 ${count}곳을 찾았어요. 눌러서 확인하세요.` : `${title}에서는 강원도 장소를 찾지 못했어요.`,
+          createdAt: new Date().toISOString(),
+          read: false,
+          to: ROUTES.extractResult,
+          snsUrl: url,
+        })
+        toast(count ? `장소 ${count}곳을 찾았어요. 알림에서 확인하세요` : '분석이 끝났어요. 알림에서 확인하세요', 'success')
+      }
+    },
+    [addPlaces, addSnsContent, addNotification, toast],
+  )
+
+  const start = useCallback(
+    (url: string) => {
+      if (!url) return
+      setJobs((prev) => {
+        const cur = prev[url]
+        if (cur && (cur.result || (!cur.error && cur.jobId))) return prev
+        return { ...prev, [url]: { url, stage: 'fetch', startedAt: Date.now() } }
+      })
+      void api
+        .startSnsAnalysis(url)
+        .then((r) => {
+          if (r.result) return complete(url, r.result, false) // 이미 분석된 링크는 즉시
+          setJobs((prev) => ({ ...prev, [url]: { ...prev[url], url, jobId: r.jobId, stage: (r.stage as AnalysisStage) || 'fetch', startedAt: prev[url]?.startedAt ?? Date.now() } }))
+        })
+        .catch((e) => {
+          const err = toApiError(e)
+          setJobs((prev) => ({ ...prev, [url]: { ...(prev[url] ?? { url, startedAt: Date.now() }), stage: 'fetch', error: { status: err.status ?? 0, message: err.serverMessage ?? err.message } } }))
+        })
+    },
+    [complete],
+  )
+
+  const retry = useCallback(
+    (url: string) => {
+      setJobs((prev) => {
+        const next = { ...prev }
+        delete next[url]
+        return next
+      })
+      window.setTimeout(() => start(url), 0)
+    },
+    [start],
+  )
+
+  // 진행 중인 작업 폴링 — 화면이 어디든 계속 돈다
+  useEffect(() => {
+    persist(jobs)
+    const running = Object.values(jobs).filter((j) => j.jobId && !j.result && !j.error)
+    if (!running.length) return
+    const timer = window.setInterval(async () => {
+      if (polling.current) return
+      polling.current = true
+      try {
+        for (const job of running) {
+          if (Date.now() - job.startedAt > MAX_WAIT_MS) {
+            setJobs((prev) => ({ ...prev, [job.url]: { ...prev[job.url], error: { status: 408, message: '분석이 너무 오래 걸려요. 잠시 후 다시 시도해 주세요.' } } }))
+            continue
+          }
+          try {
+            const s = await api.getSnsAnalysisJob(job.jobId!)
+            if (s.result) complete(job.url, s.result, true)
+            else if (s.error) setJobs((prev) => ({ ...prev, [job.url]: { ...prev[job.url], error: s.error } }))
+            else if (s.stage !== job.stage) setJobs((prev) => ({ ...prev, [job.url]: { ...prev[job.url], stage: s.stage as AnalysisStage } }))
+          } catch (e) {
+            const err = toApiError(e)
+            if (err.status === 404) setJobs((prev) => ({ ...prev, [job.url]: { ...prev[job.url], error: { status: 404, message: '분석 작업이 만료됐어요. 다시 시도해 주세요.' } } }))
+            // 네트워크 일시 오류는 다음 폴링에서 재시도
+          }
+        }
+      } finally {
+        polling.current = false
+      }
+    }, POLL_MS)
+    return () => window.clearInterval(timer)
+  }, [jobs, complete])
+
+  const value = useMemo(() => ({ jobs, start, retry }), [jobs, start, retry])
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>
+}
+
+export function useAnalysisJobs() {
+  const v = useContext(Ctx)
+  if (!v) throw new Error('AnalysisJobsProvider 안에서만 쓸 수 있어요')
+  return v
+}
+
+/** 작업 오류를 화면 공통 에러 형식으로 */
+export function jobErrorToApiError(error: { status: number; message: string }) {
+  return new ApiError(error.status ? kindFromStatus(error.status) : 'network', error.message, { status: error.status, serverMessage: error.message })
+}

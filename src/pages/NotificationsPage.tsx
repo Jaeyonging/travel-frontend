@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Button, EmptyState, MockNotice } from '@/components/ui'
+import { Button, EmptyState } from '@/components/ui'
 import { TopBar } from '@/components/layout'
 import { useToast } from '@/components/feedback'
 import { NotificationRow } from '@/features/notifications'
@@ -96,10 +96,7 @@ export default function NotificationsPage() {
       ))}
 
       <div className="pt-6">
-        <MockNotice>
-          알림 목록과 읽음 상태는 서버와 연동됩니다. 실제 푸시 발송은 준비 중입니다.
-        </MockNotice>
-      </div>
+</div>
     </div>
   )
 }

@@ -42,6 +42,14 @@ export default function ExtractResultPage() {
           }
           steps={analysis.steps}
           current={analysis.step}
+          extra={
+            <div className="text-center">
+              <Button variant="outline" size="lg" full onClick={() => navigate(ROUTES.home)}>
+                둘러보는 동안 계속 분석할게요
+              </Button>
+              <p className="mt-2.5 text-[12px] text-ink-500">긴 영상은 1분 넘게 걸릴 수 있어요. 끝나면 알림으로 알려드려요.</p>
+            </div>
+          }
         />
       </div>
     )

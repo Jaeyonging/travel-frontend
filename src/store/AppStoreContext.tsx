@@ -50,6 +50,8 @@ export interface AppStoreValue {
   addCandidates: (ids: string[]) => void
   /** 분석 결과로 새로 알게 된 장소(미등록 포함)를 카탈로그에 합침 */
   addPlaces: (places: Place[]) => void
+  /** 앱 안에서 만든 알림(분석 완료 등) 추가 — 기기에 저장 */
+  addNotification: (n: AppNotification) => void
   markAnalyzed: (id: string) => void
   addSnsContent: (content: SnsContent) => void
   addItinerary: (itinerary: Itinerary) => void
@@ -145,7 +147,17 @@ function mergeStates(local: PersistedState, remote: PersistedState): PersistedSt
 function LoadedStoreProvider({ data, children }: { data: BootstrapData; children: ReactNode }) {
   const [persisted, setPersisted] = useState<PersistedState>(() => loadPersisted())
   const [excludedPlaceIds, setExcludedPlaceIds] = useState<string[]>([])
-  const [notifications, setNotifications] = useState<AppNotification[]>(data.notifications)
+  const [notifications, setNotifications] = useState<AppNotification[]>(() => {
+    let local: AppNotification[] = []
+    try { local = JSON.parse(localStorage.getItem('gp:local-notifications') || '[]') as AppNotification[] } catch { /* 무시 */ }
+    return [...local, ...data.notifications]
+  })
+  const persistLocalNotifications = (list: AppNotification[]) => {
+    try { localStorage.setItem('gp:local-notifications', JSON.stringify(list.filter((n) => n.id.startsWith('local-')).slice(0, 50))) } catch { /* 무시 */ }
+  }
+  const addNotification = useCallback((n: AppNotification) => {
+    setNotifications((prev) => { const next = [n, ...prev]; persistLocalNotifications(next); return next })
+  }, [])
   const { token, user } = useAuth()
 
   useEffect(() => {
@@ -377,11 +389,11 @@ function LoadedStoreProvider({ data, children }: { data: BootstrapData; children
   }, [])
 
   const markNotificationRead = useCallback((id: string) => {
-    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)))
-    void api.markNotificationRead(id).catch(() => {}) // 실패해도 화면 상태는 유지
+    setNotifications((prev) => { const next = prev.map((n) => (n.id === id ? { ...n, read: true } : n)); persistLocalNotifications(next); return next })
+    if (!id.startsWith('local-')) void api.markNotificationRead(id).catch(() => {}) // 실패해도 화면 상태는 유지
   }, [])
   const markAllNotificationsRead = useCallback(() => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
+    setNotifications((prev) => { const next = prev.map((n) => ({ ...n, read: true })); persistLocalNotifications(next); return next })
     void api.markAllNotificationsRead().catch(() => {})
   }, [])
 
@@ -416,6 +428,7 @@ function LoadedStoreProvider({ data, children }: { data: BootstrapData; children
       removeCandidates,
       addCandidates,
       addPlaces,
+      addNotification,
       markAnalyzed,
       addSnsContent,
       addItinerary,
