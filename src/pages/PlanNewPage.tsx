@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import Icon from '@/components/icon'
 import { Button } from '@/components/ui'
-import { TopBar } from '@/components/layout'
+import { TopBar, ActionBar } from '@/components/layout'
 import { ErrorState, LoadingScreen } from '@/components/feedback'
 import {
   SelectedPlacesStrip,
@@ -136,16 +136,16 @@ export default function PlanNewPage() {
       <div className="px-5 pb-4 pt-6">
         <p className="text-[11.5px] leading-relaxed text-ink-300">
           지역은 고른 장소를 기준으로 자동 판별해요{usedRegionNames && ` (${usedRegionNames})`}.
-          백엔드 연동 전이라 권역별로 준비된 목업 일정이 생성됩니다.
+          실제 도로 이동 시간으로 동선을 짜고, 하루가 비면 고른 취향에 맞는 주변 장소로 채워 드려요.
         </p>
       </div>
 
-      <div className="sticky bottom-0 z-40 border-t border-ink-100 bg-white px-5 py-3 pb-safe">
+      <ActionBar>
         <Button size="lg" full onClick={start} disabled={selectedIds.length < 2}>
           <Icon name="sparkle" size={18} strokeWidth={2.2} />
           {selectedIds.length}곳으로 일정 만들기
         </Button>
-      </div>
+      </ActionBar>
     </div>
   )
 }

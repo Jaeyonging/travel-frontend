@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import Icon from '@/components/icon'
 import { Badge, Button } from '@/components/ui'
-import { TopBar } from '@/components/layout'
+import { TopBar, ActionBar } from '@/components/layout'
 import { ErrorState, LoadingScreen, useToast } from '@/components/feedback'
 import { PlaceDetailSheet } from '@/features/places'
 import { PlanScopeSheet } from '@/features/itinerary'
@@ -154,14 +154,14 @@ export default function ExtractResultPage() {
       </div>
 
       {places.length > 0 && (
-        <div className="sticky bottom-0 z-40 flex gap-2 border-t border-ink-100 bg-white px-5 py-3 pb-safe">
+        <ActionBar>
           <Button variant="outline" size="lg" className="shrink-0" onClick={handleSaveOnly}>
             {notAdded.length ? '담기만' : '담은 곳'}
           </Button>
           <Button size="lg" full onClick={handlePrimary}>
             이 {places.length}곳으로 일정 만들기
           </Button>
-        </div>
+        </ActionBar>
       )}
 
       <PlanScopeSheet

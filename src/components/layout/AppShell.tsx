@@ -22,7 +22,7 @@ export default function AppShell() {
 
         <PageTransition
           pathname={pathname}
-          className={cn('flex-1', fullscreen ? 'pb-6' : 'pb-[82px]')}
+          className={cn('flex-1', fullscreen ? 'pb-6' : 'pb-[calc(68px+env(safe-area-inset-bottom,0px))]')}
         >
           <main id="main">
             <ErrorBoundary resetKey={pathname}>

@@ -48,6 +48,8 @@ export interface AppStoreValue {
   removeCandidate: (id: string) => void
   removeCandidates: (ids: string[]) => void
   addCandidates: (ids: string[]) => void
+  /** 분석 결과로 새로 알게 된 장소(미등록 포함)를 카탈로그에 합침 */
+  addPlaces: (places: Place[]) => void
   markAnalyzed: (id: string) => void
   addSnsContent: (content: SnsContent) => void
   addItinerary: (itinerary: Itinerary) => void
@@ -263,7 +265,30 @@ function LoadedStoreProvider({ data, children }: { data: BootstrapData; children
     [],
   )
 
-  const placeMap = useMemo(() => new Map(data.places.map((p) => [p.id, p])), [data.places])
+  // 부트스트랩에 없던 장소(링크 분석으로 새로 등록된 미등록 장소 등)는 기기에 따로 보관해 합친다
+  const [extraPlaces, setExtraPlaces] = useState<Place[]>(() => {
+    try {
+      const raw = localStorage.getItem('gp:extra-places')
+      return raw ? (JSON.parse(raw) as Place[]) : []
+    } catch {
+      return []
+    }
+  })
+  const allPlaces = useMemo(() => {
+    const known = new Set(data.places.map((p) => p.id))
+    const extra = extraPlaces.filter((p) => !known.has(p.id))
+    return extra.length ? [...data.places, ...extra] : data.places
+  }, [data.places, extraPlaces])
+  const addPlaces = useCallback((incoming: Place[]) => {
+    setExtraPlaces((prev) => {
+      const byId = new Map(prev.map((p) => [p.id, p]))
+      for (const p of incoming) byId.set(p.id, p)
+      const next = Array.from(byId.values()).slice(-300)
+      try { localStorage.setItem('gp:extra-places', JSON.stringify(next)) } catch { /* 저장 공간 부족 등 */ }
+      return next
+    })
+  }, [])
+  const placeMap = useMemo(() => new Map(allPlaces.map((p) => [p.id, p])), [allPlaces])
   const getPlace = useCallback((id: string) => placeMap.get(id), [placeMap])
 
   const toggleCandidate = useCallback(
@@ -366,7 +391,7 @@ function LoadedStoreProvider({ data, children }: { data: BootstrapData; children
     const getItinerary = (id: string) => itineraries.find((it) => it.id === id)
     const latestSavedId = savedTripIds.find((id) => getItinerary(id))
     return {
-      places: data.places,
+      places: allPlaces,
       regions: data.regions,
       festivals: data.festivals,
       snsContents,
@@ -390,6 +415,7 @@ function LoadedStoreProvider({ data, children }: { data: BootstrapData; children
       removeCandidate,
       removeCandidates,
       addCandidates,
+      addPlaces,
       markAnalyzed,
       addSnsContent,
       addItinerary,
@@ -408,6 +434,7 @@ function LoadedStoreProvider({ data, children }: { data: BootstrapData; children
     excludedPlaceIds,
     notifications,
     placeMap,
+    allPlaces,
     getPlace,
     toggleCandidate,
     removeCandidate,

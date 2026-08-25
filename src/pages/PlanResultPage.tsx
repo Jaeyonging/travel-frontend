@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import Icon from '@/components/icon'
 import MockMap, { type MapLink } from '@/components/map'
 import { Button, Sheet, StatRow } from '@/components/ui'
+import { ActionBar } from '@/components/layout'
 import { ErrorState, LoadingScreen, useToast } from '@/components/feedback'
 import {
   AlternativePlaces,
@@ -295,7 +296,7 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
         onAdd={() => toast('일정 재구성은 백엔드 연동 후 제공돼요', 'default')}
       />
 
-      <div className="sticky bottom-[68px] z-30 flex gap-2 border-t border-ink-100 bg-white/95 px-5 py-3 backdrop-blur">
+      <ActionBar>
         <Button
           variant="outline"
           size="lg"
@@ -311,7 +312,7 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
         <Button variant="kakao" size="lg" full onClick={share}>
           카카오톡으로 공유
         </Button>
-      </div>
+      </ActionBar>
 
       <Sheet open={mapOpen} onClose={() => setMapOpen(false)} title={`DAY ${day.day} 전체 동선`}>
         {sheetMapReady ? (

@@ -16,8 +16,8 @@ export function useCandidates() {
 
 /** 카탈로그(장소·권역·축제·SNS) 셀렉터 */
 export function useCatalog() {
-  const { places, regions, festivals, snsContents, getPlace, addSnsContent } = useStore()
-  return { places, regions, festivals, snsContents, getPlace, addSnsContent }
+  const { places, regions, festivals, snsContents, getPlace, addSnsContent, addPlaces } = useStore()
+  return { places, regions, festivals, snsContents, getPlace, addSnsContent, addPlaces }
 }
 
 /** 일정 관련 셀렉터 */

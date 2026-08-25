@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import Icon from '@/components/icon'
 import TripMap from '@/components/map'
 import { Button, Chip, EmptyState, StatRow } from '@/components/ui'
-import { TopBar } from '@/components/layout'
+import { ActionBar, TopBar } from '@/components/layout'
 import { useToast } from '@/components/feedback'
 import { PlaceDetailSheet, PlaceRow } from '@/features/places'
 import { CATEGORY_META } from '@/lib/constants'
@@ -125,7 +125,7 @@ export default function SavedPage() {
   }
 
   return (
-    <div className="pb-2">
+    <div>
       <TopBar
         title="담은 곳"
         right={
@@ -220,7 +220,7 @@ export default function SavedPage() {
         </button>
       </div>
 
-      <div className="sticky bottom-[68px] z-30 border-t border-ink-100 bg-white/95 px-5 py-3 backdrop-blur">
+      <ActionBar>
         <Button
           size="lg"
           full
@@ -230,7 +230,7 @@ export default function SavedPage() {
           <Icon name="sparkle" size={18} strokeWidth={2.2} />
           {candidates.length}곳으로 일정 만들기
         </Button>
-      </div>
+      </ActionBar>
 
       <PlaceDetailSheet place={detail} onClose={() => setDetail(null)} />
     </div>

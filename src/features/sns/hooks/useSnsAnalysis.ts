@@ -24,12 +24,13 @@ export function clearAnalysisCache() {
 /** SNS URL 분석 요청과 진행 단계 상태 */
 export function useSnsAnalysis(url: string) {
   const cached = analysisCache.get(url) ?? null
-  const { addSnsContent } = useStore()
+  const { addSnsContent, addPlaces } = useStore()
 
   const request = useAsync<SnsAnalysisResult>(
     async () => {
       const result = await api.analyzeSnsUrl(url)
       analysisCache.set(url, result)
+      addPlaces(result.places) // 미등록 장소도 담은 곳·일정에서 바로 쓸 수 있게
       addSnsContent(result.content)
       return result
     },
