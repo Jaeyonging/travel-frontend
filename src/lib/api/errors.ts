@@ -14,12 +14,15 @@ export interface ApiErrorOptions {
   status?: number
   cause?: unknown
   retryable?: boolean
+  /** 서버가 보낸 사람이 읽을 수 있는 이유 ({ error } 본문) */
+  serverMessage?: string
 }
 
 export class ApiError extends Error {
   readonly kind: ApiErrorKind
   readonly status?: number
   readonly retryable: boolean
+  readonly serverMessage?: string
 
   constructor(kind: ApiErrorKind, message: string, options: ApiErrorOptions = {}) {
     super(message)
@@ -27,6 +30,7 @@ export class ApiError extends Error {
     this.kind = kind
     this.status = options.status
     this.retryable = options.retryable ?? DEFAULT_RETRYABLE.has(kind)
+    this.serverMessage = options.serverMessage
     if (options.cause !== undefined) this.cause = options.cause
   }
 }
@@ -130,7 +134,20 @@ const COPY: Record<ApiErrorKind, ErrorCopy> = {
   },
 }
 
+/** 서버가 이유를 알려준 경우의 제목 (설명은 서버 문구 그대로) */
+const TITLE_WITH_REASON: Partial<Record<ApiErrorKind, string>> = {
+  forbidden: '이 링크는 분석할 수 없어요',
+  notFound: '내용을 찾을 수 없어요',
+  unknown: '링크를 확인해 주세요',
+  server: '가져오지 못했어요',
+  rateLimit: '요청이 너무 많아요',
+}
+
 export function describeApiError(error: unknown): ErrorCopy & { kind: ApiErrorKind } {
   const e = toApiError(error)
-  return { ...COPY[e.kind], kind: e.kind }
+  const base = COPY[e.kind]
+  if (e.serverMessage) {
+    return { ...base, title: TITLE_WITH_REASON[e.kind] ?? base.title, description: e.serverMessage, kind: e.kind }
+  }
+  return { ...base, kind: e.kind }
 }

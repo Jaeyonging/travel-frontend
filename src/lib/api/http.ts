@@ -24,8 +24,17 @@ export async function request<T>(url: string, options: RequestOptions = {}): Pro
   try {
     const res = await fetch(url, { ...init, signal: controller.signal })
     if (!res.ok) {
-      throw new ApiError(kindFromStatus(res.status), `요청 실패 (${res.status})`, {
+      // 서버는 항상 { error: '사람이 읽을 수 있는 이유' }를 보낸다 — 화면에 그대로 보여준다
+      let serverMessage: string | undefined
+      try {
+        const body = (await res.json()) as { error?: unknown }
+        if (typeof body?.error === 'string' && body.error.trim()) serverMessage = body.error.trim()
+      } catch {
+        /* 본문이 JSON이 아니면 상태코드 문구로 */
+      }
+      throw new ApiError(kindFromStatus(res.status), serverMessage ?? `요청 실패 (${res.status})`, {
         status: res.status,
+        serverMessage,
       })
     }
     if (res.status === 204) return undefined as T
