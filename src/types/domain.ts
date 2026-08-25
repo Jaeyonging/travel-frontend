@@ -1,7 +1,7 @@
 export type Verification = 'confirmed' | 'likely' | 'needs_check'
 export type PlaceCategory = 'attraction' | 'food' | 'cafe' | 'culture' | 'stay'
 export type PlaceSource = 'sns' | 'recommend' | 'manual'
-export type SnsPlatform = 'youtube' | 'instagram'
+export type SnsPlatform = 'youtube' | 'instagram' | 'web'
 export type TransportMode = 'car' | 'transit'
 export type CompanionType = 'solo' | 'couple' | 'family' | 'friends'
 export type TripPace = 'relaxed' | 'normal' | 'packed'

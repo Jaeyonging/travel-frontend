@@ -17,7 +17,7 @@ export default function SnsSourceCard({ content }: { content: SnsContent }) {
       <div className="min-w-0 flex-1">
         <p className="line-clamp-2 text-[14px] font-bold leading-snug">{content.title}</p>
         <p className="mt-1 text-[11.5px] text-ink-500">
-          {content.channel} · 조회 {formatViews(content.views)}
+          {content.channel}{content.views > 0 && ` · 조회 ${formatViews(content.views)}`}
         </p>
         <p className="mt-1.5 flex items-center gap-1 text-[11.5px] font-bold text-brand-600">
           {content.platform === 'youtube' ? '유튜브에서 영상 보기' : '원본 보기'}

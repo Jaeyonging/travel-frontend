@@ -56,7 +56,7 @@ export default function LinkInputCard({
             일정으로.
           </h1>
           <p className="mt-2.5 max-w-[30ch] text-[13.5px] leading-relaxed text-paper/80">
-            유튜브 링크 하나면 영상 속 장소를 찾아 담고, 실제 이동 시간으로 일정까지 짜 드려요.
+            유튜브나 블로그 링크 하나면 그 안의 장소를 찾아 담고, 실제 이동 시간으로 일정까지 짜 드려요.
           </p>
         </div>
         {cover && (
@@ -72,8 +72,8 @@ export default function LinkInputCard({
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && onAnalyze(url)}
-              placeholder="https://youtube.com/..."
-              aria-label="유튜브 링크"
+              placeholder="유튜브, 블로그 링크 붙여넣기"
+              aria-label="분석할 링크"
               className="h-12 w-full bg-transparent text-[15px] text-ink-900 outline-none placeholder:text-ink-300"
             />
             {url ? (
@@ -110,7 +110,7 @@ export default function LinkInputCard({
               onClick={() => onAnalyze(sample.url)}
               className="pressable flex shrink-0 items-center gap-1.5 rounded-[10px] bg-white px-3 py-1.5 text-[12px] font-semibold text-ink-700 ring-1 ring-inset ring-ink-200"
             >
-              <Icon name={sample.platform === 'youtube' ? 'play' : 'instagram'} size={12} />
+              <Icon name={sample.platform === 'youtube' ? 'play' : sample.platform === 'web' ? 'link' : 'instagram'} size={12} />
               {sample.title.slice(0, 12)}…
             </button>
           ))}

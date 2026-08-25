@@ -16,13 +16,14 @@ export default function SnsThumbnail({
   labelStyle = 'full',
 }: SnsThumbnailProps) {
   const isYoutube = content.platform === 'youtube'
+  const isWeb = content.platform === 'web'
 
   return (
     <Photo seed={content.id} src={content.thumbnail} width={320} kind={sceneOfSns(content.platform)} className={className}>
       {labelStyle !== 'none' && (
         <span className="absolute bottom-1 left-1 flex items-center gap-1 rounded bg-ink-900/60 px-1.5 py-0.5 text-[9.5px] font-bold text-white">
-          <Icon name={isYoutube ? 'play' : 'instagram'} size={9} />
-          {labelStyle === 'full' ? (isYoutube ? 'YouTube' : 'Reels') : isYoutube ? 'YT' : 'IG'}
+          <Icon name={isYoutube ? 'play' : isWeb ? 'link' : 'instagram'} size={9} />
+          {labelStyle === 'full' ? (isYoutube ? 'YouTube' : isWeb ? '웹' : 'Reels') : isYoutube ? 'YT' : isWeb ? 'WEB' : 'IG'}
         </span>
       )}
     </Photo>

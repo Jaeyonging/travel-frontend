@@ -68,7 +68,7 @@ export default function HomePage() {
   const analyze = (url: string) => {
     const target = url.trim()
     if (!target) {
-      toast('유튜브 링크를 붙여넣어 주세요', 'default')
+      toast('링크를 붙여넣어 주세요', 'default')
       return
     }
     navigate(ROUTES.extractResult, { state: { url: target } })
@@ -109,7 +109,7 @@ export default function HomePage() {
           <h2 className="text-[16px] font-extrabold tracking-tight">이렇게 써요</h2>
           <ol className="mt-4">
             {[
-              ['유튜브 여행 영상 링크를 붙여넣어요', '제목·설명에 나온 강원도 장소를 찾아내요'],
+              ['유튜브 영상이나 블로그 링크를 붙여넣어요', '제목과 본문에 나온 강원도 장소를 찾아내요'],
               ['마음에 드는 장소를 담아요', '관광공사 공공데이터로 확인된 곳만 골라요'],
               ['날짜만 고르면 일정이 완성돼요', '실제 도로 기준 이동 시간으로 동선을 짜요'],
             ].map(([title, desc], i) => (

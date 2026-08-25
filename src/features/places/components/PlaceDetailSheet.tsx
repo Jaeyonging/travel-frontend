@@ -85,7 +85,7 @@ export default function PlaceDetailSheet({ place, onClose }: PlaceDetailSheetPro
         {from && (
           <div className="mt-4 flex items-center gap-2.5 rounded-2xl bg-ink-900 p-3 text-white">
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white/10">
-              <Icon name={from.platform === 'youtube' ? 'play' : 'instagram'} size={17} />
+              <Icon name={from.platform === 'youtube' ? 'play' : from.platform === 'web' ? 'link' : 'instagram'} size={17} />
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-[11px] font-semibold text-white/60">이 콘텐츠에서 발견했어요</p>

@@ -23,7 +23,7 @@ export default function SnsContentRow({ content, onClick, subline }: SnsContentR
       <div className="min-w-0 flex-1">
         <p className="line-clamp-2 text-[13.5px] font-bold leading-snug">{content.title}</p>
         <p className="mt-1 text-[11.5px] text-ink-500">
-          {content.channel} · 조회 {formatViews(content.views)}
+          {content.channel}{content.views > 0 && ` · 조회 ${formatViews(content.views)}`}
         </p>
         <p className="mt-1 text-[11.5px] font-bold text-brand-500">
           {subline ?? `장소 ${content.extractedPlaceIds.length}곳 발견`}
