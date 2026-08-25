@@ -5,6 +5,7 @@ import { cn } from '@/lib/cn'
 import BottomTabBar from './BottomTabBar'
 import PageTransition from './PageTransition'
 import { isFullscreenRoute } from './navigation'
+import AnalysisBanner from '@/features/sns/components/AnalysisBanner'
 
 /**
  * 앱 셸 — 데스크톱에서도 480px 모바일 앱 화면으로 중앙 정렬됩니다.
@@ -19,6 +20,7 @@ export default function AppShell() {
     <div className="flex min-h-screen justify-center bg-ink-50">
       <div className="relative flex w-full max-w-[480px] flex-col bg-paper lg:shadow-app">
         <OfflineBanner />
+        <AnalysisBanner />
 
         <PageTransition
           pathname={pathname}

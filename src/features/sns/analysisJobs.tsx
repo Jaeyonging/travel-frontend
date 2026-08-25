@@ -16,6 +16,10 @@ export interface AnalysisJob {
   result?: SnsAnalysisResult
   error?: { status: number; message: string }
   startedAt: number
+  /** 결과를 사용자가 확인했는지 (떠 있는 완료 칩 표시 여부) */
+  seen?: boolean
+  /** 새로고침 뒤 복원된 완료 작업의 장소 수 (결과 본문은 서버 캐시에서 다시 받음) */
+  doneCount?: number
 }
 
 interface AnalysisJobsValue {
@@ -24,6 +28,8 @@ interface AnalysisJobsValue {
   start: (url: string) => void
   /** 실패한 분석을 처음부터 다시 */
   retry: (url: string) => void
+  /** 결과를 봤음으로 표시 (완료 칩 닫기) */
+  acknowledge: (url: string) => void
 }
 
 const Ctx = createContext<AnalysisJobsValue | null>(null)
@@ -36,10 +42,12 @@ function loadPersisted(): Record<string, AnalysisJob> {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return {}
-    const saved = JSON.parse(raw) as Record<string, { jobId: string; startedAt: number }>
+    const saved = JSON.parse(raw) as Record<string, { jobId?: string; startedAt: number; done?: boolean; count?: number }>
     const out: Record<string, AnalysisJob> = {}
     for (const [url, j] of Object.entries(saved)) {
-      if (Date.now() - j.startedAt < 10 * 60 * 1000) out[url] = { url, jobId: j.jobId, stage: 'fetch', startedAt: j.startedAt }
+      if (Date.now() - j.startedAt > 24 * 60 * 60 * 1000) continue
+      if (j.done) out[url] = { url, stage: 'done', doneCount: j.count ?? 0, seen: false, startedAt: j.startedAt }
+      else if (j.jobId && Date.now() - j.startedAt < 10 * 60 * 1000) out[url] = { url, jobId: j.jobId, stage: 'fetch', startedAt: j.startedAt }
     }
     return out
   } catch {
@@ -48,10 +56,13 @@ function loadPersisted(): Record<string, AnalysisJob> {
 }
 function persist(jobs: Record<string, AnalysisJob>) {
   try {
-    const running = Object.fromEntries(
-      Object.values(jobs).filter((j) => j.jobId && !j.result && !j.error).map((j) => [j.url, { jobId: j.jobId, startedAt: j.startedAt }]),
-    )
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(running))
+    // 진행 중인 작업은 jobId를, 끝났지만 아직 안 본 작업은 장소 수만 저장 (새로고침해도 칩이 남도록)
+    const entries = Object.values(jobs)
+      .filter((j) => (j.jobId && !j.result && !j.error) || ((j.result || j.doneCount !== undefined) && !j.seen))
+      .map((j) => [j.url, j.result || j.doneCount !== undefined
+        ? { done: true, count: j.result ? j.result.places.length : j.doneCount, startedAt: j.startedAt }
+        : { jobId: j.jobId, startedAt: j.startedAt }])
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.fromEntries(entries)))
   } catch {
     /* 저장 실패는 무시 */
   }
@@ -71,7 +82,7 @@ export function AnalysisJobsProvider({ children }: { children: ReactNode }) {
     (url: string, result: SnsAnalysisResult, notify: boolean) => {
       addPlaces(result.places)
       addSnsContent(result.content)
-      setJobs((prev) => ({ ...prev, [url]: { ...(prev[url] ?? { url, startedAt: Date.now() }), stage: 'done', result, error: undefined } }))
+      setJobs((prev) => ({ ...prev, [url]: { ...(prev[url] ?? { url, startedAt: Date.now() }), stage: 'done', result, doneCount: result.places.length, error: undefined, seen: !notify } }))
       if (notify) {
         const count = result.places.length
         const title = result.content.title.length > 40 ? `${result.content.title.slice(0, 40)}…` : result.content.title
@@ -157,7 +168,11 @@ export function AnalysisJobsProvider({ children }: { children: ReactNode }) {
     return () => window.clearInterval(timer)
   }, [jobs, complete])
 
-  const value = useMemo(() => ({ jobs, start, retry }), [jobs, start, retry])
+  const acknowledge = useCallback((url: string) => {
+    setJobs((prev) => (prev[url] && !prev[url].seen ? { ...prev, [url]: { ...prev[url], seen: true } } : prev))
+  }, [])
+
+  const value = useMemo(() => ({ jobs, start, retry, acknowledge }), [jobs, start, retry, acknowledge])
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 
