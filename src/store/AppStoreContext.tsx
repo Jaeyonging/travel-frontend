@@ -14,7 +14,7 @@ import type {
   SnsContent,
   TripCondition,
 } from '@/types'
-import { DEFAULT_CONDITION } from './defaults'
+import { DEFAULT_CONDITION, bumpToToday } from './defaults'
 
 export interface AppStoreValue {
   /** 공용 카탈로그 (서버 /api/bootstrap 응답 — 공공데이터) */
@@ -108,7 +108,9 @@ function toServerInput(s: PersistedState) {
 function loadPersisted(): PersistedState {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY)
-    return raw ? { ...EMPTY, ...(JSON.parse(raw) as Partial<PersistedState>) } : EMPTY
+    if (!raw) return EMPTY
+    const parsed = { ...EMPTY, ...(JSON.parse(raw) as Partial<PersistedState>) }
+    return { ...parsed, condition: bumpToToday(parsed.condition) }
   } catch {
     return EMPTY
   }
@@ -224,7 +226,7 @@ function LoadedStoreProvider({ data, children }: { data: BootstrapData; children
               itineraries: remote.itineraries,
               savedTripIds: remote.savedTripIds,
               dayOrders: remote.dayOrders,
-              condition: remote.condition ?? latestRef.current.condition,
+              condition: bumpToToday(remote.condition ?? latestRef.current.condition),
               excludedPlaceIds: remote.excludedPlaceIds ?? [],
             }
           : null

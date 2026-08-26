@@ -9,7 +9,7 @@ import {
   TripConditionForm,
   useItineraryGeneration,
 } from '@/features/itinerary'
-import { useCandidates, useCatalog, useTrip } from '@/store'
+import { bumpToToday, useCandidates, useCatalog, useTrip } from '@/store'
 import { ROUTES } from '@/app/routes'
 import type { Itinerary, Place, TripCondition } from '@/types'
 
@@ -26,7 +26,7 @@ export default function PlanNewPage() {
     () => state?.placeIds ?? candidates.map((p) => p.id),
   )
   const [subsetMode, setSubsetMode] = useState(Boolean(state?.placeIds))
-  const [draft, setDraft] = useState<TripCondition>({ ...condition, ...(state?.condition ?? {}) })
+  const [draft, setDraft] = useState<TripCondition>(() => bumpToToday({ ...condition, ...(state?.condition ?? {}) }))
 
   const selectedPlaces = useMemo(
     () => selectedIds.map((id) => getPlace(id)).filter((p): p is Place => Boolean(p)),
