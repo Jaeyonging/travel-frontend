@@ -7,7 +7,7 @@ import { useToast } from '@/components/feedback'
 import { TripCard } from '@/features/itinerary'
 import { formatDateRange, formatKm, formatPercent } from '@/lib/format'
 import { sceneOfPlace } from '@/lib/scene'
-import { useCandidates, useCatalog, useTrip } from '@/store'
+import { localDateString, useCandidates, useCatalog, useTrip } from '@/store'
 import { ROUTES } from '@/app/routes'
 
 const TIPS = [
@@ -27,13 +27,19 @@ export default function TripsPage() {
   const savedTrips = savedTripIds
     .map((id) => getItinerary(id))
     .filter((t): t is NonNullable<typeof t> => Boolean(t))
+  // 종료일이 오늘보다 이전이면 지난 여행 (기기 날짜 기준)
+  const today = localDateString(new Date())
+  const upcoming = savedTrips.filter((t) => (t.endDate || t.startDate) >= today)
+  const past = savedTrips
+    .filter((t) => (t.endDate || t.startDate) < today)
+    .sort((a, b) => (b.endDate || b.startDate).localeCompare(a.endDate || a.startDate))
 
   return (
     <div className="pb-8">
       <TopBar title="내 일정" />
 
       <div className="space-y-3 px-5 pt-4">
-        {savedTrips.map((trip) => (
+        {upcoming.map((trip) => (
           <div key={trip.id} className="overflow-hidden rounded-2xl bg-ink-50">
             <TripCard itinerary={trip} onOpen={() => navigate(ROUTES.plan(trip.id))} />
             <div className="p-4">
@@ -122,13 +128,65 @@ export default function TripsPage() {
       </div>
 
       <section className="mt-8 px-5">
-        <h2 className="text-[15px] font-extrabold tracking-tight">지난 여행</h2>
-        <div className="mt-3 border-t border-ink-100 pt-4">
-          <p className="text-[13px] font-semibold text-ink-500">아직 지난 여행이 없어요</p>
-          <p className="mt-1 text-[12px] text-ink-300">
-            여행이 끝나면 다녀온 장소가 여기에 모여요
-          </p>
+        <div className="flex items-center gap-3">
+          <h2 className="text-[15px] font-extrabold tracking-tight">지난 여행</h2>
+          <span aria-hidden className="h-px flex-1 bg-ink-200" />
+          {past.length > 0 && <span className="text-[12px] font-semibold text-ink-500">{past.length}개</span>}
         </div>
+        {past.length === 0 ? (
+          <div className="mt-3 border-t border-ink-100 pt-4">
+            <p className="text-[13px] font-semibold text-ink-500">아직 지난 여행이 없어요</p>
+            <p className="mt-1 text-[12px] text-ink-300">여행이 끝나면 다녀온 일정이 여기에 모여요</p>
+          </div>
+        ) : (
+          <ul className="mt-3 divide-y divide-ink-100 border-t border-ink-100">
+            {past.map((trip) => {
+              const places = trip.days.flatMap((d) => d.items).map((i) => getPlace(i.placeId)).filter(Boolean)
+              return (
+                <li key={trip.id} className="flex items-center gap-3 py-3">
+                  <button type="button" onClick={() => navigate(ROUTES.plan(trip.id))} className="pressable flex min-w-0 flex-1 items-center gap-3 text-left">
+                    <div className="flex shrink-0 -space-x-2">
+                      {places.slice(0, 3).map(
+                        (place) =>
+                          place && (
+                            <Photo key={place.id} seed={place.id} src={place.image} width={160} kind={sceneOfPlace(place)} className="h-9 w-9 rounded-full ring-2 ring-paper" />
+                          ),
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[14px] font-bold">{trip.title}</p>
+                      <p className="mt-0.5 text-[12px] text-ink-500">
+                        {formatDateRange(trip.startDate, trip.endDate)} · {trip.summary.totalPlaces}곳 · 다녀옴
+                      </p>
+                    </div>
+                  </button>
+                  {confirmId === trip.id ? (
+                    <span className="flex shrink-0 items-center gap-1.5 text-[12px]">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          removeSavedTrip(trip.id)
+                          setConfirmId(null)
+                          toast('일정을 삭제했어요', 'remove')
+                        }}
+                        className="pressable rounded-md bg-coral-500 px-2 py-1 font-bold text-white"
+                      >
+                        삭제
+                      </button>
+                      <button type="button" onClick={() => setConfirmId(null)} className="pressable rounded-md border border-ink-200 px-2 py-1 font-bold text-ink-700">
+                        취소
+                      </button>
+                    </span>
+                  ) : (
+                    <button type="button" onClick={() => setConfirmId(trip.id)} aria-label="일정 삭제" className="pressable shrink-0 rounded-md p-1 text-ink-300 active:text-coral-500">
+                      <Icon name="trash" size={16} />
+                    </button>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        )}
       </section>
 
       <section className="mt-8 px-5">

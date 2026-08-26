@@ -28,7 +28,8 @@ export function defaultCondition(): TripCondition {
 }
 
 /** 저장돼 있던 조건의 날짜가 이미 지났으면 오늘 기준으로 옮긴다 (기간은 유지) */
-export function bumpToToday(c: TripCondition): TripCondition {
+export function bumpToToday(c: TripCondition | null | undefined): TripCondition {
+  if (!c) return defaultCondition()
   const today = localDateString(new Date())
   if (!c.startDate || c.startDate >= today) return c
   const [sy, sm, sd] = c.startDate.split('-').map(Number)
