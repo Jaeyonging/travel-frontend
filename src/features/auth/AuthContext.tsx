@@ -32,6 +32,8 @@ export interface AuthValue {
   loginGuest: () => Promise<AuthUser>
   loginKakao: (code: string) => Promise<AuthUser>
   logout: () => void
+  /** 회원 탈퇴 후 로그아웃 */
+  withdraw: () => Promise<void>
 }
 
 const AuthContext = createContext<AuthValue | null>(null)
@@ -86,6 +88,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const logout = useCallback(() => save(null), [save])
+  const withdraw = useCallback(async () => {
+    if (session?.token) await api.withdraw(session.token)
+    save(null)
+  }, [session, save])
 
   const value = useMemo<AuthValue>(
     () => ({
@@ -97,8 +103,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loginGuest,
       loginKakao,
       logout,
+      withdraw,
     }),
-    [session, startKakaoLogin, loginGuest, loginKakao, logout],
+    [session, startKakaoLogin, loginGuest, loginKakao, logout, withdraw],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

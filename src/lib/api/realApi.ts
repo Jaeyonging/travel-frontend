@@ -57,6 +57,10 @@ export const api = {
   },
 
   /** 읽음 처리 — 화면은 낙관적으로 먼저 갱신하고 서버에는 비동기로 반영 */
+  /** 회원 탈퇴 — 계정과 담은 곳·알림 삭제 */
+  withdraw: (token: string): Promise<{ ok: boolean }> =>
+    request('/api/auth/withdraw', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: '{}' }),
+
   /** 계정 알림 목록 (로그인 필요, 없으면 빈 배열) */
   getNotifications: (token: string): Promise<AppNotification[]> =>
     request('/api/notifications', { headers: { Authorization: `Bearer ${token}` } }),
