@@ -6,7 +6,7 @@ export function thumb(src: string | null | undefined, w: ThumbWidth = 480): stri
   if (!src || !/^https?:\/\//.test(src)) return null
   try {
     const u = new URL(src)
-    if (!PROXY_HOSTS.has(u.hostname) && !u.hostname.endsWith('.pstatic.net')) return src
+    if (!PROXY_HOSTS.has(u.hostname) && !['.pstatic.net', '.kakaocdn.net', '.daumcdn.net'].some((s) => u.hostname.endsWith(s))) return src
     return `/img?u=${encodeURIComponent(src)}&w=${w}`
   } catch {
     return src
