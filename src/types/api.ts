@@ -29,6 +29,8 @@ export interface ServerUserState {
   savedTripIds: string[]
   dayOrders: Record<string, string[]>
   condition: TripCondition | null
+  /** 일정에서 뺀 장소 */
+  excludedPlaceIds?: string[]
   updatedAt: string
 }
 
@@ -40,6 +42,7 @@ export interface ServerUserStateInput {
   savedTripIds: string[]
   dayOrders: Record<string, string[]>
   condition: TripCondition | null
+  excludedPlaceIds?: string[]
 }
 
 /** 로그인 사용자 */

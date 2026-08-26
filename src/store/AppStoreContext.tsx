@@ -50,8 +50,10 @@ export interface AppStoreValue {
   addCandidates: (ids: string[]) => void
   /** 분석 결과로 새로 알게 된 장소(미등록 포함)를 카탈로그에 합침 */
   addPlaces: (places: Place[]) => void
-  /** 앱 안에서 만든 알림(분석 완료 등) 추가 — 기기에 저장 */
+  /** 앱 안에서 만든 알림(분석 완료 등) 추가 — 기기에 저장 (비로그인용) */
   addNotification: (n: AppNotification) => void
+  /** 계정 알림을 서버에서 다시 불러옴 */
+  refreshNotifications: (token: string | null) => Promise<void>
   markAnalyzed: (id: string) => void
   addSnsContent: (content: SnsContent) => void
   addItinerary: (itinerary: Itinerary) => void
@@ -78,6 +80,8 @@ interface PersistedState {
   savedTripIds: string[]
   dayOrders: Record<string, string[]>
   condition: TripCondition
+  /** 일정에서 뺀 장소 (계정에도 저장) */
+  excludedPlaceIds: string[]
 }
 const EMPTY: PersistedState = {
   candidateIds: [],
@@ -87,6 +91,7 @@ const EMPTY: PersistedState = {
   savedTripIds: [],
   dayOrders: {},
   condition: DEFAULT_CONDITION,
+  excludedPlaceIds: [],
 }
 function toServerInput(s: PersistedState) {
   return {
@@ -96,6 +101,7 @@ function toServerInput(s: PersistedState) {
     savedTripIds: s.savedTripIds,
     dayOrders: s.dayOrders,
     condition: s.condition,
+    excludedPlaceIds: s.excludedPlaceIds,
   }
 }
 
@@ -140,18 +146,26 @@ function mergeStates(local: PersistedState, remote: PersistedState): PersistedSt
     itineraries: uniq([...local.itineraries, ...remote.itineraries], (it) => it.id),
     savedTripIds: uniq([...local.savedTripIds, ...remote.savedTripIds], (x) => x),
     dayOrders: { ...remote.dayOrders, ...local.dayOrders },
+    excludedPlaceIds: uniq([...local.excludedPlaceIds, ...remote.excludedPlaceIds], (x) => x),
     condition: local.condition,
   }
 }
 
 function LoadedStoreProvider({ data, children }: { data: BootstrapData; children: ReactNode }) {
   const [persisted, setPersisted] = useState<PersistedState>(() => loadPersisted())
-  const [excludedPlaceIds, setExcludedPlaceIds] = useState<string[]>([])
+  const excludedPlaceIds = persisted.excludedPlaceIds
   const [notifications, setNotifications] = useState<AppNotification[]>(() => {
     let local: AppNotification[] = []
     try { local = JSON.parse(localStorage.getItem('gp:local-notifications') || '[]') as AppNotification[] } catch { /* 무시 */ }
     return [...local, ...data.notifications]
   })
+  const refreshNotifications = useCallback(async (tk: string | null) => {
+    if (!tk) return
+    try {
+      const server = await api.getNotifications(tk)
+      setNotifications((prev) => [...server, ...prev.filter((n) => n.id.startsWith('local-'))])
+    } catch { /* 오프라인 등 — 기존 목록 유지 */ }
+  }, [])
   const persistLocalNotifications = (list: AppNotification[]) => {
     try { localStorage.setItem('gp:local-notifications', JSON.stringify(list.filter((n) => n.id.startsWith('local-')).slice(0, 50))) } catch { /* 무시 */ }
   }
@@ -195,6 +209,7 @@ function LoadedStoreProvider({ data, children }: { data: BootstrapData; children
     if (syncedUserRef.current === user.id) return
     syncedUserRef.current = user.id
     hydratedRef.current = false
+    void refreshNotifications(token)
     const firstTimeOnDevice = window.localStorage.getItem(SYNCED_KEY) !== String(user.id)
     let cancelled = false
     api
@@ -210,6 +225,7 @@ function LoadedStoreProvider({ data, children }: { data: BootstrapData; children
               savedTripIds: remote.savedTripIds,
               dayOrders: remote.dayOrders,
               condition: remote.condition ?? latestRef.current.condition,
+              excludedPlaceIds: remote.excludedPlaceIds ?? [],
             }
           : null
         const pendingLocal = window.localStorage.getItem(DIRTY_KEY) === '1'
@@ -233,8 +249,15 @@ function LoadedStoreProvider({ data, children }: { data: BootstrapData; children
     }
   }, [token, user])
 
+  const changeCountRef = useRef(0)
   useEffect(() => {
-    if (!token || !hydratedRef.current) return
+    changeCountRef.current += 1
+    if (!token) return
+    if (!hydratedRef.current) {
+      // 서버 상태를 받기 전에 사용자가 뭔가 바꿨다면, 받은 뒤 서버 것으로 덮어쓰지 않도록 표시
+      if (changeCountRef.current > 1) window.localStorage.setItem(DIRTY_KEY, '1')
+      return
+    }
     dirtyRef.current = true
     window.localStorage.setItem(DIRTY_KEY, '1')
     const t = window.setTimeout(() => {
@@ -383,19 +406,17 @@ function LoadedStoreProvider({ data, children }: { data: BootstrapData; children
   )
 
   const toggleExcluded = useCallback((id: string) => {
-    setExcludedPlaceIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
-    )
-  }, [])
+    update((s) => ({ excludedPlaceIds: s.excludedPlaceIds.includes(id) ? s.excludedPlaceIds.filter((x) => x !== id) : [...s.excludedPlaceIds, id] }))
+  }, [update])
 
   const markNotificationRead = useCallback((id: string) => {
     setNotifications((prev) => { const next = prev.map((n) => (n.id === id ? { ...n, read: true } : n)); persistLocalNotifications(next); return next })
-    if (!id.startsWith('local-')) void api.markNotificationRead(id).catch(() => {}) // 실패해도 화면 상태는 유지
-  }, [])
+    if (!id.startsWith('local-')) void api.markNotificationRead(id, token ?? undefined).catch(() => {}) // 실패해도 화면 상태는 유지
+  }, [token])
   const markAllNotificationsRead = useCallback(() => {
     setNotifications((prev) => { const next = prev.map((n) => ({ ...n, read: true })); persistLocalNotifications(next); return next })
-    void api.markAllNotificationsRead().catch(() => {})
-  }, [])
+    void api.markAllNotificationsRead(token ?? undefined).catch(() => {})
+  }, [token])
 
   const value = useMemo<AppStoreValue>(() => {
     const { candidateIds, analyzedIds, snsContents, itineraries, savedTripIds, dayOrders, condition } =
@@ -429,6 +450,7 @@ function LoadedStoreProvider({ data, children }: { data: BootstrapData; children
       addCandidates,
       addPlaces,
       addNotification,
+      refreshNotifications,
       markAnalyzed,
       addSnsContent,
       addItinerary,

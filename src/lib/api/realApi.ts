@@ -1,4 +1,5 @@
 import type {
+  AppNotification,
   AuthResponse,
   ServerUserState,
   ServerUserStateInput,
@@ -34,9 +35,9 @@ export const api = {
   },
 
   /** 분석을 백그라운드 작업으로 시작. 이미 분석된 링크면 result가 바로 옴 */
-  startSnsAnalysis: (url: string): Promise<{ result?: SnsAnalysisResult; jobId?: string; stage?: string }> => {
+  startSnsAnalysis: (url: string, token?: string | null): Promise<{ result?: SnsAnalysisResult; jobId?: string; stage?: string }> => {
     throwIfSimulated()
-    return post('/api/sns/analyze/start', { url })
+    return request('/api/sns/analyze/start', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ url }) })
   },
 
   /** 작업 진행 상태. stage: fetch | extract | verify | geocode | done */
@@ -56,11 +57,15 @@ export const api = {
   },
 
   /** 읽음 처리 — 화면은 낙관적으로 먼저 갱신하고 서버에는 비동기로 반영 */
-  markNotificationRead: (id: string): Promise<{ ok: boolean }> =>
-    post(`/api/notifications/${id}/read`, {}),
+  /** 계정 알림 목록 (로그인 필요, 없으면 빈 배열) */
+  getNotifications: (token: string): Promise<AppNotification[]> =>
+    request('/api/notifications', { headers: { Authorization: `Bearer ${token}` } }),
 
-  markAllNotificationsRead: (): Promise<{ ok: boolean }> =>
-    post('/api/notifications/read-all', {}),
+  markNotificationRead: (id: string, token?: string): Promise<{ ok: boolean }> =>
+    request(`/api/notifications/${id}/read`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: '{}' }),
+
+  markAllNotificationsRead: (token?: string): Promise<{ ok: boolean }> =>
+    request('/api/notifications/read-all', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: '{}' }),
 
   /** 저장된 일정 단건 (기기에 없을 때 — 새로고침/공유 링크) */
   getTrip: (id: string): Promise<GenerateItineraryResult> => request(`/api/trips/${encodeURIComponent(id)}`),

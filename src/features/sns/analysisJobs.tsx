@@ -3,6 +3,7 @@ import { useToast } from '@/components/feedback'
 import { api } from '@/lib/api'
 import { ApiError, kindFromStatus, toApiError } from '@/lib/api/errors'
 import { useStore } from '@/store'
+import { useAuth } from '@/features/auth'
 import { ROUTES } from '@/app/routes'
 import type { SnsAnalysisResult } from '@/types'
 
@@ -74,7 +75,10 @@ function persist(jobs: Record<string, AnalysisJob>) {
  */
 export function AnalysisJobsProvider({ children }: { children: ReactNode }) {
   const [jobs, setJobs] = useState<Record<string, AnalysisJob>>(loadPersisted)
-  const { addPlaces, addSnsContent, addNotification } = useStore()
+  const { addPlaces, addSnsContent, addNotification, refreshNotifications } = useStore()
+  const { token } = useAuth()
+  const tokenRef = useRef(token)
+  tokenRef.current = token
   const toast = useToast()
   const polling = useRef(false)
 
@@ -86,7 +90,8 @@ export function AnalysisJobsProvider({ children }: { children: ReactNode }) {
       if (notify) {
         const count = result.places.length
         const title = result.content.title.length > 40 ? `${result.content.title.slice(0, 40)}…` : result.content.title
-        addNotification({
+        if (tokenRef.current) void refreshNotifications(tokenRef.current) // 서버가 계정 알림을 이미 남겼다
+        else addNotification({
           id: `local-${Date.now().toString(36)}`,
           type: 'analysis',
           title: count ? `장소 추출이 끝났어요 (${count}곳)` : '장소 추출이 끝났어요',
@@ -99,7 +104,7 @@ export function AnalysisJobsProvider({ children }: { children: ReactNode }) {
         toast(count ? `장소 ${count}곳을 찾았어요. 알림에서 확인하세요` : '분석이 끝났어요. 알림에서 확인하세요', 'success')
       }
     },
-    [addPlaces, addSnsContent, addNotification, toast],
+    [addPlaces, addSnsContent, addNotification, refreshNotifications, toast],
   )
 
   const start = useCallback(
@@ -111,7 +116,7 @@ export function AnalysisJobsProvider({ children }: { children: ReactNode }) {
         return { ...prev, [url]: { url, stage: 'fetch', startedAt: Date.now() } }
       })
       void api
-        .startSnsAnalysis(url)
+        .startSnsAnalysis(url, tokenRef.current)
         .then((r) => {
           if (r.result) return complete(url, r.result, false) // 이미 분석된 링크는 즉시
           setJobs((prev) => ({ ...prev, [url]: { ...prev[url], url, jobId: r.jobId, stage: (r.stage as AnalysisStage) || 'fetch', startedAt: prev[url]?.startedAt ?? Date.now() } }))
