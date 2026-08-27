@@ -197,19 +197,19 @@ export default function SavedPage() {
         ))}
       </div>
 
-      <div className="min-h-[52vh]">
+      <div className="min-h-[52vh] px-5">
       {list.length === 0 && (
-        <div className="mx-5 mb-2 rounded-2xl border border-dashed border-ink-200 px-4 py-8 text-center">
+        <div className="surface px-4 py-8 text-center">
           <p className="text-[13.5px] font-bold text-ink-700">이 분류로 담은 곳이 아직 없어요</p>
           <p className="mt-1 text-[12px] text-ink-500">지도에는 담은 곳 전체를 표시하고 있어요</p>
           <button type="button" onClick={() => setFilter('all')} className="pressable mt-3 text-[12.5px] font-semibold text-brand-600">전체 보기</button>
         </div>
       )}
-      <ul className="divide-y divide-ink-100 border-t border-ink-100">
+      <ul className={list.length ? 'surface divide-y divide-ink-100 overflow-hidden' : 'hidden'}>
         {list.map((place, i) => (
           <li key={place.id}>
             {grouped && (i === 0 || list[i - 1].city !== place.city) && (
-              <div className="flex items-center gap-2 bg-paper px-5 pb-1.5 pt-3">
+              <div className="flex items-center gap-2 bg-ink-50/70 px-4 pb-1.5 pt-2.5">
                 <span className="font-display text-[14px] font-extrabold text-ink-900">{place.city}</span>
                 <span className="text-[12px] font-semibold text-ink-500">{list.filter((p) => p.city === place.city).length}곳</span>
                 <span aria-hidden className="h-px flex-1 bg-ink-200" />
@@ -230,18 +230,19 @@ export default function SavedPage() {
       </ul>
       </div>
 
-      <div className="px-5 py-5">
-        <button
-          type="button"
-          onClick={() => navigate(ROUTES.explore)}
-          className="pressable flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-ink-200 py-4 text-[13.5px] font-bold text-ink-500"
-        >
-          <Icon name="plus" size={16} strokeWidth={2.2} />
-          장소 더 찾아보기
-        </button>
-      </div>
+      <div className="h-4" />
 
       <ActionBar>
+        <Button
+          variant="outline"
+          size="lg"
+          className="shrink-0 whitespace-nowrap px-4"
+          onClick={() => navigate(ROUTES.explore)}
+          aria-label="장소 더 찾아보기"
+        >
+          <Icon name="plus" size={18} strokeWidth={2.3} />
+          더 찾기
+        </Button>
         <Button
           size="lg"
           full

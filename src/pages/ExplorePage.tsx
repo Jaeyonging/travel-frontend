@@ -178,7 +178,7 @@ export default function ExplorePage() {
 
       {filter.result.length > 0 ? (
         <>
-          <ul className="divide-y divide-ink-100">
+          <ul className="divide-y divide-ink-100 px-1">
             {visiblePlaces.map((place) => (
               <li key={place.id}>
                 <PlaceRow

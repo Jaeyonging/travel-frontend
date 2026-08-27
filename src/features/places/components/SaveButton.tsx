@@ -22,7 +22,7 @@ export default function SaveButton({ saved, onToggle, tone = 'light' }: SaveButt
       aria-label={saved ? '담기 취소' : '담기'}
       aria-pressed={saved}
       className={cn(
-        'pressable-sm grid h-8 w-8 place-items-center rounded-full transition',
+        'pressable-sm grid h-9 w-9 place-items-center rounded-full transition',
         saved
           ? 'bg-brand-500 text-white'
           : tone === 'dark'

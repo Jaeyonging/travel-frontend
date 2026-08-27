@@ -24,7 +24,7 @@ export default function PlaceRow({ place, saved, onToggle, onOpen, rank }: Place
       role="button"
       tabIndex={0}
       onKeyDown={(e) => e.key === 'Enter' && onOpen()}
-      className="pressable flex cursor-pointer items-center gap-3 px-5 py-3 active:bg-ink-50"
+      className="pressable flex cursor-pointer items-center gap-3 px-4 py-3 active:bg-ink-50"
     >
       {rank !== undefined && (
         <span className="w-4 shrink-0 text-center text-[15px] font-extrabold text-ink-900">
