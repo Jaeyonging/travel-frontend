@@ -71,9 +71,15 @@ export default function PlaceDetailSheet({ place, onClose }: PlaceDetailSheetPro
         </div>
 
         <h2 className="mt-2.5 text-[21px] font-extrabold tracking-tight">{shown.name}</h2>
-        <p className="mt-2 text-[13.5px] leading-relaxed text-ink-500">{shown.summary}</p>
+        {shown.address && (
+          <p className="mt-1.5 flex items-start gap-1 text-[12.5px] leading-relaxed text-ink-500">
+            <Icon name="pin" size={13} className="mt-0.5 shrink-0 text-ink-300" />
+            {shown.address}
+          </p>
+        )}
+        {shown.summary && <p className="mt-2 text-[13.5px] leading-relaxed text-ink-500">{shown.summary}</p>}
 
-        <div className="mt-4 grid grid-cols-3 divide-x divide-ink-100 rounded-2xl border border-ink-100">
+        <div className={`mt-4 grid divide-x divide-ink-100 rounded-2xl bg-paper ring-1 ring-inset ring-ink-100 ${stats.length === 1 ? 'grid-cols-1' : 'grid-cols-3'}`}>
           {stats.map(([label, value]) => (
             <div key={label} className="py-3 text-center">
               <p className="text-[11px] text-ink-300">{label}</p>

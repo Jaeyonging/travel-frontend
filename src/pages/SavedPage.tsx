@@ -44,13 +44,14 @@ export default function SavedPage() {
   // 지도 마커는 아래 목록과 같은 순서·번호로, 색은 권역별
   const regionColor = (regionId: string) =>
     regions.find((r) => r.id === regionId)?.color ?? '#1f5f4a'
-  const markers = list.map((place, i) => ({
+  const mapList = list.length ? list : candidates // 필터에 맞는 곳이 없어도 지도는 그대로 (전체 담은 곳 표시)
+  const markers = mapList.map((place, i) => ({
     place,
     index: i + 1,
     color: regionColor(place.regionId),
     active: detail?.id === place.id,
   }))
-  const legend = regions.filter((r) => list.some((p) => p.regionId === r.id))
+  const legend = regions.filter((r) => mapList.some((p) => p.regionId === r.id))
 
   const stats = useMemo(() => {
     const stayMinutes = candidates.reduce((sum, p) => sum + p.stayMinutes, 0)
@@ -144,13 +145,13 @@ export default function SavedPage() {
         }
       />
 
-      {showMap && list.length > 0 && (
+      {showMap && (
         <div className="relative">
           <TripMap
             markers={markers}
             height={300}
             showLabels
-            onSelect={(id) => setDetail(list.find((p) => p.id === id) ?? null)}
+            onSelect={(id) => setDetail(mapList.find((p) => p.id === id) ?? null)}
           />
           {legend.length > 1 && (
             <div className="absolute bottom-3 left-3 flex flex-wrap gap-1.5">
@@ -196,6 +197,14 @@ export default function SavedPage() {
         ))}
       </div>
 
+      <div className="min-h-[52vh]">
+      {list.length === 0 && (
+        <div className="mx-5 mb-2 rounded-2xl border border-dashed border-ink-200 px-4 py-8 text-center">
+          <p className="text-[13.5px] font-bold text-ink-700">이 분류로 담은 곳이 아직 없어요</p>
+          <p className="mt-1 text-[12px] text-ink-500">지도에는 담은 곳 전체를 표시하고 있어요</p>
+          <button type="button" onClick={() => setFilter('all')} className="pressable mt-3 text-[12.5px] font-semibold text-brand-600">전체 보기</button>
+        </div>
+      )}
       <ul className="divide-y divide-ink-100 border-t border-ink-100">
         {list.map((place, i) => (
           <li key={place.id}>
@@ -219,6 +228,7 @@ export default function SavedPage() {
           </li>
         ))}
       </ul>
+      </div>
 
       <div className="px-5 py-5">
         <button
