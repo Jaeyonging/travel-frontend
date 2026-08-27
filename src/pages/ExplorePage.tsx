@@ -37,7 +37,13 @@ export default function ExplorePage() {
   // 목록 끝 감지(IntersectionObserver)로 스크롤에 따라 이어서 렌더링
   const PAGE_SIZE = 40
   const [limit, setLimit] = useState(PAGE_SIZE)
-  useEffect(() => setLimit(PAGE_SIZE), [filter.result])
+  // 필터·정렬·검색이 바뀌면 첫 결과부터 보이도록 맨 위로 (페이지가 줄어 어중간하게 튀는 대신 일관되게)
+  const firstRender = useRef(true)
+  useEffect(() => {
+    setLimit(PAGE_SIZE)
+    if (firstRender.current) { firstRender.current = false; return }
+    window.scrollTo({ top: 0 })
+  }, [filter.result])
   const visiblePlaces = filter.result.slice(0, limit)
 
   const sentinelRef = useCallback((el: HTMLDivElement | null) => {
