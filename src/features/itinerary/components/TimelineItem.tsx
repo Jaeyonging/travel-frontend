@@ -12,7 +12,8 @@ export interface TimelineItemProps {
   index: number
   color: string
   onOpen: () => void
-  onExclude: () => void
+  /** 없으면(공유받은 일정) 빼기 버튼을 숨김 */
+  onExclude?: () => void
 }
 
 /** 일정 타임라인의 장소 카드 */
@@ -71,6 +72,7 @@ export default function TimelineItem({
         </div>
       </div>
 
+      {onExclude && (
       <button
         type="button"
         onClick={(e) => {
@@ -82,6 +84,7 @@ export default function TimelineItem({
       >
         <Icon name="trash" size={16} />
       </button>
+      )}
     </div>
   )
 }

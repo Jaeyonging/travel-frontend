@@ -43,7 +43,15 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
     dayOrders,
     setDayOrder,
     resetDayOrder,
+    dayStarts,
+    setDayStart,
+    savedTripIds,
+    addSavedTrip,
+    addItinerary,
   } = useTrip()
+  const { addCandidates } = useCandidates()
+  // 내 일정 목록에 없는 일정 = 공유 링크로 받은 일정 (보기 + 담기/저장만)
+  const isMine = savedTripIds.includes(itinerary.id)
 
   const [dayIndex, setDayIndex] = useState(0)
   const [detail, setDetail] = useState<Place | null>(null)
@@ -71,13 +79,17 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
 
   const orderKey = `${itinerary.id}-${day.day}`
   const customOrder = dayOrders[orderKey]
+  const dayStart = dayStarts[orderKey]
 
   // 제외한 장소를 빼고, 사용자가 바꾼 순서를 적용한 뒤, 시각과 이동 시간을 다시 계산합니다
   const items = useMemo(() => {
     const visible = day.items.filter((item) => !excludedPlaceIds.includes(item.placeId))
     const ordered = applyOrder(visible, customOrder)
-    return customOrder ? recalculateSchedule(ordered, getPlace, prevDayLast) : ordered
-  }, [day, excludedPlaceIds, customOrder, getPlace, prevDayLast])
+    if (!customOrder && !dayStart) return ordered
+    // 시작 시각을 바꿨으면 첫 장소 시각을 바꾼 뒤 나머지를 다시 흐르게
+    const withStart = dayStart && ordered.length ? [{ ...ordered[0], startTime: dayStart }, ...ordered.slice(1)] : ordered
+    return recalculateSchedule(withStart, getPlace, prevDayLast)
+  }, [day, excludedPlaceIds, customOrder, dayStart, getPlace, prevDayLast])
 
   const stats = useMemo(() => summarizeDay(items, getPlace), [items, getPlace])
 
@@ -160,6 +172,18 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
     <div className="pb-2">
       <TripHero itinerary={itinerary} onShare={copyLink} />
 
+      {!isMine && (
+        <div className="surface mx-5 mt-4 flex items-center gap-3 p-4">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-50 text-amber-600">
+            <Icon name="share" size={18} strokeWidth={2} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[14px] font-extrabold">공유받은 일정이에요</p>
+            <p className="mt-0.5 text-[12px] text-ink-500">장소를 담아 내 여행에 쓰거나, 이 일정을 그대로 저장할 수 있어요</p>
+          </div>
+        </div>
+      )}
+
       {isMultiDay && (
         <div className="px-5 pb-4 pt-5">
           <p className="mb-2 text-[11.5px] font-bold text-ink-300">
@@ -228,7 +252,10 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
         stats={stats}
         multiDay={isMultiDay}
         reordering={reordering}
-        onToggleReorder={() => setReordering((v) => !v)}
+        onToggleReorder={isMine ? () => setReordering((v) => !v) : undefined}
+        startTime={items[0]?.startTime}
+        startChanged={Boolean(dayStart)}
+        onChangeStart={isMine ? (t) => { setDayStart(orderKey, t); if (t) toast(`${t}부터 시작하도록 시간을 다시 계산했어요`) } : undefined}
       />
 
       {customOrder && (
@@ -279,10 +306,10 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
                 index={i + 1}
                 color={dayColor}
                 onOpen={() => setDetail(place)}
-                onExclude={() => {
+                onExclude={isMine ? () => {
                   toggleExcluded(place.id)
                   toast('일정에서 뺐어요', 'remove')
-                }}
+                } : undefined}
               />
             </li>
           )
@@ -297,21 +324,51 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
       />
 
       <ActionBar>
-        <Button
-          variant="outline"
-          size="lg"
-          className="shrink-0 whitespace-nowrap px-4"
-          onClick={() =>
-            navigate(ROUTES.planNew, {
-              state: { placeIds: itinerary.days.flatMap((d) => d.items.map((i) => i.placeId)) },
-            })
-          }
-        >
-          다시 만들기
-        </Button>
-        <Button variant="kakao" size="lg" full onClick={share}>
-          카카오톡으로 공유
-        </Button>
+        {isMine ? (
+          <>
+            <Button
+              variant="outline"
+              size="lg"
+              className="shrink-0 whitespace-nowrap px-4"
+              onClick={() =>
+                navigate(ROUTES.planNew, {
+                  state: { placeIds: itinerary.days.flatMap((d) => d.items.map((i) => i.placeId)) },
+                })
+              }
+            >
+              다시 만들기
+            </Button>
+            <Button variant="kakao" size="lg" full onClick={share}>
+              카카오톡으로 공유
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button
+              variant="outline"
+              size="lg"
+              className="shrink-0 whitespace-nowrap px-4"
+              onClick={() => {
+                const ids = itinerary.days.flatMap((d) => d.items.map((i) => i.placeId))
+                addCandidates(ids)
+                toast(`장소 ${ids.length}곳을 담은 곳에 넣었어요`, 'success')
+              }}
+            >
+              장소 담기
+            </Button>
+            <Button
+              size="lg"
+              full
+              onClick={() => {
+                addItinerary(itinerary)
+                addSavedTrip(itinerary.id)
+                toast('내 일정에 저장했어요', 'success')
+              }}
+            >
+              내 일정에 저장
+            </Button>
+          </>
+        )}
       </ActionBar>
 
       <Sheet open={mapOpen} onClose={() => setMapOpen(false)} title={`DAY ${day.day} 전체 동선`}>

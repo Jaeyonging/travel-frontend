@@ -63,6 +63,9 @@ export interface AppStoreValue {
   markAllNotificationsRead: () => void
   setDayOrder: (key: string, placeIds: string[]) => void
   resetDayOrder: (key: string) => void
+  dayStarts: Record<string, string>
+  /** 날짜 시작 시각 설정 (null이면 원래대로) */
+  setDayStart: (key: string, time: string | null) => void
   addSavedTrip: (id: string) => void
   /** 저장 목록과 기기 보관분에서 일정 제거 (서버 기록도 비동기 삭제) */
   removeSavedTrip: (id: string) => void
@@ -82,6 +85,8 @@ interface PersistedState {
   condition: TripCondition
   /** 일정에서 뺀 장소 (계정에도 저장) */
   excludedPlaceIds: string[]
+  /** 날짜별 시작 시각 { 'tripId-day': 'HH:MM' } */
+  dayStarts: Record<string, string>
 }
 const EMPTY: PersistedState = {
   candidateIds: [],
@@ -92,6 +97,7 @@ const EMPTY: PersistedState = {
   dayOrders: {},
   condition: DEFAULT_CONDITION,
   excludedPlaceIds: [],
+  dayStarts: {},
 }
 function toServerInput(s: PersistedState) {
   return {
@@ -102,6 +108,7 @@ function toServerInput(s: PersistedState) {
     dayOrders: s.dayOrders,
     condition: s.condition,
     excludedPlaceIds: s.excludedPlaceIds,
+    dayStarts: s.dayStarts,
   }
 }
 
@@ -149,6 +156,7 @@ function mergeStates(local: PersistedState, remote: PersistedState): PersistedSt
     savedTripIds: uniq([...local.savedTripIds, ...remote.savedTripIds], (x) => x),
     dayOrders: { ...remote.dayOrders, ...local.dayOrders },
     excludedPlaceIds: uniq([...local.excludedPlaceIds, ...remote.excludedPlaceIds], (x) => x),
+    dayStarts: { ...remote.dayStarts, ...local.dayStarts },
     condition: local.condition,
   }
 }
@@ -228,6 +236,7 @@ function LoadedStoreProvider({ data, children }: { data: BootstrapData; children
               dayOrders: remote.dayOrders,
               condition: bumpToToday(remote.condition ?? latestRef.current.condition),
               excludedPlaceIds: remote.excludedPlaceIds ?? [],
+              dayStarts: remote.dayStarts ?? {},
             }
           : null
         const pendingLocal = window.localStorage.getItem(DIRTY_KEY) === '1'
@@ -388,6 +397,16 @@ function LoadedStoreProvider({ data, children }: { data: BootstrapData; children
       }),
     [update],
   )
+  const setDayStart = useCallback(
+    (key: string, time: string | null) =>
+      update((s) => {
+        const next = { ...s.dayStarts }
+        if (time) next[key] = time
+        else delete next[key]
+        return { dayStarts: next }
+      }),
+    [update],
+  )
   const addSavedTrip = useCallback(
     (id: string) =>
       update((s) => ({
@@ -442,6 +461,8 @@ function LoadedStoreProvider({ data, children }: { data: BootstrapData; children
       unreadCount: notifications.filter((n) => !n.read).length,
       savedTripIds,
       dayOrders,
+      dayStarts: persisted.dayStarts,
+      setDayStart,
       getItinerary,
 
       getPlace,

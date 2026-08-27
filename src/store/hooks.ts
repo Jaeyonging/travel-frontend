@@ -38,6 +38,8 @@ export function useTrip() {
     dayOrders,
     setDayOrder,
     resetDayOrder,
+    dayStarts,
+    setDayStart,
   } = useStore()
   return {
     itineraries,
@@ -55,6 +57,8 @@ export function useTrip() {
     dayOrders,
     setDayOrder,
     resetDayOrder,
+    dayStarts,
+    setDayStart,
   }
 }
 

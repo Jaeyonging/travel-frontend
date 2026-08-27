@@ -31,6 +31,8 @@ export interface ServerUserState {
   condition: TripCondition | null
   /** 일정에서 뺀 장소 */
   excludedPlaceIds?: string[]
+  /** 날짜별 시작 시각 */
+  dayStarts?: Record<string, string>
   updatedAt: string
 }
 
@@ -43,6 +45,7 @@ export interface ServerUserStateInput {
   dayOrders: Record<string, string[]>
   condition: TripCondition | null
   excludedPlaceIds?: string[]
+  dayStarts?: Record<string, string>
 }
 
 /** 로그인 사용자 */

@@ -8,7 +8,13 @@ export interface DaySummaryProps {
   day: ItineraryDay
   stats: DayStats
   reordering: boolean
-  onToggleReorder: () => void
+  /** 없으면(공유받은 일정) 순서 변경 버튼을 숨김 */
+  onToggleReorder?: () => void
+  /** 이 날 첫 장소 시작 시각 */
+  startTime?: string
+  /** 시작 시각 바꾸기 (null = 원래대로). 없으면 표시만 */
+  onChangeStart?: (time: string | null) => void
+  startChanged?: boolean
   /** 여러 날짜짜리 일정인지 (하루짜리면 DAY 표기를 생략합니다) */
   multiDay?: boolean
 }
@@ -28,7 +34,11 @@ export default function DaySummary({
   reordering,
   onToggleReorder,
   multiDay = true,
+  startTime,
+  onChangeStart,
+  startChanged,
 }: DaySummaryProps) {
+  const START_OPTIONS = Array.from({ length: 19 }, (_, i) => { const m = 6 * 60 + i * 30; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}` })
   const cells: Cell[] = [
     { label: '들르는 곳', value: `${stats.placeCount}곳`, icon: 'pin', tone: 'stay' },
     { label: '머무는 시간', value: formatMinutes(stats.stayMinutes), icon: 'clock', tone: 'stay' },
@@ -47,18 +57,50 @@ export default function DaySummary({
             {day.label}
           </h2>
         </div>
-        <button
-          type="button"
-          onClick={onToggleReorder}
-          className={cn(
-            'pressable flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2.5 text-[12.5px] font-extrabold transition',
-            reordering ? 'bg-brand-500 text-white' : 'bg-ink-50 text-ink-700',
-          )}
-        >
-          <Icon name={reordering ? 'check' : 'grip'} size={15} strokeWidth={2.3} />
-          {reordering ? '완료' : '순서 변경'}
-        </button>
+        {onToggleReorder && (
+          <button
+            type="button"
+            onClick={onToggleReorder}
+            className={cn(
+              'pressable flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2.5 text-[12.5px] font-extrabold transition',
+              reordering ? 'bg-brand-500 text-white' : 'bg-ink-50 text-ink-700',
+            )}
+          >
+            <Icon name={reordering ? 'check' : 'grip'} size={15} strokeWidth={2.3} />
+            {reordering ? '완료' : '순서 변경'}
+          </button>
+        )}
       </div>
+
+      {startTime && (
+        <div className="mt-3 flex items-center gap-2">
+          <Icon name="clock" size={14} className="text-ink-500" />
+          <span className="text-[12.5px] font-semibold text-ink-700">이 날 시작</span>
+          {onChangeStart ? (
+            <label className="relative">
+              <select
+                value={START_OPTIONS.includes(startTime) ? startTime : ''}
+                onChange={(e) => onChangeStart(e.target.value || null)}
+                aria-label="시작 시각"
+                className="appearance-none rounded-[10px] bg-paper py-1.5 pl-3 pr-7 text-[13px] font-bold text-ink-900 ring-1 ring-inset ring-ink-200"
+              >
+                {!START_OPTIONS.includes(startTime) && <option value="">{startTime}</option>}
+                {START_OPTIONS.map((t) => (
+                  <option key={t} value={t}>{t}</option>
+                ))}
+              </select>
+              <Icon name="chevron-right" size={14} className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rotate-90 text-ink-500" />
+            </label>
+          ) : (
+            <span className="text-[13px] font-bold">{startTime}</span>
+          )}
+          {startChanged && onChangeStart && (
+            <button type="button" onClick={() => onChangeStart(null)} className="pressable text-[12px] font-semibold text-brand-600">
+              원래대로
+            </button>
+          )}
+        </div>
+      )}
 
       <div className="surface mt-4 grid grid-cols-4 divide-x divide-ink-100 py-3.5">
         {cells.map((cell) => (
