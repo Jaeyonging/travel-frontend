@@ -48,7 +48,7 @@ async function shareApp(): Promise<'shared' | 'copied' | 'failed'> {
 /** 비로그인 상태의 로그인 유도 카드 */
 function LoginCard() {
   const toast = useToast()
-  const { kakaoReady, startKakaoLogin, loginGuest } = useAuth()
+  const { kakaoReady, startKakaoLogin, loginGuest, expired } = useAuth()
   const [busy, setBusy] = useState(false)
 
   const handleKakao = () => {
@@ -70,8 +70,16 @@ function LoginCard() {
   }
 
   return (
-    <div className="mx-5 my-4 rounded-2xl bg-ink-50 p-5">
-      <p className="text-[16px] font-extrabold tracking-tight">로그인하고 여행을 저장하세요</p>
+    <div className="surface mx-5 my-4 p-5">
+      {expired && (
+        <div className="mb-3 flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2.5">
+          <Icon name="alert" size={15} className="mt-0.5 shrink-0 text-amber-600" />
+          <p className="text-[12px] leading-relaxed text-amber-700">
+            로그인이 만료돼 잠시 로그아웃됐어요. 기기에 있던 담은 곳과 일정은 그대로 두었고, 다시 로그인하면 계정 데이터와 합쳐요.
+          </p>
+        </div>
+      )}
+      <p className="text-[16px] font-extrabold tracking-tight">{expired ? '다시 로그인해 주세요' : '로그인하고 여행을 저장하세요'}</p>
       <p className="mt-1 text-[12.5px] leading-relaxed text-ink-500">
         지금 담은 곳과 일정은 이 기기에만 있어요. 로그인하면 계정에 보관돼 어느 기기에서든 이어서 볼 수 있어요.
       </p>

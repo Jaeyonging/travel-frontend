@@ -34,6 +34,8 @@ export interface AuthValue {
   logout: () => void
   /** 회원 탈퇴 후 로그아웃 */
   withdraw: () => Promise<void>
+  /** 세션이 만료돼 자동으로 로그아웃된 상태 (다시 로그인하면 사라짐) */
+  expired: boolean
 }
 
 const AuthContext = createContext<AuthValue | null>(null)
@@ -49,6 +51,8 @@ function readSession(): StoredSession | null {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<StoredSession | null>(() => readSession())
+  const EXPIRED_KEY = 'gp:auth-expired'
+  const [expired, setExpired] = useState<boolean>(() => window.localStorage.getItem(EXPIRED_KEY) === '1')
 
   const save = useCallback((next: StoredSession | null) => {
     setSession(next)
@@ -60,12 +64,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const current = readSession()
     if (!current) return
-    api.me(current.token).catch(() => save(null))
+    api
+      .me(current.token)
+      .then((me) => {
+        // 서버가 새 토큰을 주면(만료 임박) 교체 저장
+        if (me.token) save({ ...current, token: me.token })
+      })
+      .catch((e: unknown) => {
+        const status = (e as { status?: number })?.status
+        if (status === 401 || status === 404) {
+          // 만료·삭제된 세션: 로그아웃하되 기기 데이터는 지우지 않는다 (스토어가 이 표시를 본다)
+          window.localStorage.setItem(EXPIRED_KEY, '1')
+          setExpired(true)
+          save(null)
+        }
+        // 네트워크 오류 등은 세션 유지
+      })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const applyLogin = useCallback(
     (res: AuthResponse) => {
+      window.localStorage.removeItem(EXPIRED_KEY)
+      setExpired(false)
       save({ token: res.token, user: res.user })
       return res.user
     },
@@ -104,8 +125,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loginKakao,
       logout,
       withdraw,
+      expired,
     }),
-    [session, startKakaoLogin, loginGuest, loginKakao, logout, withdraw],
+    [session, startKakaoLogin, loginGuest, loginKakao, logout, withdraw, expired],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

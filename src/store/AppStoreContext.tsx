@@ -212,7 +212,8 @@ function LoadedStoreProvider({ data, children }: { data: BootstrapData; children
         hydratedRef.current = false
         window.localStorage.removeItem(SYNCED_KEY)
         window.localStorage.removeItem(DIRTY_KEY)
-        setPersisted(EMPTY)
+        // 직접 로그아웃했을 때만 기기 데이터를 비운다. 세션 만료로 풀린 경우엔 남겨 두고, 다시 로그인하면 계정과 합친다
+        if (window.localStorage.getItem('gp:auth-expired') !== '1') setPersisted(EMPTY)
       }
       return
     }

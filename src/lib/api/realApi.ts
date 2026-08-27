@@ -101,6 +101,6 @@ export const api = {
     }),
 
   /** 세션 유효성 확인 (토큰 만료 시 401) */
-  me: (token: string): Promise<{ id: number; nickname: string; profile_image: string | null }> =>
+  me: (token: string): Promise<{ id: number; nickname: string; profile_image: string | null; token?: string }> =>
     request('/api/auth/me', { headers: { Authorization: `Bearer ${token}` } }),
 }
