@@ -147,7 +147,7 @@ export default function ExtractResultPage() {
         ))}
       </ul>
 
-      <div className="mx-5 mt-4 rounded-2xl border border-ink-100 p-4">
+      <div className="surface mx-5 mt-4 p-4">
         <p className="text-[12.5px] font-extrabold">어디서 찾았나요?</p>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {content.signals.map((signal) => (

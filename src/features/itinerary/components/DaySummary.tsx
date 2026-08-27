@@ -60,7 +60,7 @@ export default function DaySummary({
         </button>
       </div>
 
-      <div className="mt-4 grid grid-cols-4 divide-x divide-ink-100 border-y border-ink-100 py-3.5">
+      <div className="surface mt-4 grid grid-cols-4 divide-x divide-ink-100 py-3.5">
         {cells.map((cell) => (
           <div key={cell.label} className="px-2 text-center first:pl-0 last:pr-0">
             <p

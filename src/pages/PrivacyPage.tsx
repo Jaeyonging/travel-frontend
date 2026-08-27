@@ -52,7 +52,7 @@ export default function PrivacyPage() {
           강원 플랜잇은 꼭 필요한 정보만 받고, 원본 영상은 저장하지 않습니다.
         </p>
         {SECTIONS.map((s) => (
-          <section key={s.title} className="mt-7">
+          <section key={s.title} className="surface mt-4 p-4">
             <h2 className="text-[15px] font-extrabold tracking-tight">{s.title}</h2>
             <ul className="mt-2 space-y-2">
               {s.body.map((line) => (

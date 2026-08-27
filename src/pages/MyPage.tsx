@@ -156,7 +156,7 @@ export default function MyPage() {
 
       {/* 계정 */}
       {isLoggedIn && user ? (
-        <div className="flex items-center gap-3 px-5 py-4">
+        <div className="surface mx-5 mt-4 flex items-center gap-3 p-4">
           <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-2xl bg-[#FEE500] text-ink-900">
             {user.profileImage ? <img src={user.profileImage} alt="" className="h-full w-full object-cover" /> : <Icon name="user" size={24} strokeWidth={1.9} />}
           </span>
@@ -178,7 +178,7 @@ export default function MyPage() {
       )}
 
       {/* 다음 여행 */}
-      <section className="px-5 pb-2">
+      <section className="px-5 pb-1 pt-3">
         {next ? (
           <button
             type="button"
@@ -216,7 +216,7 @@ export default function MyPage() {
 
       {/* 현황 */}
       <section className="px-5 py-4">
-        <div className="grid grid-cols-4 divide-x divide-ink-100 border-y border-ink-100 py-3.5">
+        <div className="surface grid grid-cols-4 divide-x divide-ink-100 py-4">
           {[
             { label: '담은 곳', value: candidates.length, to: ROUTES.saved },
             { label: '분석한 링크', value: snsContents.length, to: ROUTES.home },
@@ -233,11 +233,9 @@ export default function MyPage() {
 
       {/* 내 취향 (담은 곳이 있을 때만) */}
       {candidates.length > 0 && (
-        <section className="px-5 pb-5">
-          <div className="flex items-center gap-3">
-            <h2 className="text-[15px] font-extrabold tracking-tight">담은 곳으로 본 내 취향</h2>
-            <span aria-hidden className="h-px flex-1 bg-ink-200" />
-          </div>
+        <section className="px-5 pb-4">
+          <div className="surface p-4">
+          <h2 className="text-[15px] font-extrabold tracking-tight">담은 곳으로 본 내 취향</h2>
           <div className="mt-3 flex flex-wrap gap-1.5">
             {cityCounts.slice(0, 4).map(([city, n]) => (
               <button
@@ -260,16 +258,15 @@ export default function MyPage() {
               {topCity}를 가장 많이 담았어요. 눌러서 {topCity} 근처를 더 둘러보세요.
             </p>
           )}
+          </div>
         </section>
       )}
 
       {/* 기본 여행 설정 */}
-      <section className="px-5 pb-5">
-        <div className="flex items-center gap-3">
-          <h2 className="text-[15px] font-extrabold tracking-tight">기본 여행 설정</h2>
-          <span aria-hidden className="h-px flex-1 bg-ink-200" />
-        </div>
-        <p className="mt-1.5 text-[12px] text-ink-500">일정 만들기에 미리 채워져요. 로그인하면 계정에 저장돼요.</p>
+      <section className="px-5 pb-4">
+        <div className="surface p-4">
+        <h2 className="text-[15px] font-extrabold tracking-tight">기본 여행 설정</h2>
+        <p className="mt-1 text-[12px] text-ink-500">일정 만들기에 미리 채워져요. 로그인하면 계정에 저장돼요.</p>
         <div className="mt-3 space-y-3">
           <div>
             <p className="mb-1.5 text-[12px] font-semibold text-ink-500">이동</p>
@@ -302,14 +299,15 @@ export default function MyPage() {
             </div>
           </div>
         </div>
+        </div>
       </section>
 
       {/* 최근 분석한 링크 */}
       {snsContents.length > 0 && (
-        <section className="px-5 pb-5">
-          <div className="flex items-center gap-3">
+        <section className="px-5 pb-4">
+          <div className="surface p-4">
+          <div className="flex items-center justify-between gap-3">
             <h2 className="text-[15px] font-extrabold tracking-tight">최근 분석한 링크</h2>
-            <span aria-hidden className="h-px flex-1 bg-ink-200" />
             <button type="button" onClick={() => navigate(ROUTES.home)} className="pressable text-[12.5px] font-semibold text-brand-600">
               새 링크
             </button>
@@ -324,16 +322,15 @@ export default function MyPage() {
               />
             ))}
           </div>
+          </div>
         </section>
       )}
 
-      <Divider />
-
       {/* 설정 */}
-      <ul className="py-2">
+      <ul className="surface mx-5 divide-y divide-ink-100 py-1">
         {MENU.filter((m) => m.action !== 'install' || !installed).map((menu) => (
           <li key={menu.label}>
-            <button type="button" onClick={() => handleMenu(menu.action)} className="flex w-full items-center gap-3 px-5 py-3.5 text-left hover:bg-ink-50 active:bg-ink-100">
+            <button type="button" onClick={() => handleMenu(menu.action)} className="flex w-full items-center gap-3 px-4 py-3.5 text-left hover:bg-ink-50 active:bg-ink-100">
               <Icon name={menu.icon} size={19} className="text-ink-500" />
               <span className="min-w-0 flex-1">
                 <span className="block text-[14px] font-semibold">{menu.label}</span>

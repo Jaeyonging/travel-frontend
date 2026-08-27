@@ -19,8 +19,8 @@ export default function ItineraryWarnings({
         <div
           key={warning.title}
           className={cn(
-            'flex gap-2.5 rounded-2xl px-3.5 py-3',
-            warning.level === 'warn' ? 'bg-sand-100' : 'bg-ink-50',
+            'surface flex gap-2.5 px-4 py-3.5',
+            warning.level === 'warn' && 'ring-1 ring-sand-300',
           )}
         >
           <Icon
@@ -40,7 +40,7 @@ export default function ItineraryWarnings({
                 <button
                   type="button"
                   onClick={action.run}
-                  className="pressable mt-2 rounded-lg bg-white px-2.5 py-1.5 text-[11.5px] font-bold text-brand-600"
+                  className="pressable mt-2 rounded-lg bg-brand-50 px-2.5 py-1.5 text-[11.5px] font-bold text-brand-600"
                 >
                   {action.label}
                 </button>

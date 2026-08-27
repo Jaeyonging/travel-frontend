@@ -19,7 +19,7 @@ export default function BottomTabBar({ hidden = false, savedCount = 0 }: BottomT
     >
       <div className="relative">
         {/* 유리처럼 비치는 배경 레이어 */}
-        <div className="absolute inset-0 border-t border-ink-200 bg-paper/95 backdrop-blur-md" />
+        <div className="absolute inset-0 border-t border-ink-100 bg-white/95 backdrop-blur-md" />
 
         <div className="relative flex h-[68px] items-stretch">
           {TABS.map((tab) =>

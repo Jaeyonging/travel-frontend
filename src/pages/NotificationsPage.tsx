@@ -85,7 +85,7 @@ export default function NotificationsPage() {
       {groups.map((group) => (
         <section key={group.title} className="pt-3">
           <h2 className="px-5 pb-1 text-[12px] font-extrabold text-ink-300">{group.title}</h2>
-          <ul className="divide-y divide-ink-100 border-y border-ink-100">
+          <ul className="surface mx-5 divide-y divide-ink-100">
             {group.items.map((item) => (
               <li key={item.id}>
                 <NotificationRow notification={item} onOpen={open} />

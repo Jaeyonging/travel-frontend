@@ -25,7 +25,7 @@ export default function HomeHeader({
   unreadCount = 0,
 }: HomeHeaderProps) {
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-ink-100 bg-paper/92 px-5 backdrop-blur-md">
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-ink-100 bg-white/92 px-5 backdrop-blur-md">
       <span className="flex items-center gap-1.5">
         <LogoMark className="h-7 w-7" />
         <span className="font-display text-[18px] font-extrabold tracking-tight">강원 플랜잇</span>

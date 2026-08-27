@@ -106,6 +106,7 @@ export default function HomePage() {
 
       {candidates.length === 0 ? (
         <section className="px-5 py-5">
+          <div className="surface p-5">
           <h2 className="text-[16px] font-extrabold tracking-tight">이렇게 써요</h2>
           <ol className="mt-4">
             {[
@@ -131,6 +132,7 @@ export default function HomePage() {
             <Button size="md" variant="outline" onClick={() => navigate(ROUTES.explore)}>
               탐색하기
             </Button>
+          </div>
           </div>
         </section>
       ) : (

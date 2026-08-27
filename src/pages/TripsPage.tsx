@@ -40,7 +40,7 @@ export default function TripsPage() {
 
       <div className="space-y-3 px-5 pt-4">
         {upcoming.map((trip) => (
-          <div key={trip.id} className="overflow-hidden rounded-2xl bg-ink-50">
+          <div key={trip.id} className="surface overflow-hidden">
             <TripCard itinerary={trip} onOpen={() => navigate(ROUTES.plan(trip.id))} />
             <div className="p-4">
               <div className="flex items-center justify-between gap-2">
@@ -134,12 +134,12 @@ export default function TripsPage() {
           {past.length > 0 && <span className="text-[12px] font-semibold text-ink-500">{past.length}개</span>}
         </div>
         {past.length === 0 ? (
-          <div className="mt-3 border-t border-ink-100 pt-4">
+          <div className="surface mt-3 p-4">
             <p className="text-[13px] font-semibold text-ink-500">아직 지난 여행이 없어요</p>
             <p className="mt-1 text-[12px] text-ink-300">여행이 끝나면 다녀온 일정이 여기에 모여요</p>
           </div>
         ) : (
-          <ul className="mt-3 divide-y divide-ink-100 border-t border-ink-100">
+          <ul className="surface mt-3 divide-y divide-ink-100 px-4">
             {past.map((trip) => {
               const places = trip.days.flatMap((d) => d.items).map((i) => getPlace(i.placeId)).filter(Boolean)
               return (
@@ -191,7 +191,7 @@ export default function TripsPage() {
 
       <section className="mt-8 px-5">
         <h2 className="text-[15px] font-extrabold tracking-tight">일정을 더 잘 만드는 법</h2>
-        <div className="mt-3 border-t border-ink-100 pt-4">
+        <div className="surface mt-3 p-4">
           <ul className="space-y-2.5 text-[13px] leading-relaxed text-ink-700">
             {TIPS.map((tip) => (
               <li key={tip} className="flex gap-2">

@@ -19,7 +19,7 @@ export default function Chip({ children, active, size = 'md', onClick }: ChipPro
         size === 'sm' ? 'px-3 py-1.5 text-[13px]' : 'px-3.5 py-2 text-[14px]',
         active
           ? 'bg-ink-900 text-paper'
-          : 'bg-white text-ink-700 ring-1 ring-inset ring-ink-200 hover:bg-ink-50 active:bg-ink-100',
+          : 'bg-paper text-ink-700 ring-1 ring-inset ring-ink-200 hover:bg-ink-50 active:bg-ink-100',
       )}
     >
       {children}

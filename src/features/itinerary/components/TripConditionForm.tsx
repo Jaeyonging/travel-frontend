@@ -149,10 +149,12 @@ function Block({
   children: ReactNode
 }) {
   return (
-    <section className="px-5 pt-6">
-      <h2 className="text-[15px] font-extrabold tracking-tight">{title}</h2>
-      {desc && <p className="mt-1 text-[12px] text-ink-500">{desc}</p>}
-      <div className="mt-3">{children}</div>
+    <section className="px-5 pt-4">
+      <div className="surface p-4">
+        <h2 className="text-[15px] font-extrabold tracking-tight">{title}</h2>
+        {desc && <p className="mt-1 text-[12px] text-ink-500">{desc}</p>}
+        <div className="mt-3">{children}</div>
+      </div>
     </section>
   )
 }

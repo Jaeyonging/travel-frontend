@@ -18,7 +18,7 @@ export default function TopBar({ title, back, right, transparent = false }: TopB
     <header
       className={cn(
         'sticky top-0 z-30 flex h-14 items-center gap-2 px-4',
-        transparent ? 'bg-transparent' : 'border-b border-ink-100 bg-paper/92 backdrop-blur-md',
+        transparent ? 'bg-transparent' : 'border-b border-ink-100 bg-white/92 backdrop-blur-md',
       )}
     >
       {back && (

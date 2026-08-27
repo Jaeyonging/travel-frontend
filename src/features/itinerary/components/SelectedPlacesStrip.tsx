@@ -20,7 +20,7 @@ export default function SelectedPlacesStrip({
 
   return (
     <div className="px-5 pt-4">
-      <div className="rounded-2xl border border-ink-100 p-4">
+      <div className="surface p-4">
         <div className="flex items-center justify-between">
           <p className="text-[14px] font-extrabold">담은 장소 {places.length}곳</p>
           <button
