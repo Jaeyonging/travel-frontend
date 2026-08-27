@@ -48,7 +48,7 @@ export default function NotificationsPage() {
         <EmptyState
           icon="bell"
           title="새로운 알림이 없어요"
-          description="장소를 담아두면 축제나 날씨 소식을 알려드릴게요."
+          description="링크 분석이 끝났을 때와 여행 전날에 알려드려요."
           action={<Button onClick={() => navigate(ROUTES.home)}>홈으로</Button>}
         />
       </div>

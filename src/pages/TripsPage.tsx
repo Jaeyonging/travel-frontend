@@ -178,9 +178,25 @@ export default function TripsPage() {
                       </button>
                     </span>
                   ) : (
-                    <button type="button" onClick={() => setConfirmId(trip.id)} aria-label="일정 삭제" className="pressable shrink-0 rounded-md p-1 text-ink-300 active:text-coral-500">
-                      <Icon name="trash" size={16} />
-                    </button>
+                    <span className="flex shrink-0 items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          navigate(ROUTES.planNew, {
+                            state: {
+                              placeIds: trip.days.flatMap((d) => d.items.map((i) => i.placeId)),
+                              condition: { transport: trip.transport, companion: trip.companion, themes: trip.themes },
+                            },
+                          })
+                        }
+                        className="pressable rounded-lg bg-brand-50 px-2 py-1.5 text-[11.5px] font-bold text-brand-600"
+                      >
+                        다시 가기
+                      </button>
+                      <button type="button" onClick={() => setConfirmId(trip.id)} aria-label="일정 삭제" className="pressable rounded-md p-1 text-ink-300 active:text-coral-500">
+                        <Icon name="trash" size={16} />
+                      </button>
+                    </span>
                   )}
                 </li>
               )

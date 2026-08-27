@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import Icon from '@/components/icon'
+import TripMap from '@/components/map'
 import { Button, Chip, EmptyState } from '@/components/ui'
 import { useToast } from '@/components/feedback'
 import { PlaceDetailSheet, PlaceRow, PlaceRowSkeleton, usePlaceFilter, type CategoryFilter } from '@/features/places'
@@ -30,6 +31,7 @@ export default function ExplorePage() {
   const { isCandidate, toggleCandidate } = useCandidates()
   const filter = usePlaceFilter(places, state?.regionId ?? 'east-coast')
   const [detail, setDetail] = useState<Place | null>(null)
+  const [mapMode, setMapMode] = useState(false)
 
   // 전체 카탈로그가 수천 곳이라 한 번에 다 그리지 않고,
   // 목록 끝 감지(IntersectionObserver)로 스크롤에 따라 이어서 렌더링
@@ -121,7 +123,18 @@ export default function ExplorePage() {
           {filter.regionId !== 'all' &&
             ` · ${regions.find((r) => r.id === filter.regionId)?.name ?? ''}`}
         </p>
-        <div className="flex gap-1">
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => setMapMode((v) => !v)}
+            className={cn(
+              'pressable mr-1 flex items-center gap-1 rounded-lg px-2 py-1 text-[12px] font-bold',
+              mapMode ? 'bg-brand-500 text-paper' : 'bg-white text-ink-700 ring-1 ring-inset ring-ink-200',
+            )}
+          >
+            <Icon name="pin" size={13} strokeWidth={2.2} />
+            지도
+          </button>
           {SORTS.map((s) => (
             <button
               key={s.id}
@@ -137,6 +150,25 @@ export default function ExplorePage() {
           ))}
         </div>
       </div>
+
+      {mapMode && filter.result.length > 0 && (
+        <div className="relative mb-2">
+          <TripMap
+            markers={filter.result.slice(0, 80).map((place, i) => ({
+              place,
+              index: i + 1,
+              color: regions.find((r) => r.id === place.regionId)?.color ?? '#1b4d3c',
+              active: detail?.id === place.id,
+            }))}
+            height={340}
+            showLabels
+            onSelect={(id) => setDetail(filter.result.find((p) => p.id === id) ?? null)}
+          />
+          <p className="absolute bottom-2 left-3 rounded-full bg-white/90 px-2 py-1 text-[10.5px] font-semibold text-ink-500 backdrop-blur">
+            {filter.result.length > 80 ? '상위 80곳만 표시 · 검색이나 분류로 좁혀 보세요' : `${filter.result.length}곳 표시 · 핀을 누르면 상세`}
+          </p>
+        </div>
+      )}
 
       {filter.result.length > 0 ? (
         <>

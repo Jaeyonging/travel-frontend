@@ -33,9 +33,13 @@ export default function SavedPage() {
   const [detail, setDetail] = useState<Place | null>(null)
   const [showMap, setShowMap] = useState(true)
 
-  const list = candidates.filter((p) =>
+  const filtered = candidates.filter((p) =>
     filter === 'all' ? true : filter === 'sns' ? p.source === 'sns' : p.category === filter,
   )
+  // 많이 담았고 도시가 섞여 있으면 도시별로 묶어서 보여준다 (지도 번호도 같은 순서)
+  const cityOrder = Array.from(new Set(filtered.map((p) => p.city)))
+  const grouped = filtered.length >= 8 && cityOrder.length >= 2
+  const list = grouped ? cityOrder.flatMap((c) => filtered.filter((p) => p.city === c)) : filtered
 
   // 지도 마커는 아래 목록과 같은 순서·번호로, 색은 권역별
   const regionColor = (regionId: string) =>
@@ -195,6 +199,13 @@ export default function SavedPage() {
       <ul className="divide-y divide-ink-100 border-t border-ink-100">
         {list.map((place, i) => (
           <li key={place.id}>
+            {grouped && (i === 0 || list[i - 1].city !== place.city) && (
+              <div className="flex items-center gap-2 bg-paper px-5 pb-1.5 pt-3">
+                <span className="font-display text-[14px] font-extrabold text-ink-900">{place.city}</span>
+                <span className="text-[12px] font-semibold text-ink-500">{list.filter((p) => p.city === place.city).length}곳</span>
+                <span aria-hidden className="h-px flex-1 bg-ink-200" />
+              </div>
+            )}
             <PlaceRow
               place={place}
               rank={i + 1}
