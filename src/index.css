@@ -23,6 +23,8 @@
   html {
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
+    /* 당겨서 새로고침 방지 — 스크롤 요소(html)에 걸어야 안드로이드 크롬/설치형 앱에서 먹는다 */
+    overscroll-behavior-y: none;
   }
   body {
     @apply bg-paper font-sans text-ink-900;
