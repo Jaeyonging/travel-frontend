@@ -3,6 +3,7 @@ import Icon from '@/components/icon'
 import { CATEGORY_META } from '@/lib/constants'
 import { formatMinutes } from '@/lib/format'
 import { sceneOfPlace } from '@/lib/scene'
+import { splitPlaceName } from '@/lib/placeName'
 import { cn } from '@/lib/cn'
 import { VerifyChip } from '@/features/places'
 import type { Place } from '@/types'
@@ -21,23 +22,28 @@ export default function ExtractedPlaceRow({
   onToggle,
   onOpen,
 }: ExtractedPlaceRowProps) {
+  const { label, name } = splitPlaceName(place.name)
+
   return (
     <div
       onClick={onOpen}
       role="button"
       tabIndex={0}
       onKeyDown={(e) => e.key === 'Enter' && onOpen()}
-      className="pressable flex cursor-pointer gap-3 px-5 py-3 active:bg-ink-50"
+      className="group flex cursor-pointer gap-3.5 px-4 py-3.5 transition-colors duration-200 hover:bg-parchment active:bg-ink-50"
     >
       <Photo
         seed={place.id} src={place.image} alt={place.name} width={320}
         kind={sceneOfPlace(place)}
-        className="h-[82px] w-[82px] shrink-0 rounded-xl"
+        className="h-[82px] w-[82px] shrink-0 rounded-2xl ring-1 ring-inset ring-ink-900/5 transition-transform duration-300 ease-spring group-hover:scale-[1.03]"
       />
 
       <div className="min-w-0 flex-1">
+        {label && (
+          <p className="line-clamp-1 text-[10.5px] font-bold text-brand-400">{label}</p>
+        )}
         <div className="flex items-center gap-1.5">
-          <p className="line-clamp-1 text-[15px] font-bold tracking-tight">{place.name}</p>
+          <p className="line-clamp-1 text-[15px] font-bold tracking-tight">{name}</p>
           <VerifyChip level={place.verification} />
         </div>
         <p className="mt-0.5 text-[12px] text-ink-500">
@@ -61,8 +67,10 @@ export default function ExtractedPlaceRow({
           onToggle()
         }}
         className={cn(
-          'pressable h-8 shrink-0 self-center rounded-lg px-3 text-[12.5px] font-bold',
-          saved ? 'bg-ink-50 text-ink-500' : 'bg-brand-500 text-white',
+          'pressable h-8 shrink-0 self-center rounded-full px-3.5 text-[12.5px] font-bold transition-all duration-200',
+          saved
+            ? 'bg-ink-50 text-ink-500 ring-1 ring-inset ring-ink-200'
+            : 'bg-brand-500 text-white shadow-glow',
         )}
       >
         {saved ? '담김' : '담기'}

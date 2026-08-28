@@ -9,7 +9,7 @@ export interface DayTabsProps {
 
 export default function DayTabs({ days, activeIndex, onChange }: DayTabsProps) {
   return (
-    <div className="sticky top-0 z-30 mt-5 border-b border-ink-200 bg-paper/95 backdrop-blur">
+    <div className="glass-bar sticky top-0 z-30 mt-5 border-b border-ink-200">
       <div className="flex px-5" role="tablist">
         {days.map((day, i) => (
           <button
@@ -20,7 +20,7 @@ export default function DayTabs({ days, activeIndex, onChange }: DayTabsProps) {
             onClick={() => onChange(i)}
             className={cn(
               'pressable relative flex-1 py-3 text-left transition-colors duration-200',
-              i === activeIndex ? 'text-ink-900' : 'text-ink-300',
+              i === activeIndex ? 'text-brand-500' : 'text-ink-300',
             )}
           >
             <p className="font-display text-[15px] font-extrabold">DAY {day.day}</p>
@@ -29,7 +29,7 @@ export default function DayTabs({ days, activeIndex, onChange }: DayTabsProps) {
             </p>
             <span
               className={cn(
-                'absolute inset-x-0 -bottom-px h-0.5 origin-left rounded-full bg-ink-900 transition-transform duration-300 ease-spring',
+                'absolute inset-x-0 -bottom-px h-[3px] origin-left rounded-full bg-brand-500 transition-transform duration-300 ease-spring',
                 i === activeIndex ? 'scale-x-100' : 'scale-x-0',
               )}
             />

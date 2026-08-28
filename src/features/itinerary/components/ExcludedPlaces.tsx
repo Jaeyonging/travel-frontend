@@ -1,4 +1,5 @@
 import Icon from '@/components/icon'
+import { placeTitle } from '@/lib/placeName'
 import type { Place } from '@/types'
 
 export interface ExcludedPlacesProps {
@@ -21,7 +22,7 @@ export default function ExcludedPlaces({ places, onRestore }: ExcludedPlacesProp
             onClick={() => onRestore(place.id)}
             className="pressable flex items-center gap-1 rounded-full bg-white px-2.5 py-1.5 text-[11.5px] font-semibold text-ink-700"
           >
-            {place.name}
+            {placeTitle(place.name)}
             <Icon name="plus" size={12} strokeWidth={2.5} />
           </button>
         ))}

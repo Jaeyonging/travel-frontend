@@ -81,7 +81,7 @@ export default function PlanNewPage() {
 
   if (generation.isError) {
     return (
-      <div className="flex min-h-screen flex-col">
+      <div className="flex min-h-dvh flex-col">
         <TopBar title="일정 만들기" back />
         <ErrorState
           full

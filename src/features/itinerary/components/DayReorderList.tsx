@@ -11,6 +11,7 @@ import { cn } from '@/lib/cn'
 import { CATEGORY_META } from '@/lib/constants'
 import { formatMinutes } from '@/lib/format'
 import { sceneOfPlace } from '@/lib/scene'
+import { placeTitle } from '@/lib/placeName'
 import { moveItem } from '../utils/schedule'
 import type { Place } from '@/types'
 
@@ -136,7 +137,7 @@ export default function DayReorderList({ places, onReorder }: DayReorderListProp
 
               <div className="min-w-0 flex-1">
                 <p className="line-clamp-1 text-[13.5px] font-bold tracking-tight">
-                  {place.name}
+                  {placeTitle(place.name)}
                 </p>
                 <p className="text-[11.5px] text-ink-500">
                   {CATEGORY_META[place.category].label} · 체류 {formatMinutes(place.stayMinutes)}

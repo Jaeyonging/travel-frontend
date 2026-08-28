@@ -17,8 +17,10 @@ export default function AppShell() {
   const fullscreen = isFullscreenRoute(pathname)
 
   return (
-    <div className="flex min-h-screen justify-center bg-ink-50">
+    <div className="flex min-h-dvh justify-center bg-ink-100">
       <div className="relative flex w-full max-w-[480px] flex-col bg-paper lg:shadow-app">
+        {/* 종이 결 — 화면 전체에 아주 옅게 깔려 평평한 느낌을 덜어냅니다 */}
+        <div aria-hidden className="grain pointer-events-none fixed inset-0 z-[35]" />
         <OfflineBanner />
         <AnalysisBanner />
 

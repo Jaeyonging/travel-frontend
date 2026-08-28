@@ -70,7 +70,22 @@ function LoginCard() {
   }
 
   return (
-    <div className="surface mx-5 my-4 p-5">
+    <div className="surface mx-5 my-4 overflow-hidden">
+      {/* 숲색 표지 — 흰 카드만 쌓이지 않도록 여권 표지처럼 한 겹 얹습니다 */}
+      <div className="topo-light relative bg-brand-500 px-5 pb-5 pt-5">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-bold text-brand-100 ring-1 ring-inset ring-white/20">
+          <Icon name="bookmark" size={11} strokeWidth={2.4} />
+          내 여행 보관함
+        </span>
+        <p className="mt-2.5 font-display text-[20px] font-extrabold leading-tight text-white">
+          {expired ? '다시 로그인해 주세요' : '로그인하고 여행을 저장하세요'}
+        </p>
+        <p className="mt-1.5 text-[12.5px] leading-relaxed text-brand-100">
+          지금 담은 곳과 일정은 이 기기에만 있어요. 로그인하면 계정에 보관돼 어느 기기에서든 이어서 볼 수 있어요.
+        </p>
+      </div>
+
+      <div className="p-5">
       {expired && (
         <div className="mb-3 flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2.5">
           <Icon name="alert" size={15} className="mt-0.5 shrink-0 text-amber-600" />
@@ -79,11 +94,7 @@ function LoginCard() {
           </p>
         </div>
       )}
-      <p className="text-[16px] font-extrabold tracking-tight">{expired ? '다시 로그인해 주세요' : '로그인하고 여행을 저장하세요'}</p>
-      <p className="mt-1 text-[12.5px] leading-relaxed text-ink-500">
-        지금 담은 곳과 일정은 이 기기에만 있어요. 로그인하면 계정에 보관돼 어느 기기에서든 이어서 볼 수 있어요.
-      </p>
-      <div className="mt-4 space-y-2">
+      <div className="space-y-2">
         <button
           type="button"
           onClick={handleKakao}
@@ -95,6 +106,7 @@ function LoginCard() {
         <Button variant="outline" size="lg" full onClick={handleGuest} disabled={busy}>
           {busy ? '시작하는 중…' : '게스트로 둘러보기'}
         </Button>
+      </div>
       </div>
     </div>
   )

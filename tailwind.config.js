@@ -1,11 +1,15 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
+  // 터치 기기에서 hover: 스타일이 탭 후 그대로 남는 것을 막습니다
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     extend: {
       colors: {
-        /* 종이 바탕 — 순백 대신 따뜻한 오프화이트 */
-        paper: '#f7f5ef',
+        /* 종이 바탕 — 순백 대신 따뜻한 오프화이트. 흰 카드가 확실히 떠 보이게 한 단계 낮춥니다 */
+        paper: '#f2eee2',
+        /* 카드 위에 얹는 아주 옅은 종이 (구역 구분용) */
+        parchment: '#faf7f0',
         /* 잉크 — 따뜻한 기운의 회색 한 계열만 */
         ink: {
           900: '#1b1f1a',
@@ -66,7 +70,9 @@ export default {
         ],
       },
       boxShadow: {
-        card: '0 1px 2px rgba(27,31,26,.04), 0 6px 20px -12px rgba(27,31,26,.22)',
+        card: '0 1px 2px rgba(47,42,28,.05), 0 8px 24px -14px rgba(47,42,28,.28)',
+        lift: '0 2px 4px rgba(47,42,28,.05), 0 18px 34px -18px rgba(47,42,28,.34)',
+        glow: '0 10px 30px -12px rgba(27,77,60,.45)',
         sheet: '0 -8px 40px -12px rgba(27,31,26,.22)',
         app: '0 0 80px rgba(27,31,26,.10)',
       },
@@ -102,6 +108,37 @@ export default {
         float: {
           '0%,100%': { transform: 'translateY(0)' },
           '50%': { transform: 'translateY(-4px)' },
+        },
+        /* 표지 사진이 아주 천천히 밀려 들어오는 느낌 */
+        'ken-burns': {
+          '0%': { transform: 'scale(1.02) translate3d(0,0,0)' },
+          '100%': { transform: 'scale(1.12) translate3d(-1.5%,-1.5%,0)' },
+        },
+        /* 스켈레톤 반짝임 */
+        shimmer: {
+          '0%': { backgroundPosition: '-140% 0' },
+          '100%': { backgroundPosition: '240% 0' },
+        },
+        /* 점선 경로가 흘러가는 느낌 */
+        'dash-flow': {
+          '0%': { strokeDashoffset: '0' },
+          '100%': { strokeDashoffset: '-28' },
+        },
+        /* 지도 핀이 톡 떨어짐 */
+        'pin-drop': {
+          '0%': { opacity: '0', transform: 'translateY(-10px) scale(.8)' },
+          '60%': { opacity: '1', transform: 'translateY(2px) scale(1.04)' },
+          '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+        },
+        /* 목록 항목이 차례로 올라옴 */
+        'rise-in': {
+          '0%': { opacity: '0', transform: 'translateY(9px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        /* 강조 링이 한 번 퍼짐 */
+        ripple: {
+          '0%': { opacity: '.5', transform: 'scale(.75)' },
+          '100%': { opacity: '0', transform: 'scale(1.7)' },
         },
         /* 상단 토스트 */
         'toast-in': {
@@ -147,6 +184,12 @@ export default {
         'sheet-down': 'sheet-down .26s cubic-bezier(.4,0,1,1) both',
         'draw-line': 'draw-line 1.3s ease-out both',
         float: 'float 3s ease-in-out infinite',
+        'ken-burns': 'ken-burns 22s ease-in-out infinite alternate both',
+        shimmer: 'shimmer 1.6s linear infinite',
+        'dash-flow': 'dash-flow 1.1s linear infinite',
+        'pin-drop': 'pin-drop .5s cubic-bezier(.22,1,.36,1) both',
+        'rise-in': 'rise-in .45s cubic-bezier(.16,1,.3,1) both',
+        ripple: 'ripple 1.8s ease-out infinite',
         'toast-in': 'toast-in .42s cubic-bezier(.16,1,.3,1) both',
         'toast-out': 'toast-out .26s cubic-bezier(.4,0,1,1) both',
         'page-push': 'page-push .3s cubic-bezier(.22,1,.36,1)',

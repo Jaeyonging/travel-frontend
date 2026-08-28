@@ -23,18 +23,28 @@
   html {
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
-    /* 당겨서 새로고침 방지 — 스크롤 요소(html)에 걸어야 안드로이드 크롬/설치형 앱에서 먹는다 */
-    overscroll-behavior-y: none;
+    /*
+     * 당겨서 새로고침과 가장자리 스와이프 뒤로가기를 끕니다.
+     * 가로 칩 줄을 넘기다가 손가락이 조금만 아래로 흘러도 새로고침이 걸렸습니다.
+     * body에만 걸면 브라우저가 뷰포트로 전파하지 않는 경우가 있어 html에도 함께 둡니다.
+     */
+    overscroll-behavior: none;
   }
   body {
     @apply bg-paper font-sans text-ink-900;
-    overscroll-behavior-y: none;
+    overscroll-behavior: none;
   }
   ::selection {
     @apply bg-brand-100;
   }
   body {
     font-variant-numeric: tabular-nums; /* 시간·거리 숫자 폭 고정 */
+    /* 한글은 단어 중간에서 끊지 않습니다. 어색한 줄바꿈이 사라져 문장이 훨씬 자연스러워집니다 */
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  p {
+    text-wrap: pretty; /* 마지막 줄에 한 단어만 남지 않게 */
   }
   h1, h2, h3 {
     text-wrap: balance; /* 제목 끝 한 단어만 남는 줄바꿈 방지 */
@@ -85,13 +95,41 @@
   .pressable-sm:active {
     transform: scale(0.94);
   }
-  /* 종이 위에 올려진 흰 카드 — 사용자가 보고 누르는 덩어리에만 쓴다 */
+  /* 종이 위에 올려진 흰 카드 — 사용자가 보고 누르는 덩어리에만 쓴다.
+     그림자는 검정 대신 종이 색을 머금은 따뜻한 갈색이라 바탕에서 자연스럽게 뜬다 */
   .surface {
     @apply rounded-[20px] bg-white;
     box-shadow:
-      0 0 0 1px rgba(27, 31, 26, 0.05),
-      0 1px 2px rgba(27, 31, 26, 0.04),
-      0 10px 24px -14px rgba(27, 31, 26, 0.18);
+      0 0 0 1px rgba(60, 52, 34, 0.055),
+      0 1px 2px rgba(60, 52, 34, 0.05),
+      0 14px 28px -16px rgba(60, 52, 34, 0.3);
+  }
+  /* 누를 수 있는 카드 — 살짝 더 떠 있고, 누르면 내려앉는다 */
+  .surface-press {
+    @apply surface pressable;
+    box-shadow:
+      0 0 0 1px rgba(60, 52, 34, 0.055),
+      0 2px 4px rgba(60, 52, 34, 0.05),
+      0 20px 34px -18px rgba(60, 52, 34, 0.36);
+  }
+  .surface-press:active {
+    box-shadow:
+      0 0 0 1px rgba(60, 52, 34, 0.06),
+      0 1px 2px rgba(60, 52, 34, 0.06);
+  }
+  /* 목록을 담는 흰 종이 — 행은 평평하게 두고 종이만 띄운다 */
+  .sheet {
+    @apply overflow-hidden rounded-[20px] bg-white;
+    box-shadow:
+      0 0 0 1px rgba(60, 52, 34, 0.055),
+      0 1px 2px rgba(60, 52, 34, 0.05),
+      0 14px 28px -16px rgba(60, 52, 34, 0.3);
+  }
+  /* 스크롤에 붙는 상단 바 — 종이 위에 얹힌 유리 */
+  .glass-bar {
+    background: rgba(250, 247, 240, 0.86);
+    backdrop-filter: saturate(180%) blur(14px);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
   }
   /* 섹션 등장 — 아래에서 살짝 올라오며 나타남 (transform/opacity만 사용) */
   .reveal {
@@ -106,6 +144,34 @@
     transform: none;
   }
 
+  /*
+   * 목록이 한 번에 툭 나타나지 않고 위에서부터 차례로 올라옵니다.
+   * 앞의 10개만 지연을 주고 나머지는 바로 보여 스크롤을 막지 않습니다.
+   */
+  .stagger > * {
+    animation: rise-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .stagger > *:nth-child(1) { animation-delay: 0.02s; }
+  .stagger > *:nth-child(2) { animation-delay: 0.05s; }
+  .stagger > *:nth-child(3) { animation-delay: 0.08s; }
+  .stagger > *:nth-child(4) { animation-delay: 0.11s; }
+  .stagger > *:nth-child(5) { animation-delay: 0.14s; }
+  .stagger > *:nth-child(6) { animation-delay: 0.17s; }
+  .stagger > *:nth-child(7) { animation-delay: 0.2s; }
+  .stagger > *:nth-child(8) { animation-delay: 0.23s; }
+  .stagger > *:nth-child(n + 9) { animation-delay: 0.26s; }
+
+  /* 로딩 자리 — 회색 상자 대신 빛이 한 번 지나갑니다 */
+  .shimmer {
+    background-image: linear-gradient(
+      100deg,
+      rgba(239, 236, 228, 0.9) 30%,
+      rgba(255, 253, 248, 1) 46%,
+      rgba(239, 236, 228, 0.9) 62%
+    );
+    background-size: 220% 100%;
+    animation: shimmer 1.6s linear infinite;
+  }
 }
 
 @layer utilities {
@@ -135,9 +201,42 @@
   }
   .no-scrollbar {
     scrollbar-width: none;
+    /* 가로 목록 끝에 닿아도 그 힘이 페이지나 브라우저 제스처로 넘어가지 않게 */
+    overscroll-behavior-x: contain;
   }
   .pb-safe {
     padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  /*
+   * 종이 결. 화면 전체에 아주 옅은 회색 노이즈를 얹어 평평한 디지털 면을 깨뜨립니다.
+   * fixed라 스크롤해도 결이 따라 움직이지 않습니다.
+   * 블렌드 모드는 쓰지 않습니다 — 긴 목록을 스크롤할 때마다 화면 전체를 다시 합성합니다.
+   */
+  .grain {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 160px 160px;
+    opacity: 0.05;
+  }
+  /* 지형도 등고선 — 여행 지도 느낌의 배경 무늬 */
+  .topo {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='170' viewBox='0 0 260 170'%3E%3Cg fill='none' stroke='%231b4d3c' stroke-width='1.1' stroke-opacity='.16'%3E%3Cpath d='M-30 34C24 6 76 62 130 36S238 14 290 44'/%3E%3Cpath d='M-30 64C24 36 76 92 130 66S238 44 290 74'/%3E%3Cpath d='M-30 94C24 66 76 122 130 96S238 74 290 104'/%3E%3Cpath d='M-30 124C24 96 76 152 130 126S238 104 290 134'/%3E%3Cpath d='M-30 154C24 126 76 182 130 156S238 134 290 164'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 260px 170px;
+  }
+  /* 흰 바탕 위에 옅게 깔리는 등고선 */
+  .topo-soft {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='170' viewBox='0 0 260 170'%3E%3Cg fill='none' stroke='%231b4d3c' stroke-width='1' stroke-opacity='.07'%3E%3Cpath d='M-30 34C24 6 76 62 130 36S238 14 290 44'/%3E%3Cpath d='M-30 64C24 36 76 92 130 66S238 44 290 74'/%3E%3Cpath d='M-30 94C24 66 76 122 130 96S238 74 290 104'/%3E%3Cpath d='M-30 124C24 96 76 152 130 126S238 104 290 134'/%3E%3Cpath d='M-30 154C24 126 76 182 130 156S238 134 290 164'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 260px 170px;
+  }
+  /* 어두운 면(숲색 카드·사진) 위에 얹는 흰 등고선 */
+  .topo-light {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='170' viewBox='0 0 260 170'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1.1' stroke-opacity='.14'%3E%3Cpath d='M-30 34C24 6 76 62 130 36S238 14 290 44'/%3E%3Cpath d='M-30 64C24 36 76 92 130 66S238 44 290 74'/%3E%3Cpath d='M-30 94C24 66 76 122 130 96S238 74 290 104'/%3E%3Cpath d='M-30 124C24 96 76 152 130 126S238 104 290 134'/%3E%3Cpath d='M-30 154C24 126 76 182 130 156S238 134 290 164'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 260px 170px;
+  }
+  /* 여권 도장처럼 오려낸 점선 테두리 */
+  .dashed-rule {
+    background-image: linear-gradient(to right, theme('colors.ink.200') 55%, transparent 0);
+    background-size: 9px 1px;
+    background-repeat: repeat-x;
   }
   .edge-fade {
     -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);

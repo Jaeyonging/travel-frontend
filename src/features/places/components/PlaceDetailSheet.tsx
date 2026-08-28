@@ -6,6 +6,7 @@ import { useToast } from '@/components/feedback'
 import { CATEGORY_META } from '@/lib/constants'
 import { formatCount, formatMinutes } from '@/lib/format'
 import { sceneOfPlace } from '@/lib/scene'
+import { splitPlaceName } from '@/lib/placeName'
 import { useCandidates, useCatalog } from '@/store'
 import type { Place } from '@/types'
 import PlaceVerificationCard from './PlaceVerificationCard'
@@ -32,6 +33,7 @@ export default function PlaceDetailSheet({ place, onClose }: PlaceDetailSheetPro
 
   const from = snsContents.find((c) => c.id === shown.sourceContentId)
   const saved = isCandidate(shown.id)
+  const title = splitPlaceName(shown.name)
 
   const stats: [string, string][] = [
     ...(shown.rating > 0
@@ -67,10 +69,11 @@ export default function PlaceDetailSheet({ place, onClose }: PlaceDetailSheetPro
             {CATEGORY_META[shown.category].label}
           </Badge>
           <Badge className="bg-ink-50 text-ink-700">{shown.city}</Badge>
+          {title.label && <Badge className="bg-brand-50 text-brand-500">{title.label}</Badge>}
           <VerifyChip level={shown.verification} />
         </div>
 
-        <h2 className="mt-2.5 text-[21px] font-extrabold tracking-tight">{shown.name}</h2>
+        <h2 className="mt-2.5 text-[21px] font-extrabold tracking-tight">{title.name}</h2>
         {shown.address && (
           <p className="mt-1.5 flex items-start gap-1 text-[12.5px] leading-relaxed text-ink-500">
             <Icon name="pin" size={13} className="mt-0.5 shrink-0 text-ink-300" />

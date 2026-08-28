@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/cn'
 import { approximateDistanceKm } from '@/lib/geo'
+import { placeTitle } from '@/lib/placeName'
 import MockMap, { type MockMapProps } from './MockMap'
 import { KAKAO_MAP_KEY, loadKakaoMaps } from './kakaoLoader'
 
@@ -92,7 +93,7 @@ export default function KakaoMap(props: MockMapProps) {
       el.innerHTML = markerHtml({
         text: muted ? label ?? '' : String(index ?? ''),
         color: color ?? DEFAULT_COLOR,
-        label: showLabels && !muted ? place.name : null,
+        label: showLabels && !muted ? placeTitle(place.name) : null,
         active,
         muted,
       })

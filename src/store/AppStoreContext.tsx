@@ -213,7 +213,12 @@ function LoadedStoreProvider({ data, children }: { data: BootstrapData; children
         window.localStorage.removeItem(SYNCED_KEY)
         window.localStorage.removeItem(DIRTY_KEY)
         // 직접 로그아웃했을 때만 기기 데이터를 비운다. 세션 만료로 풀린 경우엔 남겨 두고, 다시 로그인하면 계정과 합친다
-        if (window.localStorage.getItem('gp:auth-expired') !== '1') setPersisted(EMPTY)
+        if (window.localStorage.getItem('gp:auth-expired') !== '1') {
+          setPersisted(EMPTY)
+          // 알림도 함께 비운다 — 안 그러면 이전 계정의 알림과 기기 알림이 다음 사용자 화면에 그대로 남는다
+          setNotifications([])
+          try { window.localStorage.removeItem('gp:local-notifications') } catch { /* 무시 */ }
+        }
       }
       return
     }

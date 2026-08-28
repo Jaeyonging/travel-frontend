@@ -93,7 +93,7 @@ export default function SavedPage() {
           }
         />
         {starters.length > 0 && (
-          <section className="border-t border-ink-100 pb-6 pt-5">
+          <section className="border-y border-ink-200/60 bg-parchment pb-7 pt-6">
             <div className="flex items-end justify-between px-5">
               <div>
                 <h2 className="text-[16px] font-bold tracking-tight">먼저 담아볼 만한 곳</h2>
@@ -107,7 +107,7 @@ export default function SavedPage() {
                 탐색 <Icon name="chevron-right" size={14} strokeWidth={2.2} />
               </button>
             </div>
-            <ul className="mt-2 divide-y divide-ink-100">
+            <ul className="sheet mx-4 mt-3 divide-y divide-ink-100">
               {starters.map((place) => (
                 <li key={place.id}>
                   <PlaceRow
@@ -209,7 +209,7 @@ export default function SavedPage() {
         {list.map((place, i) => (
           <li key={place.id}>
             {grouped && (i === 0 || list[i - 1].city !== place.city) && (
-              <div className="flex items-center gap-2 bg-ink-50/70 px-4 pb-1.5 pt-2.5">
+              <div className="flex items-center gap-2 border-b border-ink-100 bg-parchment px-4 pb-1.5 pt-2.5">
                 <span className="font-display text-[14px] font-extrabold text-ink-900">{place.city}</span>
                 <span className="text-[12px] font-semibold text-ink-500">{list.filter((p) => p.city === place.city).length}곳</span>
                 <span aria-hidden className="h-px flex-1 bg-ink-200" />

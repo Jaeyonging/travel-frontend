@@ -73,12 +73,12 @@ export default function MoveBadge({ move, from, to }: MoveBadgeProps) {
   const legs = move.transit?.legs ?? []
 
   return (
-    <div className="py-1.5 pl-[13px]">
+    <div className="py-1.5 pl-[25px]">
       <div className="flex items-center gap-2">
-        <span className="h-8 w-px shrink-0 border-l border-dashed border-ink-200" />
-        <span className="flex min-w-0 flex-wrap items-center gap-x-1 rounded-full bg-ink-50 px-2.5 py-1 text-[11px] font-semibold text-ink-500">
+        <span className="h-8 w-px shrink-0 border-l-2 border-dashed border-brand-200" />
+        <span className="flex min-w-0 flex-wrap items-center gap-x-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-ink-500 ring-1 ring-inset ring-ink-200/80">
           <Icon name={move.mode === 'walk' ? 'walk' : 'car'} size={12} className="shrink-0" />
-          {move.fromPrevDay && <span className="text-ink-400">전날 마지막 장소 →</span>}
+          {move.fromPrevDay && <span className="text-ink-300">전날 마지막 장소 →</span>}
           <span className="whitespace-nowrap">
             {move.distanceKm}km · {transit ? '약 ' : ''}{formatMinutes(move.minutes)}
           </span>
@@ -103,7 +103,7 @@ export default function MoveBadge({ move, from, to }: MoveBadgeProps) {
           {legs.map((leg) => (
             <LegRow key={`${leg.type}-${leg.from}`} leg={leg} />
           ))}
-          <p className="px-1 text-[10.5px] text-ink-400">
+          <p className="px-1 text-[10.5px] text-ink-300">
             터미널·역까지와 도착지까지의 시내 구간은 "대중교통 길찾기"에서 버스 번호를 확인하세요 · 국토교통부 TAGO 시간표
           </p>
         </div>

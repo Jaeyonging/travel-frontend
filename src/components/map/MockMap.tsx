@@ -1,5 +1,6 @@
 import { useId, useMemo } from 'react'
 import type { Place } from '@/types'
+import { placeTitle } from '@/lib/placeName'
 import MapBackground from './MapBackground'
 import MapMarker from './MapMarker'
 import { smoothPath, spreadOverlapping } from './geometry'
@@ -105,7 +106,7 @@ export default function MockMap({
           <MapMarker
             key={marker.place.id}
             point={points[i]}
-            label={marker.place.name}
+            label={placeTitle(marker.place.name)}
             index={marker.index ?? i + 1}
             color={marker.color ?? DEFAULT_COLOR}
             active={marker.active}
@@ -118,7 +119,7 @@ export default function MockMap({
       <div className="pointer-events-none absolute left-3 top-3 rounded-full bg-white/85 px-2.5 py-1 text-[10.5px] font-bold text-ink-500 backdrop-blur">
         카카오지도 연동 예정 · 목업
       </div>
-      <div className="pointer-events-none absolute bottom-3 right-3 flex flex-col overflow-hidden rounded-lg bg-white/92 text-ink-500 shadow-sm">
+      <div className="pointer-events-none absolute bottom-3 right-3 flex flex-col overflow-hidden rounded-lg bg-white/95 text-ink-500 shadow-sm">
         {['＋', '－'].map((t) => (
           <span key={t} className="flex h-7 w-7 items-center justify-center text-sm font-bold">
             {t}

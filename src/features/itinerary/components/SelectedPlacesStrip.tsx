@@ -2,6 +2,7 @@ import Photo from '@/components/photo'
 import Icon from '@/components/icon'
 import { formatMinutes } from '@/lib/format'
 import { sceneOfPlace } from '@/lib/scene'
+import { placeTitle } from '@/lib/placeName'
 import type { Place } from '@/types'
 
 export interface SelectedPlacesStripProps {
@@ -50,7 +51,7 @@ export default function SelectedPlacesStrip({
                 <Icon name="close" size={11} strokeWidth={3} />
               </button>
               <p className="mt-1 line-clamp-1 text-[10.5px] font-semibold text-ink-700">
-                {place.name}
+                {placeTitle(place.name)}
               </p>
             </div>
           ))}

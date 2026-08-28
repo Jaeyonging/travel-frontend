@@ -2,13 +2,16 @@ import { useMemo, useState } from 'react'
 import type { Place, PlaceCategory } from '@/types'
 
 export type CategoryFilter = PlaceCategory | 'all'
-export type SortKey = 'recommend' | 'name' | 'sns'
+export type SortKey = 'name' | 'sns'
 
 export interface PlaceFilterState {
   query: string
   setQuery: (v: string) => void
   regionId: string
   setRegionId: (v: string) => void
+  /** 시군 이름. 'all'이면 권역 전체 */
+  city: string
+  setCity: (v: string) => void
   category: CategoryFilter
   setCategory: (v: CategoryFilter) => void
   sort: SortKey
@@ -17,8 +20,6 @@ export interface PlaceFilterState {
 }
 
 const SORTERS: Record<SortKey, (a: Place, b: Place) => number> = {
-  // 서버가 내려준 순서(실사진 보유 우선)를 그대로 유지
-  recommend: () => 0,
   name: (a, b) => a.name.localeCompare(b.name, 'ko'),
   sns: (a, b) => (b.source === 'sns' ? 1 : 0) - (a.source === 'sns' ? 1 : 0),
 }
@@ -36,25 +37,35 @@ function matchesQuery(place: Place, query: string) {
 /** 탐색 화면의 검색·필터·정렬 상태를 캡슐화 */
 export function usePlaceFilter(places: Place[], initialRegionId = 'east-coast'): PlaceFilterState {
   const [query, setQuery] = useState('')
-  const [regionId, setRegionId] = useState(initialRegionId)
+  const [regionId, setRegionIdState] = useState(initialRegionId)
+  const [city, setCity] = useState('all')
   const [category, setCategory] = useState<CategoryFilter>('all')
-  const [sort, setSort] = useState<SortKey>('recommend')
+  const [sort, setSort] = useState<SortKey>('name')
+
+  // 권역을 바꾸면 이전 권역의 시군 선택은 의미가 없으므로 함께 풀어줍니다
+  const setRegionId = (next: string) => {
+    setRegionIdState(next)
+    setCity('all')
+  }
 
   const result = useMemo(() => {
     const filtered = places.filter(
       (p) =>
         (regionId === 'all' || p.regionId === regionId) &&
+        (city === 'all' || p.city === city) &&
         (category === 'all' || p.category === category) &&
         matchesQuery(p, query),
     )
     return [...filtered].sort(SORTERS[sort])
-  }, [places, regionId, category, query, sort])
+  }, [places, regionId, city, category, query, sort])
 
   return {
     query,
     setQuery,
     regionId,
     setRegionId,
+    city,
+    setCity,
     category,
     setCategory,
     sort,

@@ -10,17 +10,19 @@ export interface BottomTabBarProps {
 
 export default function BottomTabBar({ hidden = false, savedCount = 0 }: BottomTabBarProps) {
   return (
+    /*
+     * 흰 바탕은 nav 자체에 칠합니다.
+     * 안쪽 요소에 칠하면 pb-safe(안드로이드 제스처 바 영역)만큼이 투명하게 남아서
+     * 탭바가 화면 바닥에서 조금 떠 있는 것처럼 보입니다.
+     */
     <nav
       className={cn(
-        'fixed bottom-0 z-40 w-full max-w-[480px] pb-safe transition-transform duration-300 ease-spring',
+        'fixed bottom-0 z-40 w-full max-w-[480px] border-t border-ink-200/70 bg-white pb-safe shadow-[0_-10px_28px_-18px_rgba(60,52,34,.8)] transition-transform duration-300 ease-spring',
         hidden ? 'pointer-events-none translate-y-[130%]' : 'translate-y-0',
       )}
       aria-hidden={hidden}
     >
       <div className="relative">
-        {/* 유리처럼 비치는 배경 레이어 */}
-        <div className="absolute inset-0 border-t border-ink-100 bg-white/95 backdrop-blur-md" />
-
         <div className="relative flex h-[68px] items-stretch">
           {TABS.map((tab) =>
             tab.primary ? (
@@ -53,7 +55,7 @@ function PrimaryTab({ tab }: { tab: TabItem }) {
             key={isActive ? 'on' : 'off'}
             className={cn(
               'pressable-sm relative grid h-9 w-9 place-items-center rounded-xl transition-colors duration-200',
-              isActive ? 'bg-brand-500 text-paper' : 'text-ink-300',
+              isActive ? 'bg-brand-500 text-white shadow-glow' : 'text-ink-300',
             )}
           >
             <Icon name={tab.icon} size={22} strokeWidth={2.1} />

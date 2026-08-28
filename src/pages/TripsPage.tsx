@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import Photo from '@/components/photo'
 import Icon from '@/components/icon'
 import { TopBar } from '@/components/layout'
+import { Ridge } from '@/components/ui'
 import { useToast } from '@/components/feedback'
 import { TripCard } from '@/features/itinerary'
 import { formatDateRange, formatKm, formatPercent } from '@/lib/format'
@@ -112,31 +113,38 @@ export default function TripsPage() {
         <button
           type="button"
           onClick={() => navigate(ROUTES.planNew)}
-          className="pressable flex w-full items-center gap-3 rounded-2xl border border-dashed border-brand-200 bg-brand-50 p-4 text-left"
+          className="pressable topo-light relative flex w-full items-center gap-3.5 overflow-hidden rounded-[20px] bg-brand-500 p-4 text-left shadow-glow"
         >
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-500 text-white">
-            <Icon name="sparkle" size={20} strokeWidth={2.1} />
+          <span className="relative grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/15 text-white ring-1 ring-inset ring-white/25">
+            <span aria-hidden className="absolute inset-0 animate-ripple rounded-2xl bg-white/25" />
+            <Icon name="sparkle" size={21} strokeWidth={2.1} />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-[14px] font-extrabold text-brand-600">새 일정 만들기</p>
-            <p className="mt-0.5 text-[12px] text-ink-500">
+            <p className="font-display text-[16px] font-extrabold text-white">새 일정 만들기</p>
+            <p className="mt-0.5 text-[12.5px] text-brand-100">
               담아둔 {candidates.length}곳으로 바로 시작할 수 있어요
             </p>
           </div>
-          <Icon name="chevron-right" size={18} className="text-brand-400" />
+          <Icon name="chevron-right" size={18} className="text-white/70" />
         </button>
       </div>
 
       <section className="mt-8 px-5">
-        <div className="flex items-center gap-3">
-          <h2 className="text-[15px] font-extrabold tracking-tight">지난 여행</h2>
-          <span aria-hidden className="h-px flex-1 bg-ink-200" />
-          {past.length > 0 && <span className="text-[12px] font-semibold text-ink-500">{past.length}개</span>}
+        <div className="flex items-baseline gap-2">
+          <h2 className="text-[19px] font-extrabold tracking-tight">지난 여행</h2>
+          {past.length > 0 && (
+            <span className="text-[12.5px] font-bold text-ink-300">{past.length}개</span>
+          )}
         </div>
         {past.length === 0 ? (
-          <div className="surface mt-3 p-4">
-            <p className="text-[13px] font-semibold text-ink-500">아직 지난 여행이 없어요</p>
-            <p className="mt-1 text-[12px] text-ink-300">여행이 끝나면 다녀온 일정이 여기에 모여요</p>
+          <div className="surface topo-soft mt-3 flex items-center gap-3.5 p-4">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-ink-50 text-ink-300">
+              <Icon name="route" size={20} strokeWidth={1.9} />
+            </span>
+            <div>
+              <p className="text-[13.5px] font-bold text-ink-700">아직 지난 여행이 없어요</p>
+              <p className="mt-0.5 text-[12px] text-ink-500">여행이 끝나면 다녀온 일정이 여기에 모여요</p>
+            </div>
           </div>
         ) : (
           <ul className="surface mt-3 divide-y divide-ink-100 px-4">
@@ -206,12 +214,14 @@ export default function TripsPage() {
       </section>
 
       <section className="mt-8 px-5">
-        <h2 className="text-[15px] font-extrabold tracking-tight">일정을 더 잘 만드는 법</h2>
-        <div className="surface mt-3 p-4">
+        <h2 className="text-[19px] font-extrabold tracking-tight">일정을 더 잘 만드는 법</h2>
+        <div className="surface topo-soft mt-3 p-4">
           <ul className="space-y-2.5 text-[13px] leading-relaxed text-ink-700">
             {TIPS.map((tip) => (
-              <li key={tip} className="flex gap-2">
-                <Icon name="check" size={14} className="mt-0.5 shrink-0 text-brand-500" />
+              <li key={tip} className="flex gap-2.5">
+                <span className="mt-[3px] grid h-4 w-4 shrink-0 place-items-center rounded-full bg-brand-100 text-brand-500">
+                  <Icon name="check" size={10} strokeWidth={3} />
+                </span>
                 {tip}
               </li>
             ))}
@@ -219,12 +229,14 @@ export default function TripsPage() {
           <button
             type="button"
             onClick={() => navigate(ROUTES.home)}
-            className="pressable mt-4 flex items-center gap-0.5 text-[13px] font-semibold text-brand-600"
+            className="pressable mt-4 flex items-center gap-0.5 text-[13px] font-bold text-brand-500"
           >
             SNS 링크로 장소 더 담기 <Icon name="chevron-right" size={14} strokeWidth={2.2} />
           </button>
         </div>
       </section>
+
+      <Ridge className="mt-10 opacity-70" />
     </div>
   )
 }

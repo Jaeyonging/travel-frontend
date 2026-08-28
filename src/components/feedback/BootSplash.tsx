@@ -7,7 +7,7 @@ import { LogoMark } from '@/features/home/components/HomeHeader'
  */
 export default function BootSplash({ children }: { children?: ReactNode }) {
   return (
-    <div className="flex min-h-screen w-full flex-col items-center justify-center bg-paper px-8 text-center">
+    <div className="flex min-h-dvh w-full flex-col items-center justify-center bg-paper px-8 text-center">
       <div className="animate-fade-up">
         <LogoMark className="mx-auto h-16 w-16 drop-shadow-sm" />
         <p className="mt-4 font-display text-[22px] font-extrabold tracking-tight text-ink-900">강원 플랜잇</p>

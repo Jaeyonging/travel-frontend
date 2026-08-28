@@ -2,6 +2,7 @@ import Photo from '@/components/photo'
 import Icon from '@/components/icon'
 import { CATEGORY_META } from '@/lib/constants'
 import { sceneOfPlace } from '@/lib/scene'
+import { placeTitle } from '@/lib/placeName'
 import type { Place } from '@/types'
 
 export interface AlternativePlacesProps {
@@ -32,7 +33,7 @@ export default function AlternativePlaces({ places, onAdd }: AlternativePlacesPr
               className="h-11 w-11 shrink-0 rounded-lg"
             />
             <div className="min-w-0 flex-1">
-              <p className="line-clamp-1 text-[13px] font-bold">{place.name}</p>
+              <p className="line-clamp-1 text-[13px] font-bold">{placeTitle(place.name)}</p>
               <p className="text-[11.5px] text-ink-500">
                 {place.city} · {CATEGORY_META[place.category].label} · ★{' '}
                 {place.rating.toFixed(1)}

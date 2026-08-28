@@ -3,6 +3,7 @@ import Icon from '@/components/icon'
 import { Badge } from '@/components/ui'
 import { CATEGORY_META, SLOT_META } from '@/lib/constants'
 import { sceneOfPlace } from '@/lib/scene'
+import { placeTitle } from '@/lib/placeName'
 import { VerifyChip } from '@/features/places'
 import type { ItineraryItem, Place } from '@/types'
 
@@ -33,11 +34,11 @@ export default function TimelineItem({
       role="button"
       tabIndex={0}
       onKeyDown={(e) => e.key === 'Enter' && onOpen()}
-      className="pressable flex cursor-pointer gap-3 py-2"
+      className="surface-press flex cursor-pointer gap-3 p-3"
     >
       <div className="flex w-[26px] shrink-0 flex-col items-center pt-1">
         <span
-          className="grid h-[26px] w-[26px] place-items-center rounded-full text-[11.5px] font-extrabold text-white"
+          className="grid h-[26px] w-[26px] place-items-center rounded-full text-[11.5px] font-extrabold text-white shadow-[0_4px_10px_-5px_rgba(60,52,34,.9)]"
           style={{ background: color }}
         >
           {index}
@@ -48,7 +49,7 @@ export default function TimelineItem({
       <Photo
         seed={place.id} src={place.image} alt={place.name} width={320}
         kind={sceneOfPlace(place)}
-        className="h-[84px] w-[84px] shrink-0 rounded-xl"
+        className="h-[84px] w-[84px] shrink-0 rounded-2xl ring-1 ring-inset ring-ink-900/5"
       />
 
       <div className="min-w-0 flex-1">
@@ -56,9 +57,9 @@ export default function TimelineItem({
           {item.recommended && <Badge className="bg-amber-50 text-amber-700">주변 추천</Badge>}
           <Badge className={slot.className}>{slot.label}</Badge>
           <Badge className="bg-ink-50 text-ink-700">{CATEGORY_META[place.category].label}</Badge>
-          <VerifyChip level={place.verification} />
+          <VerifyChip level={place.verification} subtle />
         </div>
-        <p className="mt-1 line-clamp-1 text-[15px] font-bold tracking-tight">{place.name}</p>
+        <p className="mt-1 line-clamp-1 text-[15px] font-bold tracking-tight">{placeTitle(place.name)}</p>
         <p className="mt-0.5 line-clamp-1 text-[12px] text-ink-500">{item.note}</p>
         <div className="mt-1 flex items-center gap-2 text-[11px] text-ink-300">
           <span className="flex items-center gap-0.5">

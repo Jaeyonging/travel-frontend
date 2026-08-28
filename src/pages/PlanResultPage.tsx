@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import Icon from '@/components/icon'
+import { placeTitle } from '@/lib/placeName'
 import MockMap, { type MapLink } from '@/components/map'
 import { Button, Sheet, StatRow } from '@/components/ui'
 import { ActionBar } from '@/components/layout'
@@ -140,6 +141,11 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
 
   // 하단 노란 버튼: 카카오톡 공유
   const share = async () => {
+    // 앱(WebView) 안에서는 카카오 SDK가 아무 반응이 없어 준비 중 안내로 대체 — 업데이트되면 제거.
+    if ((window as unknown as { AndroidApp?: unknown }).AndroidApp) {
+      toast('앱에서 카카오톡 공유는 곧 지원될 예정이에요. 지금은 위쪽 공유 아이콘으로 링크를 복사해 주세요.', 'default')
+      return
+    }
     try {
       const how = await shareItinerary(itinerary, getPlace)
       if (how === 'kakao') toast('카카오톡을 열고 있어요', 'default')
@@ -288,7 +294,7 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
           />
         </div>
       ) : (
-      <ol className="px-5">
+      <ol className="space-y-1 px-5">
         {items.map((item, i) => {
           const place = getPlace(item.placeId)!
           return (
@@ -387,7 +393,7 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
                 {i + 1}
               </span>
               <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold">
-                {marker.place.name}
+                {placeTitle(marker.place.name)}
               </span>
               <span className="text-[11.5px] text-ink-500">{items[i].startTime}</span>
             </li>

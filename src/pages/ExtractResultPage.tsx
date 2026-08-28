@@ -30,7 +30,7 @@ export default function ExtractResultPage() {
 
   if (analysis.isLoading) {
     return (
-      <div className="flex min-h-screen flex-col">
+      <div className="flex min-h-dvh flex-col">
         <TopBar back transparent />
         <LoadingScreen
           title={
@@ -57,7 +57,7 @@ export default function ExtractResultPage() {
 
   if (analysis.isError || !analysis.data) {
     return (
-      <div className="flex min-h-screen flex-col">
+      <div className="flex min-h-dvh flex-col">
         <TopBar title="분석 결과" back />
         <ErrorState
           full
@@ -134,7 +134,7 @@ export default function ExtractResultPage() {
         </div>
       )}
 
-      <ul className="mt-4">
+      <ul className="sheet stagger mx-4 mt-4 divide-y divide-ink-100/70">
         {places.map((place) => (
           <li key={place.id}>
             <ExtractedPlaceRow
