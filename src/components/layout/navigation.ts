@@ -4,15 +4,13 @@ export interface TabItem {
   to: string
   label: string
   icon: IconName
-  /** 가운데에 강조해서 배치할 탭 */
-  primary?: boolean
 }
 
-/** 홈이 가운데 오도록 배치한 순서 */
+/** 홈이 가운데 오도록 배치한 순서 (다섯 탭 모두 같은 모양이고, 켜진 탭만 알약으로 늘어난다) */
 export const TABS: TabItem[] = [
   { to: '/explore', label: '탐색', icon: 'compass' },
   { to: '/saved', label: '담은 곳', icon: 'bookmark' },
-  { to: '/', label: '홈', icon: 'home', primary: true },
+  { to: '/', label: '홈', icon: 'home' },
   { to: '/trips', label: '내 일정', icon: 'route' },
   { to: '/my', label: 'MY', icon: 'user' },
 ]

@@ -8,6 +8,13 @@ export interface BottomTabBarProps {
   savedCount?: number
 }
 
+/**
+ * 하단 탭바 — 지금 있는 탭만 가로로 늘어나며 숲색 알약이 됩니다.
+ *
+ * 예전엔 활성 표시가 두 가지 언어로 섞여 있었습니다. 좌우 탭은 위쪽에 초록 선이 그어지고,
+ * 가운데 홈만 초록 사각형이 켜졌습니다. 어느 쪽도 눈에 잘 안 들어왔고 규칙도 달랐습니다.
+ * 지금은 다섯 탭이 같은 규칙을 따르고, 알약이 탭 사이를 미끄러지며 위치를 알려줍니다.
+ */
 export default function BottomTabBar({ hidden = false, savedCount = 0 }: BottomTabBarProps) {
   return (
     /*
@@ -17,106 +24,64 @@ export default function BottomTabBar({ hidden = false, savedCount = 0 }: BottomT
      */
     <nav
       className={cn(
-        'fixed bottom-0 z-40 w-full max-w-[480px] border-t border-ink-200/70 bg-white pb-safe shadow-[0_-10px_28px_-18px_rgba(60,52,34,.8)] transition-transform duration-300 ease-spring',
+        'fixed bottom-0 z-40 w-full max-w-[480px] border-t border-ink-200/70 bg-white pb-safe shadow-[0_-8px_20px_-16px_rgba(20,21,23,.6)] transition-transform duration-300 ease-spring',
         hidden ? 'pointer-events-none translate-y-[130%]' : 'translate-y-0',
       )}
       aria-hidden={hidden}
     >
-      <div className="relative">
-        <div className="relative flex h-[68px] items-stretch">
-          {TABS.map((tab) =>
-            tab.primary ? (
-              <PrimaryTab key={tab.to} tab={tab} />
-            ) : (
-              <SideTab
-                key={tab.to}
-                tab={tab}
-                badge={tab.to === '/saved' ? savedCount : 0}
-              />
-            ),
-          )}
-        </div>
+      <div className="flex h-[var(--tab-h)] items-center gap-1 px-2">
+        {TABS.map((tab) => (
+          <Tab key={tab.to} tab={tab} badge={tab.to === '/saved' ? savedCount : 0} />
+        ))}
       </div>
     </nav>
   )
 }
 
-/** 가운데 강조 탭 (홈) */
-function PrimaryTab({ tab }: { tab: TabItem }) {
+function Tab({ tab, badge }: { tab: TabItem; badge: number }) {
   return (
     <NavLink
       to={tab.to}
-      end
-      className="relative flex flex-1 flex-col items-center justify-center gap-[3px]"
-    >
-      {({ isActive }) => (
-        <>
-          <span
-            key={isActive ? 'on' : 'off'}
-            className={cn(
-              'pressable-sm relative grid h-9 w-9 place-items-center rounded-xl transition-colors duration-200',
-              isActive ? 'bg-brand-500 text-white shadow-glow' : 'text-ink-300',
-            )}
-          >
-            <Icon name={tab.icon} size={22} strokeWidth={2.1} />
-          </span>
-          <span
-            className={cn(
-              'relative text-[9.5px] transition-colors duration-200',
-              isActive ? 'font-bold text-brand-600' : 'font-semibold text-ink-300',
-            )}
-          >
-            {tab.label}
-          </span>
-        </>
-      )}
-    </NavLink>
-  )
-}
-
-/** 좌우 일반 탭 */
-function SideTab({ tab, badge }: { tab: TabItem; badge: number }) {
-  return (
-    <NavLink
-      to={tab.to}
+      // 홈('/')은 end 를 줘야 다른 화면에서도 켜진 것으로 잡히지 않습니다
+      end={tab.to === '/'}
+      aria-label={tab.label}
       className={({ isActive }) =>
         cn(
-          'pressable-sm relative flex flex-1 flex-col items-center justify-center gap-[3px] transition-colors duration-200',
-          isActive ? 'text-brand-600' : 'text-ink-300',
+          /*
+           * 켜진 탭은 flex-none 이라 폭이 내용에 딱 맞습니다.
+           * 비율(flex-[2.1])로 늘리면 'MY'처럼 짧은 라벨일 때 알약 안이 휑하게 남습니다.
+           * 폭은 아래 라벨의 max-width 가 늘어나면서 따라 커지고, 나머지 탭이 그만큼 줄어듭니다.
+           */
+          'pressable-sm relative flex h-10 items-center justify-center gap-1.5 overflow-hidden rounded-full px-3 transition-all duration-300 ease-spring',
+          isActive ? 'flex-none bg-brand-500 text-white' : 'flex-1 text-ink-500 active:bg-ink-50',
         )
       }
     >
       {({ isActive }) => (
         <>
-          <span
-            aria-hidden
-            className={cn(
-              'absolute inset-x-5 top-0 h-[2px] origin-center rounded-b bg-brand-500 transition-transform duration-300 ease-spring',
-              isActive ? 'scale-x-100' : 'scale-x-0',
-            )}
-          />
-          <span
-            className={cn(
-              'relative grid h-8 w-[52px] place-items-center transition-all duration-300 ease-spring',
-              isActive ? 'text-brand-600' : '',
-            )}
-          >
-            <span key={isActive ? 'on' : 'off'} className={cn(isActive && 'animate-tab-pop')}>
-              <Icon name={tab.icon} size={21} strokeWidth={isActive ? 2.1 : 1.7} />
+          <span className="relative shrink-0">
+            <span key={isActive ? 'on' : 'off'} className={cn('block', isActive && 'animate-tab-pop')}>
+              <Icon name={tab.icon} size={20} strokeWidth={isActive ? 2.2 : 1.9} />
             </span>
-            {badge > 0 && (
+            {/* 켜진 탭에는 개수를 붙이지 않습니다. 그 화면을 보고 있으니 알려줄 필요가 없고,
+                알약 안에서 라벨과 부딪혀 둘 다 안 읽혔습니다 */}
+            {badge > 0 && !isActive && (
               <span
                 key={badge}
-                className="absolute right-2 top-0 grid h-[15px] min-w-[15px] animate-badge-pop place-items-center rounded-full bg-amber-500 px-1 text-[9px] font-bold text-white ring-2 ring-paper"
+                className="absolute -right-1.5 -top-1 grid h-[15px] min-w-[15px] animate-badge-pop place-items-center rounded-full bg-brand-500 px-1 text-[9px] font-bold tabular-nums text-white ring-2 ring-white"
               >
                 {badge}
               </span>
             )}
           </span>
+          {/*
+           * 라벨은 항상 DOM에 두고 폭만 접습니다.
+           * 껐다 켜면 글자가 툭 나타나서 알약이 늘어나는 움직임과 따로 놀았습니다.
+           */}
           <span
             className={cn(
-              'text-[9.5px] transition-all duration-200',
-              isActive ? 'font-extrabold' : 'font-semibold',
+              'overflow-hidden whitespace-nowrap text-[12.5px] font-extrabold transition-all duration-300 ease-spring',
+              isActive ? 'max-w-[90px] opacity-100' : 'max-w-0 opacity-0',
             )}
           >
             {tab.label}
