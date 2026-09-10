@@ -23,6 +23,8 @@ export interface AppStoreValue {
   festivals: Festival[]
   /** 이 기기에서 분석한 SNS 콘텐츠 */
   snsContents: SnsContent[]
+  /** 서버가 미리 분석해 둔 예시 영상 한 건 (홈 미리보기용, 없으면 null) */
+  sample: SnsContent | null
   /** 이 기기에서 만든 일정 전부 */
   itineraries: Itinerary[]
   /** 홈과 MY에서 대표로 보여주는 여행 (가장 최근 저장한 일정, 없으면 null) */
@@ -454,6 +456,7 @@ function LoadedStoreProvider({ data, children }: { data: BootstrapData; children
       places: allPlaces,
       regions: data.regions,
       festivals: data.festivals,
+      sample: data.sample ?? null,
       snsContents,
       itineraries,
       itinerary: latestSavedId ? getItinerary(latestSavedId) ?? null : null,

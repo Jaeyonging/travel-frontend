@@ -4,10 +4,15 @@ import { Button, Divider, HScroll, Section } from '@/components/ui'
 import { useToast } from '@/components/feedback'
 import Icon from '@/components/icon'
 import {
+  AnalysisResultCard,
   FestivalCarousel,
+  FestivalDetailSheet,
   HomeHeader,
+  LinkCta,
   LinkInputCard,
+  LINK_INPUT_ID,
   RegionCarousel,
+  WhyLinkCard,
 } from '@/features/home'
 import { PlaceCard, PlaceDetailSheet } from '@/features/places'
 import { SnsContentRow } from '@/features/sns'
@@ -15,21 +20,51 @@ import { TripCard } from '@/features/itinerary'
 import { useCandidates, useCatalog, useNotifications, useTrip } from '@/store'
 import { ROUTES } from '@/app/routes'
 import { approximateDistanceKm } from '@/lib/geo'
-import type { Place } from '@/types'
-
-/** 처음 온 사람이 흐름을 바로 체험해 볼 수 있는 실제 공개 영상 (속초·고성 여행) */
-const EXAMPLE_LINK = 'https://www.youtube.com/watch?v=CnPG-GrXGzw'
+import { sortByClosingSoon } from '@/lib/festival'
+import type { Festival, Place } from '@/types'
 
 export default function HomePage() {
   const navigate = useNavigate()
+
   const toast = useToast()
 
-  const { places, regions, festivals, snsContents } = useCatalog()
+  const { places, regions, festivals, sample, snsContents } = useCatalog()
   const { candidates, isCandidate, toggleCandidate } = useCandidates()
   const { itinerary } = useTrip()
   const { unreadCount } = useNotifications()
 
   const [detail, setDetail] = useState<Place | null>(null)
+  // 축제 상세 시트 — 카드가 몇 번째였는지도 같이 들고 있어야 사진 없는 축제의 일러스트가 카드와 같아집니다
+  const [festivalDetail, setFestivalDetail] = useState<{ festival: Festival; index: number } | null>(null)
+
+  /*
+   * 홈에는 곧 끝나는 축제부터 보여줍니다.
+   * 시작이 빠른 순으로 두면 이미 몇 달째 열려 있는 상설 행사가 앞을 차지해서,
+   * 이번 주말에 갈 수 있는 축제가 캐러셀 끝으로 밀렸습니다.
+   */
+  const closingSoonFestivals = useMemo(() => sortByClosingSoon(festivals).slice(0, 10), [festivals])
+
+  /*
+   * 홈에서 크게 보여줄 분석 결과.
+   * 한 번이라도 분석했으면 가장 최근 것, 아직이면 서버가 미리 돌려 둔 예시를 씁니다.
+   * 예전엔 분석을 해도 홈에 목록 한 줄만 남아서 이 앱이 뭘 만들어 내는지 안 보였습니다.
+   */
+  const featured = useMemo(() => {
+    const content = snsContents[0] ?? sample
+    if (!content) return null
+    const found = content.extractedPlaceIds
+      .map((id) => places.find((p) => p.id === id))
+      .filter((p): p is Place => Boolean(p))
+    if (!found.length) return null
+    return { content, places: found, example: snsContents.length === 0 }
+  }, [snsContents, sample, places])
+
+  /** 아래쪽 배너에서 맨 위 링크 입력창으로 돌려보냅니다 */
+  const focusLinkInput = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    // 스크롤이 끝난 뒤에 focus 해야 브라우저가 화면을 다시 튕기지 않습니다
+    window.setTimeout(() => document.getElementById(LINK_INPUT_ID)?.focus(), 420)
+  }
 
   // 이 기기에서 분석한 영상들에서 나온 장소 (최근 분석 순)
   const trending = useMemo(() => {
@@ -96,6 +131,18 @@ export default function HomePage() {
         onToast={(message) => toast(message, 'default')}
       />
 
+      {featured && (
+        <AnalysisResultCard
+          content={featured.content}
+          places={featured.places}
+          example={featured.example}
+          onOpenContent={() => analyze(featured.content.url)}
+          onOpenPlace={setDetail}
+          onPrimary={() => analyze(featured.content.url)}
+          primaryLabel={featured.example ? '지금 이 영상으로 해보기' : '이 영상 다시 열기'}
+        />
+      )}
+
       {itinerary && (
         <section className="px-5 py-5">
           <TripCard itinerary={itinerary} onOpen={() => navigate(ROUTES.plan(itinerary.id))} />
@@ -105,52 +152,7 @@ export default function HomePage() {
       <Divider />
 
       {candidates.length === 0 ? (
-        <section className="px-5 py-5">
-          <div className="surface topo-soft relative overflow-hidden p-5">
-            <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-400">
-              <span aria-hidden className="h-[2px] w-4 rounded-full bg-amber-300" />
-              세 걸음이면 끝
-            </p>
-            <h2 className="mt-1.5 text-[19px] font-extrabold tracking-tight">이렇게 써요</h2>
-
-            {/* 세 걸음 — 아이콘 한 줄로 압축해 첫 스크롤을 잡아먹지 않게 합니다 */}
-            <ol className="relative mt-4 flex items-start">
-              <span
-                aria-hidden
-                className="absolute left-[17%] right-[17%] top-[18px] border-t-2 border-dashed border-brand-200"
-              />
-              {[
-                ['link', '링크 붙여넣기'],
-                ['bookmark', '장소 담기'],
-                ['route', '일정 완성'],
-              ].map(([icon, title], i) => (
-                <li key={title} className="relative flex flex-1 flex-col items-center gap-1.5 text-center">
-                  <span className="relative grid h-9 w-9 place-items-center rounded-full bg-brand-500 text-white ring-4 ring-white">
-                    <Icon name={icon as 'link'} size={16} strokeWidth={2.2} />
-                    <span className="absolute -right-1 -top-1 grid h-[15px] w-[15px] place-items-center rounded-full bg-amber-500 font-display text-[9px] font-extrabold text-white ring-2 ring-white">
-                      {i + 1}
-                    </span>
-                  </span>
-                  <p className="text-[12.5px] font-bold leading-snug">{title}</p>
-                </li>
-              ))}
-            </ol>
-
-            <p className="mt-4 text-[12.5px] leading-relaxed text-ink-500">
-              유튜브나 블로그 링크를 넣으면 관광공사 공공데이터로 확인된 장소만 골라, 실제 도로 기준
-              이동 시간으로 동선을 짜 드려요. 링크가 없다면 탐색에서 바로 담아도 돼요.
-            </p>
-            <div className="mt-2.5 flex gap-2">
-              <Button size="md" variant="soft" onClick={() => analyze(EXAMPLE_LINK)}>
-                <Icon name="play" size={13} strokeWidth={2.4} />
-                예시 영상으로 해보기
-              </Button>
-              <Button size="md" variant="outline" onClick={() => navigate(ROUTES.explore)}>
-                탐색하기
-              </Button>
-            </div>
-          </div>
-        </section>
+        <WhyLinkCard onExplore={() => navigate(ROUTES.explore)} />
       ) : (
         <Section
           eyebrow="내 후보함"
@@ -207,14 +209,15 @@ export default function HomePage() {
       </>
       )}
 
-      {snsContents.length > 0 && (
+      {/* 맨 위 카드가 이미 최근 한 건을 크게 보여주고 있어 여기서는 그다음부터 나열합니다 */}
+      {snsContents.length > 1 && (
         <Section
           eyebrow="다시 보기"
-          title="최근 분석한 영상"
+          title="그 전에 분석한 영상"
           desc="다시 열면 영상 속 장소를 그대로 후보함에 담을 수 있어요."
         >
           <div className="space-y-2.5 px-5">
-            {snsContents.slice(0, 5).map((content) => (
+            {snsContents.slice(1, 6).map((content) => (
               <SnsContentRow
                 key={content.id}
                 content={content}
@@ -225,14 +228,28 @@ export default function HomePage() {
         </Section>
       )}
 
-      {festivals.length > 0 && (
+      {/*
+        * 여기서부터는 링크가 없을 때 쓰는 길입니다.
+        * 앞의 안내 없이 축제·권역·추천이 이어지면 홈이 통째로 관광 카탈로그처럼 읽혔습니다.
+        * 문장을 그냥 떨어뜨렸더니 앞 카드의 꼬리말처럼 붙어 보여서, 선 위에 앉혀 경계로 만듭니다.
+        */}
+      <div className="pt-8">
+        <Divider label="링크 없이 둘러보기" />
+      </div>
+
+      {/* 바로 위 구분선이 이미 경계라 여기에 띠(tone)까지 두면 가로줄이 두 개로 겹쳐 보입니다 */}
+      {closingSoonFestivals.length > 0 && (
         <Section
-          tone="sand"
           eyebrow="이번 시즌"
           title="지금 열리는 강원도 축제"
-          desc="한국관광공사 행사정보에서 진행 중이거나 예정된 행사만 보여드려요."
+          desc="곧 끝나는 순으로 보여드려요. 한국관광공사 행사정보 기준이에요."
+          action="더보기"
+          onAction={() => navigate(ROUTES.festivals)}
         >
-          <FestivalCarousel festivals={festivals} />
+          <FestivalCarousel
+            festivals={closingSoonFestivals}
+            onSelect={(festival, index) => setFestivalDetail({ festival, index })}
+          />
         </Section>
       )}
 
@@ -271,11 +288,12 @@ export default function HomePage() {
       </Section>
       )}
 
+      <LinkCta onFocusInput={focusLinkInput} />
+
       {/* 페이지 끝 — 숲색 띠로 마무리해 스크롤이 어디서 끝나는지 분명히 합니다 */}
-      <footer className="relative -mb-[calc(68px+env(safe-area-inset-bottom,0px))] mt-6 overflow-hidden bg-brand-600 px-5 pb-[calc(68px+env(safe-area-inset-bottom,0px)+2.25rem)] pt-9 text-[12px] leading-relaxed text-white/65">
-        <div aria-hidden className="topo-light pointer-events-none absolute inset-0 opacity-70" />
+      <footer className="relative -mb-[calc(var(--tab-h)+env(safe-area-inset-bottom,0px))] mt-6 overflow-hidden bg-brand-600 px-5 pb-[calc(var(--tab-h)+env(safe-area-inset-bottom,0px)+2.25rem)] pt-9 text-[12px] leading-relaxed text-white/65">
         <div className="relative">
-          <p className="font-display text-[17px] font-extrabold text-white">강원 플랜잇</p>
+          <p className="text-[17px] font-extrabold tracking-tight text-white">강원 플랜잇</p>
           <p className="mt-1 text-[12.5px] text-white/75">영상 속 강원도를, 일정으로.</p>
 
           <span aria-hidden className="mt-5 block h-px bg-white/15" />
@@ -293,6 +311,11 @@ export default function HomePage() {
       </footer>
 
       <PlaceDetailSheet place={detail} onClose={() => setDetail(null)} />
+      <FestivalDetailSheet
+        festival={festivalDetail?.festival ?? null}
+        sceneIndex={festivalDetail?.index ?? 0}
+        onClose={() => setFestivalDetail(null)}
+      />
     </div>
   )
 }

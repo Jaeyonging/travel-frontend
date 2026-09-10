@@ -14,6 +14,11 @@ export interface BootstrapData {
   regions: Region[]
   festivals: Festival[]
   snsContents: SnsContent[]
+  /**
+   * 홈의 '예시 결과 미리보기'에 쓰는 실제 분석 결과 한 건.
+   * 서버가 미리 분석해 둔 공개 영상이라 사용자별 데이터가 아니다. 아직 없으면 null.
+   */
+  sample?: SnsContent | null
   /** 대표 일정 — 사용자별 데이터라 서버는 null을 내려주고, 앱이 기기 저장분에서 고른다 */
   itinerary: Itinerary | null
   itineraries: Itinerary[]
@@ -54,13 +59,13 @@ export interface AuthUser {
   nickname: string
   profileImage: string | null
   isGuest?: boolean
+  /** 로그인 공급자 — 예전 세션에는 없을 수 있다(카카오로 간주) */
+  provider?: 'kakao' | 'apple' | 'google' | 'guest'
 }
 
 /** POST /api/auth/kakao · /api/auth/apple · /api/auth/google · /api/auth/guest 응답 */
 export interface AuthResponse {
   token: string
-  /** 로그인 공급자 — 예전 세션에는 없을 수 있다(카카오로 간주) */
-  provider?: 'kakao' | 'apple' | 'google' | 'guest'
   user: AuthUser
 }
 
