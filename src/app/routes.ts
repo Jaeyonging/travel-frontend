@@ -7,6 +7,8 @@ export const ROUTES = {
   my: '/my',
   kakaoCallback: '/auth/kakao',
   notifications: '/notifications',
+  festivals: '/festivals',
+  guide: '/guide',
   privacy: '/privacy',
   extractResult: '/extract/result',
   planNew: '/plan/new',

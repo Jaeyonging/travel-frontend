@@ -4,6 +4,8 @@ import { AppShell } from '@/components/layout'
 import {
   ExplorePage,
   ExtractResultPage,
+  FestivalsPage,
+  GuidePage,
   HomePage,
   KakaoCallbackPage,
   MyPage,
@@ -38,6 +40,8 @@ export default function AppRouter() {
           <Route path={ROUTES.my} element={<MyPage />} />
           <Route path={ROUTES.kakaoCallback} element={<KakaoCallbackPage />} />
           <Route path={ROUTES.notifications} element={<NotificationsPage />} />
+          <Route path={ROUTES.festivals} element={<FestivalsPage />} />
+          <Route path={ROUTES.guide} element={<GuidePage />} />
           <Route path={ROUTES.privacy} element={<PrivacyPage />} />
           <Route path={ROUTES.extractResult} element={<ExtractResultPage />} />
           <Route path={ROUTES.planNew} element={<PlanNewPage />} />
