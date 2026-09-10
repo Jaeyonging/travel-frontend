@@ -1,5 +1,6 @@
 import Photo from '@/components/photo'
 import Icon from '@/components/icon'
+import { CardSection } from '@/components/ui'
 import { formatMinutes } from '@/lib/format'
 import { sceneOfPlace } from '@/lib/scene'
 import { placeTitle } from '@/lib/placeName'
@@ -21,20 +22,22 @@ export default function SelectedPlacesStrip({
 
   return (
     <div className="px-5 pt-4">
-      <div className="surface p-4">
-        <div className="flex items-center justify-between">
-          <p className="text-[14px] font-extrabold">담은 장소 {places.length}곳</p>
+      <CardSection
+        icon="bookmark"
+        accent="ink"
+        title={`담은 장소 ${places.length}곳`}
+        right={
           <button
             type="button"
             onClick={onEdit}
-            className="pressable text-[12.5px] font-bold text-brand-500"
+            className="pressable rounded-full bg-white px-2.5 py-1 text-[11.5px] font-bold text-ink-900 ring-1 ring-inset ring-ink-200"
           >
             수정
           </button>
-        </div>
-
+        }
+      >
         {/* 썸네일 위의 제외 버튼이 잘리지 않도록 스크롤 영역에 여백을 둡니다 */}
-        <div className="no-scrollbar -mx-1.5 mt-2 flex gap-2 overflow-x-auto px-1.5 pb-1 pt-2.5">
+        <div className="no-scrollbar -mx-1.5 flex gap-2 overflow-x-auto px-1.5 pb-1 pt-2">
           {places.map((place) => (
             <div key={place.id} className="relative w-[68px] shrink-0">
               <Photo
@@ -60,7 +63,7 @@ export default function SelectedPlacesStrip({
         <p className="mt-3 text-[11.5px] text-ink-500">
           예상 체류 {formatMinutes(totalStay)} · 이동 시간은 지금 계산해 드려요
         </p>
-      </div>
+      </CardSection>
     </div>
   )
 }

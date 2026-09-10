@@ -19,28 +19,38 @@ export default function ItineraryWarnings({
         <div
           key={warning.title}
           className={cn(
-            'surface flex gap-2.5 px-4 py-3.5',
-            warning.level === 'warn' && 'ring-1 ring-sand-300',
+            // 흰 카드로 두면 본문과 섞여 그냥 지나칩니다. 색면으로 깔아 눈에 먼저 걸리게 합니다
+            'flex gap-2.5 rounded-[18px] px-4 py-3.5 ring-1 ring-inset',
+            warning.level === 'warn'
+              ? 'bg-amber-50 ring-amber-100'
+              : 'bg-brand-50 ring-brand-100',
           )}
         >
-          <Icon
-            name={warning.level === 'warn' ? 'alert' : 'sparkle'}
-            size={16}
+          <span
             className={cn(
-              'mt-0.5 shrink-0',
-              warning.level === 'warn' ? 'text-sand-700' : 'text-brand-500',
+              'mt-px grid h-6 w-6 shrink-0 place-items-center rounded-lg text-white',
+              warning.level === 'warn' ? 'bg-amber-500' : 'bg-brand-500',
             )}
-          />
+          >
+            <Icon name={warning.level === 'warn' ? 'alert' : 'sparkle'} size={14} strokeWidth={2.2} />
+          </span>
           <div className="min-w-0">
-            <p className="text-[12.5px] font-extrabold text-ink-900">{warning.title}</p>
-            <p className="mt-1 text-[11.5px] leading-relaxed text-ink-500">{warning.detail}</p>
+            <p
+              className={cn(
+                'text-[12.5px] font-extrabold',
+                warning.level === 'warn' ? 'text-amber-700' : 'text-brand-700',
+              )}
+            >
+              {warning.title}
+            </p>
+            <p className="mt-1 text-[11.5px] leading-relaxed text-ink-700">{warning.detail}</p>
             {(() => {
               const action = actionFor?.(warning)
               return action ? (
                 <button
                   type="button"
                   onClick={action.run}
-                  className="pressable mt-2 rounded-lg bg-brand-50 px-2.5 py-1.5 text-[11.5px] font-bold text-brand-600"
+                  className="pressable mt-2 rounded-lg bg-white px-2.5 py-1.5 text-[11.5px] font-bold text-ink-900 ring-1 ring-inset ring-ink-200"
                 >
                   {action.label}
                 </button>

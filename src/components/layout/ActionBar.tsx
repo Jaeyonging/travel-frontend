@@ -14,7 +14,7 @@ export default function ActionBar({ children, className }: { children: ReactNode
     <div
       className={cn(
         'sticky z-30 flex gap-2 border-t border-ink-100 bg-white/95 px-5 py-3 backdrop-blur',
-        fullscreen ? 'bottom-0 pb-safe' : 'bottom-[calc(68px+env(safe-area-inset-bottom,0px))]',
+        fullscreen ? 'bottom-0 pb-safe' : 'bottom-[calc(var(--tab-h)+env(safe-area-inset-bottom,0px))]',
         className,
       )}
     >

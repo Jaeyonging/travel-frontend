@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import Icon from '@/components/icon'
-import { Chip, DateRangeSheet } from '@/components/ui'
+import { CardSection, Chip, DateRangeSheet, type CardAccent } from '@/components/ui'
 import { cn } from '@/lib/cn'
 import { COMPANION_OPTIONS, PACE_OPTIONS, THEME_OPTIONS, TRANSPORT_OPTIONS } from '@/lib/constants'
 import { formatDateRangeShort, nightsBetween } from '@/lib/format'
@@ -26,7 +26,7 @@ export default function TripConditionForm({ value, onChange }: TripConditionForm
 
   return (
     <>
-      <Block title="언제 가시나요?">
+      <Block step={1} accent="amber" title="언제 가시나요?">
         <button
           type="button"
           onClick={() => setCalendarOpen(true)}
@@ -55,7 +55,7 @@ export default function TripConditionForm({ value, onChange }: TripConditionForm
         onApply={(startDate, endDate) => patch({ startDate, endDate })}
       />
 
-      <Block title="어떻게 이동하세요?">
+      <Block step={2} accent="sea" title="어떻게 이동하세요?">
         <div className="flex gap-2">
           {TRANSPORT_OPTIONS.map((option) => (
             <button
@@ -81,7 +81,7 @@ export default function TripConditionForm({ value, onChange }: TripConditionForm
         )}
       </Block>
 
-      <Block title="누구와 함께 가세요?">
+      <Block step={3} accent="forest" title="누구와 함께 가세요?">
         <div className="flex flex-wrap gap-1.5">
           {COMPANION_OPTIONS.map((option) => (
             <Chip
@@ -95,7 +95,7 @@ export default function TripConditionForm({ value, onChange }: TripConditionForm
         </div>
       </Block>
 
-      <Block title="어떤 걸 더 넣을까요?" desc="고른 취향에 맞는 장소를 빈 시간에 채워드려요">
+      <Block step={4} accent="coral" title="어떤 걸 더 넣을까요?" desc="고른 취향에 맞는 장소를 빈 시간에 채워드려요">
         <div className="flex flex-wrap gap-1.5">
           {THEME_OPTIONS.map((theme) => (
             <Chip
@@ -110,7 +110,7 @@ export default function TripConditionForm({ value, onChange }: TripConditionForm
         </div>
       </Block>
 
-      <Block title="하루 일정은 얼마나 빡빡하게?">
+      <Block step={5} accent="night" title="하루 일정은 얼마나 빡빡하게?">
         <div className="flex gap-2">
           {PACE_OPTIONS.map((option) => (
             <button
@@ -139,22 +139,28 @@ export default function TripConditionForm({ value, onChange }: TripConditionForm
   )
 }
 
+/**
+ * 조건 한 칸. 번호와 색 머리띠를 달아 어디까지 골랐는지 눈으로 세어집니다.
+ * (예전엔 흰 카드 다섯 장이 연달아 있어 경계가 안 보였습니다)
+ */
 function Block({
+  step,
+  accent,
   title,
   desc,
   children,
 }: {
+  step: number
+  accent: CardAccent
   title: string
   desc?: string
   children: ReactNode
 }) {
   return (
-    <section className="px-5 pt-4">
-      <div className="surface p-4">
-        <h2 className="text-[15px] font-extrabold tracking-tight">{title}</h2>
-        {desc && <p className="mt-1 text-[12px] text-ink-500">{desc}</p>}
-        <div className="mt-3">{children}</div>
-      </div>
+    <section className="px-5 pt-3.5">
+      <CardSection step={step} accent={accent} title={title} desc={desc}>
+        {children}
+      </CardSection>
     </section>
   )
 }
