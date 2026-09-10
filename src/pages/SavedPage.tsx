@@ -180,9 +180,9 @@ export default function SavedPage() {
       </div>
 
       {stats.needsCheck > 0 && (
-        <div className="mx-5 mb-3 flex items-start gap-2 rounded-xl bg-coral-50 px-3 py-2.5">
-          <Icon name="alert" size={15} className="mt-0.5 shrink-0 text-coral-500" />
-          <p className="text-[11.5px] leading-relaxed text-coral-600">
+        <div className="mx-5 mb-3 flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2.5">
+          <Icon name="alert" size={15} className="mt-0.5 shrink-0 text-amber-600" />
+          <p className="text-[11.5px] leading-relaxed text-amber-700">
             공공데이터에서 확인되지 않은 장소가 {stats.needsCheck}곳 있어요. 일정에 넣기 전에 한
             번 확인해 주세요.
           </p>

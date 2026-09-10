@@ -6,7 +6,7 @@ export type ButtonSize = 'sm' | 'md' | 'lg'
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    'bg-brand-500 text-white shadow-[0_8px_18px_-10px_rgba(27,77,60,.6)] hover:bg-brand-600 active:bg-brand-700 active:shadow-none disabled:bg-ink-100 disabled:text-ink-300 disabled:shadow-none',
+    'bg-brand-500 text-white hover:bg-brand-600 active:bg-brand-700 disabled:bg-ink-100 disabled:text-ink-300',
   dark: 'bg-ink-900 text-white active:bg-ink-800 disabled:bg-ink-100',
   soft: 'bg-brand-50 text-brand-600 active:bg-brand-100',
   outline: 'bg-white text-ink-800 ring-1 ring-inset ring-ink-200 hover:bg-ink-50 active:bg-ink-100',
@@ -16,8 +16,8 @@ const VARIANTS: Record<ButtonVariant, string> = {
 
 const SIZES: Record<ButtonSize, string> = {
   sm: 'h-8 px-3 text-[12.5px] rounded-[10px]',
-  md: 'h-11 px-4 text-[14px] rounded-[12px]',
-  lg: 'h-[54px] px-5 text-[16px] rounded-[14px]',
+  md: 'h-11 px-4 text-[14px] rounded-[10px]',
+  lg: 'h-[52px] px-5 text-[15.5px] rounded-xl',
 }
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

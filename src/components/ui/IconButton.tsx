@@ -17,7 +17,7 @@ export default function IconButton({ name, label, onClick, badge }: IconButtonPr
     >
       <Icon name={name} size={20} />
       {!!badge && (
-        <span className="absolute right-1 top-1 grid h-4 min-w-[16px] place-items-center rounded-full bg-amber-500 px-1 text-[9.5px] font-bold text-white">
+        <span className="absolute right-1 top-1 grid h-4 min-w-[16px] place-items-center rounded-full bg-coral-500 px-1 text-[9.5px] font-bold text-white">
           {badge}
         </span>
       )}

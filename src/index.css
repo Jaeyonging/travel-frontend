@@ -96,38 +96,59 @@
     transform: scale(0.94);
   }
   /* 종이 위에 올려진 흰 카드 — 사용자가 보고 누르는 덩어리에만 쓴다.
-     그림자는 검정 대신 종이 색을 머금은 따뜻한 갈색이라 바탕에서 자연스럽게 뜬다 */
+     바탕이 거의 흰색(#f7f7f5)이라 그림자를 세게 줄 필요가 없다.
+     대신 1px 테두리를 또렷하게 남겨 카드가 연달아 쌓여도 경계가 읽히게 한다. */
   .surface {
-    @apply rounded-[20px] bg-white;
+    @apply rounded-2xl bg-white;
     box-shadow:
-      0 0 0 1px rgba(60, 52, 34, 0.055),
-      0 1px 2px rgba(60, 52, 34, 0.05),
-      0 14px 28px -16px rgba(60, 52, 34, 0.3);
+      0 0 0 1px rgba(20, 21, 23, 0.08),
+      0 1px 2px rgba(20, 21, 23, 0.04),
+      0 8px 18px -12px rgba(20, 21, 23, 0.18);
   }
   /* 누를 수 있는 카드 — 살짝 더 떠 있고, 누르면 내려앉는다 */
   .surface-press {
     @apply surface pressable;
     box-shadow:
-      0 0 0 1px rgba(60, 52, 34, 0.055),
-      0 2px 4px rgba(60, 52, 34, 0.05),
-      0 20px 34px -18px rgba(60, 52, 34, 0.36);
+      0 0 0 1px rgba(20, 21, 23, 0.08),
+      0 1px 3px rgba(20, 21, 23, 0.05),
+      0 12px 24px -14px rgba(20, 21, 23, 0.22);
   }
   .surface-press:active {
     box-shadow:
-      0 0 0 1px rgba(60, 52, 34, 0.06),
-      0 1px 2px rgba(60, 52, 34, 0.06);
+      0 0 0 1px rgba(20, 21, 23, 0.1),
+      0 1px 2px rgba(20, 21, 23, 0.05);
   }
   /* 목록을 담는 흰 종이 — 행은 평평하게 두고 종이만 띄운다 */
   .sheet {
-    @apply overflow-hidden rounded-[20px] bg-white;
+    @apply overflow-hidden rounded-2xl bg-white;
     box-shadow:
-      0 0 0 1px rgba(60, 52, 34, 0.055),
-      0 1px 2px rgba(60, 52, 34, 0.05),
-      0 14px 28px -16px rgba(60, 52, 34, 0.3);
+      0 0 0 1px rgba(20, 21, 23, 0.08),
+      0 1px 2px rgba(20, 21, 23, 0.04),
+      0 8px 18px -12px rgba(20, 21, 23, 0.18);
+  }
+  /*
+   * 목록 종이인데 안쪽 머리글이 스크롤에 붙어야 하는 경우.
+   * .sheet의 overflow-hidden이 position:sticky를 죽이기 때문에
+   * 모서리는 머리글과 목록이 각각 깎는다.
+   */
+  .sheet-open {
+    @apply rounded-2xl bg-white;
+    box-shadow:
+      0 0 0 1px rgba(20, 21, 23, 0.08),
+      0 1px 2px rgba(20, 21, 23, 0.04),
+      0 8px 18px -12px rgba(20, 21, 23, 0.18);
+  }
+  /*
+   * 카드 머리글 — 색 띠를 깔지 않는다.
+   * 예전엔 카드마다 앰버·파랑·초록·분홍 머리띠를 돌려 써서 한 화면이 무지개가 됐다.
+   * 지금은 흰 바탕에 아래 구분선만 두고, 강조는 왼쪽 숲색 번호/아이콘 하나로만 준다.
+   */
+  .card-head {
+    @apply flex items-center gap-2.5 border-b border-ink-100 px-4 py-3;
   }
   /* 스크롤에 붙는 상단 바 — 종이 위에 얹힌 유리 */
   .glass-bar {
-    background: rgba(250, 247, 240, 0.86);
+    background: rgba(247, 247, 245, 0.88);
     backdrop-filter: saturate(180%) blur(14px);
     -webkit-backdrop-filter: saturate(180%) blur(14px);
   }
@@ -165,9 +186,9 @@
   .shimmer {
     background-image: linear-gradient(
       100deg,
-      rgba(239, 236, 228, 0.9) 30%,
-      rgba(255, 253, 248, 1) 46%,
-      rgba(239, 236, 228, 0.9) 62%
+      rgba(237, 237, 234, 0.9) 30%,
+      rgba(252, 252, 251, 1) 46%,
+      rgba(237, 237, 234, 0.9) 62%
     );
     background-size: 220% 100%;
     animation: shimmer 1.6s linear infinite;
@@ -207,36 +228,9 @@
   .pb-safe {
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
-  /*
-   * 종이 결. 화면 전체에 아주 옅은 회색 노이즈를 얹어 평평한 디지털 면을 깨뜨립니다.
-   * fixed라 스크롤해도 결이 따라 움직이지 않습니다.
-   * 블렌드 모드는 쓰지 않습니다 — 긴 목록을 스크롤할 때마다 화면 전체를 다시 합성합니다.
-   */
-  .grain {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-    background-size: 160px 160px;
-    opacity: 0.05;
-  }
-  /* 지형도 등고선 — 여행 지도 느낌의 배경 무늬 */
-  .topo {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='170' viewBox='0 0 260 170'%3E%3Cg fill='none' stroke='%231b4d3c' stroke-width='1.1' stroke-opacity='.16'%3E%3Cpath d='M-30 34C24 6 76 62 130 36S238 14 290 44'/%3E%3Cpath d='M-30 64C24 36 76 92 130 66S238 44 290 74'/%3E%3Cpath d='M-30 94C24 66 76 122 130 96S238 74 290 104'/%3E%3Cpath d='M-30 124C24 96 76 152 130 126S238 104 290 134'/%3E%3Cpath d='M-30 154C24 126 76 182 130 156S238 134 290 164'/%3E%3C/g%3E%3C/svg%3E");
-    background-size: 260px 170px;
-  }
-  /* 흰 바탕 위에 옅게 깔리는 등고선 */
-  .topo-soft {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='170' viewBox='0 0 260 170'%3E%3Cg fill='none' stroke='%231b4d3c' stroke-width='1' stroke-opacity='.07'%3E%3Cpath d='M-30 34C24 6 76 62 130 36S238 14 290 44'/%3E%3Cpath d='M-30 64C24 36 76 92 130 66S238 44 290 74'/%3E%3Cpath d='M-30 94C24 66 76 122 130 96S238 74 290 104'/%3E%3Cpath d='M-30 124C24 96 76 152 130 126S238 104 290 134'/%3E%3Cpath d='M-30 154C24 126 76 182 130 156S238 134 290 164'/%3E%3C/g%3E%3C/svg%3E");
-    background-size: 260px 170px;
-  }
-  /* 어두운 면(숲색 카드·사진) 위에 얹는 흰 등고선 */
-  .topo-light {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='170' viewBox='0 0 260 170'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1.1' stroke-opacity='.14'%3E%3Cpath d='M-30 34C24 6 76 62 130 36S238 14 290 44'/%3E%3Cpath d='M-30 64C24 36 76 92 130 66S238 44 290 74'/%3E%3Cpath d='M-30 94C24 66 76 122 130 96S238 74 290 104'/%3E%3Cpath d='M-30 124C24 96 76 152 130 126S238 104 290 134'/%3E%3Cpath d='M-30 154C24 126 76 182 130 156S238 134 290 164'/%3E%3C/g%3E%3C/svg%3E");
-    background-size: 260px 170px;
-  }
-  /* 여권 도장처럼 오려낸 점선 테두리 */
+  /* 섹션 구분선 — 점선은 눈에 걸려서 실선 헤어라인으로 */
   .dashed-rule {
-    background-image: linear-gradient(to right, theme('colors.ink.200') 55%, transparent 0);
-    background-size: 9px 1px;
-    background-repeat: repeat-x;
+    background: theme('colors.ink.200');
   }
   .edge-fade {
     -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
@@ -253,4 +247,12 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/*
+ * 하단 탭바 높이(안전영역 제외). 탭바·본문 하단 여백·ActionBar·홈 푸터가 모두 이 값을 본다.
+ * iOS 홈 인디케이터(34px)와 안드로이드 제스처 바는 env(safe-area-inset-bottom)/앱 패딩으로 따로 더해진다.
+ */
+:root {
+  --tab-h: 56px;
 }

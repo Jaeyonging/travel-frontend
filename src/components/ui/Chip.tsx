@@ -22,10 +22,10 @@ export default function Chip({ children, active, size = 'md', dot, onClick }: Ch
       aria-pressed={active}
       className={cn(
         'pressable inline-flex shrink-0 items-center gap-1.5 rounded-full font-semibold transition-all duration-200',
-        size === 'sm' ? 'px-3 py-1.5 text-[13px]' : 'px-4 py-2 text-[14px]',
+        size === 'sm' ? 'px-3 py-[7px] text-[12.5px]' : 'px-3.5 py-[9px] text-[13.5px]',
         active
-          ? 'bg-brand-500 text-white shadow-glow'
-          : 'bg-white text-ink-700 shadow-[0_1px_2px_rgba(60,52,34,.06)] ring-1 ring-inset ring-ink-200/80 hover:ring-ink-300 active:bg-ink-50',
+          ? 'bg-brand-500 text-white'
+          : 'bg-white text-ink-700 ring-1 ring-inset ring-ink-200 hover:ring-ink-300 active:bg-ink-50',
       )}
     >
       {dot && (

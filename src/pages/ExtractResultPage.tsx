@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import Icon from '@/components/icon'
-import { Badge, Button } from '@/components/ui'
+import { Badge, Button, CardSection } from '@/components/ui'
 import { TopBar, ActionBar } from '@/components/layout'
 import { ErrorState, LoadingScreen, useToast } from '@/components/feedback'
 import { PlaceDetailSheet } from '@/features/places'
@@ -121,9 +121,9 @@ export default function ExtractResultPage() {
       </div>
 
       {places.length === 0 && (
-        <div className="mx-5 mt-4 rounded-2xl bg-sand-100 p-4">
-          <p className="text-[13.5px] font-extrabold text-sand-700">영상에서 장소 이름을 찾지 못했어요</p>
-          <p className="mt-1 text-[12px] leading-relaxed text-sand-700">
+        <div className="mx-5 mt-4 rounded-2xl bg-amber-50 p-4">
+          <p className="text-[13.5px] font-extrabold text-amber-700">영상에서 장소 이름을 찾지 못했어요</p>
+          <p className="mt-1 text-[12px] leading-relaxed text-amber-700">
             설명글에 장소 이름이 없거나, 관광공사 카탈로그에 없는 가게일 수 있어요. 탐색에서 직접 담거나 다른
             영상으로 시도해 보세요.
           </p>
@@ -134,7 +134,7 @@ export default function ExtractResultPage() {
         </div>
       )}
 
-      <ul className="sheet stagger mx-4 mt-4 divide-y divide-ink-100/70">
+      <ul className="sheet stagger mx-4 mt-4 divide-y divide-ink-100">
         {places.map((place) => (
           <li key={place.id}>
             <ExtractedPlaceRow
@@ -147,9 +147,8 @@ export default function ExtractResultPage() {
         ))}
       </ul>
 
-      <div className="surface mx-5 mt-4 p-4">
-        <p className="text-[12.5px] font-extrabold">어디서 찾았나요?</p>
-        <div className="mt-2 flex flex-wrap gap-1.5">
+      <CardSection className="mx-5 mt-4" icon="search" accent="ink" title="어디서 찾았나요?">
+        <div className="flex flex-wrap gap-1.5">
           {content.signals.map((signal) => (
             <Badge key={signal} className="bg-ink-50 text-ink-700">
               {signal}
@@ -159,7 +158,7 @@ export default function ExtractResultPage() {
         <p className="mt-2.5 text-[11.5px] leading-relaxed text-ink-500">
           원본 영상과 이미지 파일은 저장하지 않고, 장소 후보 텍스트만 추출합니다.
         </p>
-      </div>
+      </CardSection>
 
       {places.length > 0 && (
         <ActionBar>

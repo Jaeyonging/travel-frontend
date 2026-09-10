@@ -34,10 +34,10 @@ export default function AnalysisBanner() {
     <div className="pointer-events-none fixed inset-x-0 top-[62px] z-40 flex justify-center px-4">
       <div
         role="status"
-        className="pointer-events-auto flex max-w-[440px] items-center gap-2 rounded-full bg-ink-900 py-2 pl-3 pr-1.5 text-paper shadow-[0_10px_30px_-12px_rgba(27,31,26,.55)] animate-fade-up"
+        className="pointer-events-auto flex max-w-[440px] items-center gap-2 rounded-full bg-brand-500 py-2 pl-3 pr-1.5 text-white shadow-[0_8px_22px_-10px_rgba(20,21,23,.5)] animate-fade-up"
       >
         {finished ? (
-          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-amber-500 text-ink-900">
+          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/20 text-white">
             <Icon name="check" size={13} strokeWidth={3} />
           </span>
         ) : (

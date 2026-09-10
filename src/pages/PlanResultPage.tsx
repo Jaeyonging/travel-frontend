@@ -180,7 +180,7 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
 
       {!isMine && (
         <div className="surface mx-5 mt-4 flex items-center gap-3 p-4">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-50 text-amber-600">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-500">
             <Icon name="share" size={18} strokeWidth={2} />
           </span>
           <div className="min-w-0 flex-1">
@@ -265,9 +265,9 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
       />
 
       {customOrder && (
-        <div className="mx-5 mt-3 flex items-center gap-2 rounded-xl bg-sand-100 px-3 py-2.5">
-          <Icon name="alert" size={14} className="shrink-0 text-sand-700" />
-          <p className="min-w-0 flex-1 text-[11.5px] leading-relaxed text-sand-700">
+        <div className="mx-5 mt-3 flex items-center gap-2 rounded-xl bg-amber-50 px-3 py-2.5">
+          <Icon name="alert" size={14} className="shrink-0 text-amber-600" />
+          <p className="min-w-0 flex-1 text-[11.5px] leading-relaxed text-amber-700">
             순서를 직접 바꿔서 이동 시간을 다시 계산했어요
           </p>
           <button

@@ -1,11 +1,41 @@
 import type { PlaceCategory, Verification } from '@/types'
 
-export const CATEGORY_META: Record<PlaceCategory, { label: string; className: string }> = {
-  attraction: { label: '관광지', className: 'bg-brand-50 text-brand-600' },
-  food: { label: '맛집', className: 'bg-coral-50 text-coral-600' },
-  cafe: { label: '카페', className: 'bg-sand-100 text-sand-700' },
-  culture: { label: '문화', className: 'bg-ink-50 text-ink-700' },
-  stay: { label: '숙소', className: 'bg-brand-50 text-brand-600' },
+/**
+ * 분류마다 색을 하나씩 준다. 다만 한 곳에서 한 번만 쓴다 —
+ * 예전엔 색 기둥(bar) + 사진 위 진한 배지(solid) + 칩 점(dot)으로 같은 걸 세 번 알려줘서
+ * 목록이 시끄럽기만 하고 정작 어떤 곳인지는 안 읽혔다. 그 두 필드는 지웠다.
+ * - dot: 목록 행과 필터 칩 앞머리 점 (hex — style로 넣기 때문에 클래스가 아니다)
+ * - className: 옅은 배경 배지 (장소 상세 시트)
+ */
+export const CATEGORY_META: Record<
+  PlaceCategory,
+  { label: string; className: string; dot: string }
+> = {
+  attraction: {
+    label: '관광지',
+    className: 'bg-brand-50 text-brand-600',
+    dot: '#3f7a63',
+  },
+  food: {
+    label: '맛집',
+    className: 'bg-coral-50 text-coral-600',
+    dot: '#dc4350',
+  },
+  cafe: {
+    label: '카페',
+    className: 'bg-sand-100 text-sand-700',
+    dot: '#a9803a',
+  },
+  culture: {
+    label: '문화',
+    className: 'bg-sea-50 text-sea-600',
+    dot: '#1f6f8b',
+  },
+  stay: {
+    label: '숙소',
+    className: 'bg-night-50 text-night-600',
+    dot: '#404b6d',
+  },
 }
 
 export const CATEGORY_ORDER: PlaceCategory[] = [

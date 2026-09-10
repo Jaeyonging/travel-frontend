@@ -19,14 +19,12 @@ export default function AppShell() {
   return (
     <div className="flex min-h-dvh justify-center bg-ink-100">
       <div className="relative flex w-full max-w-[480px] flex-col bg-paper lg:shadow-app">
-        {/* 종이 결 — 화면 전체에 아주 옅게 깔려 평평한 느낌을 덜어냅니다 */}
-        <div aria-hidden className="grain pointer-events-none fixed inset-0 z-[35]" />
         <OfflineBanner />
         <AnalysisBanner />
 
         <PageTransition
           pathname={pathname}
-          className={cn('flex-1', fullscreen ? 'pb-6' : 'pb-[calc(68px+env(safe-area-inset-bottom,0px))]')}
+          className={cn('flex-1', fullscreen ? 'pb-6' : 'pb-[calc(var(--tab-h)+env(safe-area-inset-bottom,0px))]')}
         >
           <main id="main">
             <ErrorBoundary resetKey={pathname}>

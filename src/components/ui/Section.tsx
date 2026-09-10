@@ -4,16 +4,18 @@ import { useReveal } from '@/hooks/useReveal'
 import { cn } from '@/lib/cn'
 
 /**
- * 섹션 바탕 톤 — 화면 전체가 같은 종이색이면 스크롤할 때 구간이 구분되지 않습니다.
- * 성격이 다른 구간(축제=따뜻한 모래, 권역=숲)에만 폭 전체 띠를 깔아 리듬을 만듭니다.
+ * 섹션 바탕 톤 — 화면 전체가 같은 바탕색이면 스크롤할 때 구간이 구분되지 않습니다.
+ * 다만 띠에 색을 넣지는 않습니다. 예전엔 모래(앰버)·숲(초록) 띠를 깔아서
+ * 홈을 내리면 노란 띠와 초록 띠가 번갈아 나와 색이 시끄러웠습니다.
+ * 지금은 한 단계 눕힌 회색 면과 위아래 실선만으로 구간을 나눕니다.
  */
 export type SectionTone = 'plain' | 'parchment' | 'sand' | 'forest'
 
 const TONE: Record<SectionTone, string> = {
   plain: '',
-  parchment: 'bg-parchment border-y border-ink-200/60',
-  sand: 'bg-amber-50 border-y border-amber-100/80',
-  forest: 'bg-brand-50 border-y border-brand-100 topo-soft',
+  parchment: 'bg-parchment border-y border-ink-200',
+  sand: 'bg-parchment border-y border-ink-200',
+  forest: 'bg-parchment border-y border-ink-200',
 }
 
 export interface SectionProps {
@@ -23,7 +25,7 @@ export interface SectionProps {
   desc?: string
   action?: string
   onAction?: () => void
-  /** 바탕 띠 색 (기본: 종이색 그대로) */
+  /** 바탕 띠 (기본: 바탕색 그대로) */
   tone?: SectionTone
   children: ReactNode
   className?: string
@@ -44,31 +46,21 @@ export default function Section({
   return (
     <section
       ref={ref}
-      className={cn(
-        'reveal',
-        // 색 띠는 앞뒤 구간과 떨어져 보이도록 여백을 조금 더 줍니다
-        tone === 'plain' ? 'py-7' : 'py-9',
-        TONE[tone],
-        shown && 'reveal-in',
-        className,
-      )}
+      className={cn('reveal', tone === 'plain' ? 'py-7' : 'py-8', TONE[tone], shown && 'reveal-in', className)}
     >
       <div className="mb-3.5 px-5">
         {eyebrow && (
-          <p className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-400">
-            <span aria-hidden className="h-[2px] w-4 rounded-full bg-amber-300" />
-            {eyebrow}
-          </p>
+          <p className="mb-1.5 text-[11.5px] font-bold tracking-[0.08em] text-brand-400">{eyebrow}</p>
         )}
         <div className="flex items-baseline gap-3">
-          <h2 className="min-w-0 flex-1 text-[20px] font-extrabold leading-tight text-ink-900 min-[380px]:text-[21px]">
+          <h2 className="min-w-0 flex-1 text-[20px] font-extrabold leading-tight tracking-tight text-ink-900 min-[380px]:text-[21px]">
             {title}
           </h2>
           {action && (
             <button
               type="button"
               onClick={onAction}
-              className="pressable flex shrink-0 items-center gap-0.5 self-center rounded-full bg-white px-2.5 py-1.5 text-[12.5px] font-bold text-brand-500 ring-1 ring-inset ring-ink-200/70"
+              className="pressable -mr-1 flex shrink-0 items-center gap-0.5 self-center rounded-lg px-1 py-1 text-[13px] font-bold text-brand-500 active:bg-brand-50"
             >
               {action}
               <Icon name="chevron-right" size={13} strokeWidth={2.4} />

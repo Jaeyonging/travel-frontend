@@ -23,6 +23,7 @@ export default function ExtractedPlaceRow({
   onOpen,
 }: ExtractedPlaceRowProps) {
   const { label, name } = splitPlaceName(place.name)
+  const category = CATEGORY_META[place.category]
 
   return (
     <div
@@ -30,12 +31,12 @@ export default function ExtractedPlaceRow({
       role="button"
       tabIndex={0}
       onKeyDown={(e) => e.key === 'Enter' && onOpen()}
-      className="group flex cursor-pointer gap-3.5 px-4 py-3.5 transition-colors duration-200 hover:bg-parchment active:bg-ink-50"
+      className="group relative flex cursor-pointer gap-3.5 px-4 py-3.5 transition-colors duration-200 hover:bg-parchment active:bg-ink-50"
     >
       <Photo
         seed={place.id} src={place.image} alt={place.name} width={320}
         kind={sceneOfPlace(place)}
-        className="h-[82px] w-[82px] shrink-0 rounded-2xl ring-1 ring-inset ring-ink-900/5 transition-transform duration-300 ease-spring group-hover:scale-[1.03]"
+        className="h-[76px] w-[76px] shrink-0 rounded-xl ring-1 ring-inset ring-ink-900/5 transition-transform duration-300 ease-spring group-hover:scale-[1.03]"
       />
 
       <div className="min-w-0 flex-1">
@@ -46,9 +47,13 @@ export default function ExtractedPlaceRow({
           <p className="line-clamp-1 text-[15px] font-bold tracking-tight">{name}</p>
           <VerifyChip level={place.verification} />
         </div>
-        <p className="mt-0.5 text-[12px] text-ink-500">
-          {place.city} · {CATEGORY_META[place.category].label} · 체류{' '}
-          {formatMinutes(place.stayMinutes)}
+        <p className="mt-0.5 flex items-center gap-1.5 text-[12px] text-ink-500">
+          <span aria-hidden className="h-[6px] w-[6px] shrink-0 rounded-full" style={{ background: category.dot }} />
+          {category.label}
+          <span className="text-ink-200">·</span>
+          {place.city}
+          <span className="text-ink-200">·</span>
+          체류 {formatMinutes(place.stayMinutes)}
         </p>
         <p className="mt-1 line-clamp-2 text-[12px] leading-snug text-ink-500">{place.summary}</p>
 

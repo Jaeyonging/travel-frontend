@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import Photo from '@/components/photo'
 import Icon from '@/components/icon'
 import { TopBar } from '@/components/layout'
-import { Ridge } from '@/components/ui'
 import { useToast } from '@/components/feedback'
 import { TripCard } from '@/features/itinerary'
 import { formatDateRange, formatKm, formatPercent } from '@/lib/format'
@@ -113,7 +112,7 @@ export default function TripsPage() {
         <button
           type="button"
           onClick={() => navigate(ROUTES.planNew)}
-          className="pressable topo-light relative flex w-full items-center gap-3.5 overflow-hidden rounded-[20px] bg-brand-500 p-4 text-left shadow-glow"
+          className="pressable relative flex w-full items-center gap-3.5 overflow-hidden rounded-2xl bg-brand-500 p-4 text-left"
         >
           <span className="relative grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/15 text-white ring-1 ring-inset ring-white/25">
             <span aria-hidden className="absolute inset-0 animate-ripple rounded-2xl bg-white/25" />
@@ -137,7 +136,7 @@ export default function TripsPage() {
           )}
         </div>
         {past.length === 0 ? (
-          <div className="surface topo-soft mt-3 flex items-center gap-3.5 p-4">
+          <div className="surface mt-3 flex items-center gap-3.5 p-4">
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-ink-50 text-ink-300">
               <Icon name="route" size={20} strokeWidth={1.9} />
             </span>
@@ -215,7 +214,7 @@ export default function TripsPage() {
 
       <section className="mt-8 px-5">
         <h2 className="text-[19px] font-extrabold tracking-tight">일정을 더 잘 만드는 법</h2>
-        <div className="surface topo-soft mt-3 p-4">
+        <div className="surface mt-3 p-4">
           <ul className="space-y-2.5 text-[13px] leading-relaxed text-ink-700">
             {TIPS.map((tip) => (
               <li key={tip} className="flex gap-2.5">
@@ -236,7 +235,6 @@ export default function TripsPage() {
         </div>
       </section>
 
-      <Ridge className="mt-10 opacity-70" />
     </div>
   )
 }
