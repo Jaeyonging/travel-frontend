@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import type { Place, PlaceCategory } from '@/types'
 
 export type CategoryFilter = PlaceCategory | 'all'
-export type SortKey = 'name' | 'sns'
+export type SortKey = 'city' | 'name' | 'sns'
 
 export interface PlaceFilterState {
   query: string
@@ -20,6 +20,8 @@ export interface PlaceFilterState {
 }
 
 const SORTERS: Record<SortKey, (a: Place, b: Place) => number> = {
+  // 시군끼리 붙여 놓아야 목록을 시군 묶음으로 끊어 보여줄 수 있습니다
+  city: (a, b) => a.city.localeCompare(b.city, 'ko') || a.name.localeCompare(b.name, 'ko'),
   name: (a, b) => a.name.localeCompare(b.name, 'ko'),
   sns: (a, b) => (b.source === 'sns' ? 1 : 0) - (a.source === 'sns' ? 1 : 0),
 }
@@ -40,7 +42,7 @@ export function usePlaceFilter(places: Place[], initialRegionId = 'east-coast'):
   const [regionId, setRegionIdState] = useState(initialRegionId)
   const [city, setCity] = useState('all')
   const [category, setCategory] = useState<CategoryFilter>('all')
-  const [sort, setSort] = useState<SortKey>('name')
+  const [sort, setSort] = useState<SortKey>('city')
 
   // 권역을 바꾸면 이전 권역의 시군 선택은 의미가 없으므로 함께 풀어줍니다
   const setRegionId = (next: string) => {
