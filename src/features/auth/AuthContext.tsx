@@ -8,12 +8,15 @@ import {
   type ReactNode,
 } from 'react'
 import { api } from '@/lib/api'
+import { androidGoogleSignIn, iosGoogleSignIn, isAndroidApp, isIosGoogleApp, isLegacyAndroidApp, isNativeApp, native } from '@/lib/native'
 import type { AuthResponse, AuthUser } from '@/types'
 
 const STORAGE_KEY = 'gp:auth'
 
 /** 카카오 REST API 키 — 미설정이면 카카오 로그인은 "준비 중" 상태 */
 const KAKAO_REST_KEY = import.meta.env.VITE_KAKAO_REST_KEY as string | undefined
+/** Google OAuth 웹 클라이언트 ID — 브라우저 GIS 버튼용. 미설정이면 브라우저에서는 Google 로그인 숨김 */
+const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined
 
 interface StoredSession {
   token: string
@@ -29,8 +32,18 @@ export interface AuthValue {
   kakaoReady: boolean
   /** 카카오 로그인 페이지로 이동 (kakaoReady가 false면 false 반환) */
   startKakaoLogin: () => boolean
+  /** iOS 앱 안이라 Apple 로그인을 쓸 수 있는지 (App Store 규정상 카카오 로그인과 함께 제공) */
+  appleReady: boolean
   loginGuest: () => Promise<AuthUser>
   loginKakao: (code: string) => Promise<AuthUser>
+  /** Apple 로그인 — 네이티브 시트 → identityToken → 서버 검증. 취소하면 code 'cancelled'로 reject */
+  loginApple: () => Promise<AuthUser>
+  /** Google 로그인을 쓸 수 있는지 — 안드로이드 앱(브리지 있음)이거나, 브라우저에 웹 클라이언트 ID가 있을 때. iOS 앱·구버전 안드로이드 앱은 false */
+  googleReady: boolean
+  /** 브라우저 GIS 버튼용 클라이언트 ID (googleReady && !isAndroidApp() 일 때 사용) */
+  googleClientId: string | null
+  /** Google 로그인 — 안드로이드 앱은 네이티브 계정 선택창에서 ID 토큰을 받고(인자 없음), 브라우저는 GIS 버튼이 준 idToken을 넘긴다. 취소하면 code 'cancelled' */
+  loginGoogle: (idToken?: string) => Promise<AuthUser>
   logout: () => void
   /** 회원 탈퇴 후 로그아웃 */
   withdraw: () => Promise<void>
@@ -98,6 +111,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (code: string) => applyLogin(await api.loginKakao(code)),
     [applyLogin],
   )
+  const loginApple = useCallback(async () => {
+    const bridge = native()
+    if (!bridge) throw new Error('Apple 로그인은 iOS 앱에서만 쓸 수 있어요.')
+    const credential = await bridge.signInWithApple()
+    return applyLogin(await api.loginApple(credential))
+  }, [applyLogin])
+
+  const loginGoogle = useCallback(
+    async (idToken?: string) => {
+      const token = idToken || (isIosGoogleApp() ? await iosGoogleSignIn() : await androidGoogleSignIn())
+      return applyLogin(await api.loginGoogle(token))
+    },
+    [applyLogin],
+  )
 
   const startKakaoLogin = useCallback(() => {
     if (!KAKAO_REST_KEY) return false
@@ -121,13 +148,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isLoggedIn: Boolean(session),
       kakaoReady: Boolean(KAKAO_REST_KEY),
       startKakaoLogin,
+      appleReady: isNativeApp(),
       loginGuest,
       loginKakao,
+      loginApple,
+      googleReady: isAndroidApp() || isIosGoogleApp() || (Boolean(GOOGLE_CLIENT_ID) && !isNativeApp() && !isLegacyAndroidApp()),
+      googleClientId: GOOGLE_CLIENT_ID ?? null,
+      loginGoogle,
       logout,
       withdraw,
       expired,
     }),
-    [session, startKakaoLogin, loginGuest, loginKakao, logout, withdraw, expired],
+    [session, startKakaoLogin, loginGuest, loginKakao, loginApple, loginGoogle, logout, withdraw, expired],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

@@ -9,6 +9,7 @@ import type {
   SnsAnalysisResult,
 } from '@/types'
 import { request } from './http'
+import type { AppleCredential } from '@/lib/native'
 import { throwIfSimulated } from './simulate'
 
 function post<T>(url: string, body: unknown): Promise<T> {
@@ -87,6 +88,12 @@ export const api = {
 
   /** 카카오 인가코드 → JWT */
   loginKakao: (code: string): Promise<AuthResponse> => post('/api/auth/kakao', { code }),
+
+  /** Apple identityToken → JWT (iOS 앱 전용) */
+  loginApple: (credential: AppleCredential): Promise<AuthResponse> => post('/api/auth/apple', credential),
+
+  /** Google ID 토큰 → JWT (안드로이드 앱 Credential Manager · 웹 GIS 버튼 공용) */
+  loginGoogle: (idToken: string): Promise<AuthResponse> => post('/api/auth/google', { idToken }),
 
   /** 계정 상태 조회 — 없으면 null */
   getMyState: (token: string): Promise<ServerUserState | null> =>

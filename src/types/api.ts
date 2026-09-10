@@ -56,9 +56,11 @@ export interface AuthUser {
   isGuest?: boolean
 }
 
-/** POST /api/auth/kakao · /api/auth/guest 응답 */
+/** POST /api/auth/kakao · /api/auth/apple · /api/auth/google · /api/auth/guest 응답 */
 export interface AuthResponse {
   token: string
+  /** 로그인 공급자 — 예전 세션에는 없을 수 있다(카카오로 간주) */
+  provider?: 'kakao' | 'apple' | 'google' | 'guest'
   user: AuthUser
 }
 
