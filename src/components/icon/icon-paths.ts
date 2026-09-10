@@ -21,6 +21,7 @@ export type IconName =
   | 'sparkle'
   | 'alert'
   | 'play'
+  | 'phone'
   | 'instagram'
   | 'bell'
   | 'trash'
@@ -73,6 +74,7 @@ export const ICON_PATHS: Record<IconName, { d: string; fill?: boolean }[]> = {
   ],
   alert: [{ d: 'M12 3.5 21 19.5H3L12 3.5ZM12 10v4M12 16.8h.01' }],
   play: [{ d: 'M8.5 5.5v13l10-6.5-10-6.5Z' }],
+  phone: [{ d: 'M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 5 5l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7 2 2 0 0 1 6.5 3.5Z' }],
   instagram: [
     { d: 'M4.5 8A3.5 3.5 0 0 1 8 4.5h8A3.5 3.5 0 0 1 19.5 8v8a3.5 3.5 0 0 1-3.5 3.5H8A3.5 3.5 0 0 1 4.5 16V8Z' },
     { d: 'M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM16.3 7.8h.01' },

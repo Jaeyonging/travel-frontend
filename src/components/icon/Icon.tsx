@@ -14,6 +14,7 @@ import {
   Camera,
   Link2,
   MapPin,
+  Phone,
   Play,
   Plus,
   Route,
@@ -52,6 +53,7 @@ const ICONS: Record<IconName, LucideIcon> = {
   sparkle: Sparkles,
   alert: AlertCircle,
   play: Play,
+  phone: Phone,
   instagram: Camera, // lucide에서 브랜드 아이콘이 빠져 카메라로 대체
   bell: Bell,
   trash: Trash2,

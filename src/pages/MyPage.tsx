@@ -1,13 +1,15 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Icon, { type IconName } from '@/components/icon'
-import { Badge, Button, Chip, Divider } from '@/components/ui'
+import { Badge, Button, CardSection, Chip, Divider } from '@/components/ui'
 import { TopBar } from '@/components/layout'
 import { useToast } from '@/components/feedback'
 import { useAuth } from '@/features/auth'
 import { SnsContentRow } from '@/features/sns'
 import DevErrorSimulator from '@/features/settings/DevErrorSimulator'
 import { usePwaInstall } from '@/hooks'
+import { isAndroidApp, isIosGoogleApp, isNativeCancel } from '@/lib/native'
+import { renderGoogleButton } from '@/lib/google'
 import { formatDateRange, formatDday } from '@/lib/format'
 import { COMPANION_OPTIONS, PACE_OPTIONS, TRANSPORT_OPTIONS, CATEGORY_META } from '@/lib/constants'
 import { localDateString } from '@/store'
@@ -32,9 +34,9 @@ async function shareApp(): Promise<'shared' | 'copied' | 'failed'> {
     try {
       await navigator.share(data)
       return 'shared'
-    } catch {
-      /* 사용자가 취소 → 복사로 폴백하지 않음 */
-      return 'failed'
+    } catch (e) {
+      /* 사용자가 취소(AbortError) → 복사로 폴백하지 않고 조용히 */
+      return (e as { name?: string })?.name === 'AbortError' ? 'shared' : 'failed'
     }
   }
   try {
@@ -46,10 +48,60 @@ async function shareApp(): Promise<'shared' | 'copied' | 'failed'> {
 }
 
 /** 비로그인 상태의 로그인 유도 카드 */
+/** 구글 4색 G 마크 — 흰 바탕 버튼용 */
+function GoogleMark() {
+  return (
+    <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden>
+      <path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z" />
+      <path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.71H.96v2.33A9 9 0 0 0 9 18z" />
+      <path fill="#FBBC05" d="M3.97 10.71A5.41 5.41 0 0 1 3.68 9c0-.59.1-1.17.29-1.71V4.96H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.04l3.01-2.33z" />
+      <path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0A9 9 0 0 0 .96 4.96l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z" />
+    </svg>
+  )
+}
+
 function LoginCard() {
   const toast = useToast()
-  const { kakaoReady, startKakaoLogin, loginGuest, expired } = useAuth()
+  const { kakaoReady, appleReady, googleReady, googleClientId, startKakaoLogin, loginGuest, loginApple, loginGoogle, expired } = useAuth()
   const [busy, setBusy] = useState(false)
+
+  // Google: 안드로이드 앱은 네이티브 계정 선택창(Credential Manager), 브라우저는 GIS 공식 버튼.
+  // GIS 콜백은 한 번 등록되면 바뀌지 않으므로 최신 핸들러를 ref로 넘긴다
+  const handleGoogle = async (idToken?: string) => {
+    setBusy(true)
+    try {
+      const user = await loginGoogle(idToken)
+      toast(`${user.nickname}님, 반가워요!`, 'success')
+    } catch (e) {
+      if (!isNativeCancel(e)) toast('Google 로그인에 실패했어요. 잠시 후 다시 시도해 주세요.', 'warn')
+    } finally {
+      setBusy(false)
+    }
+  }
+  const googleHandlerRef = useRef(handleGoogle)
+  googleHandlerRef.current = handleGoogle
+  const googleHost = useRef<HTMLDivElement>(null)
+  const useGisButton = googleReady && !isAndroidApp() && !isIosGoogleApp() && Boolean(googleClientId)
+  useEffect(() => {
+    const host = googleHost.current
+    if (!useGisButton || !host || !googleClientId) return
+    renderGoogleButton(host, googleClientId, (idToken) => void googleHandlerRef.current(idToken)).catch(() => {
+      // 스크립트 차단 등 — 버튼만 비워 두고 다른 로그인은 그대로 쓸 수 있게 한다
+    })
+  }, [useGisButton, googleClientId])
+
+  // iOS 앱: App Store 규정(4.8)상 카카오 같은 외부 로그인을 제공하면 Apple 로그인도 같은 크기로 함께 둔다
+  const handleApple = async () => {
+    setBusy(true)
+    try {
+      const user = await loginApple()
+      toast(`${user.nickname}님, 반가워요!`, 'success')
+    } catch (e) {
+      if (!isNativeCancel(e)) toast('Apple 로그인에 실패했어요. 잠시 후 다시 시도해 주세요.', 'warn')
+    } finally {
+      setBusy(false)
+    }
+  }
 
   const handleKakao = () => {
     if (!startKakaoLogin()) {
@@ -57,8 +109,10 @@ function LoginCard() {
     }
   }
 
+  const [guestBusy, setGuestBusy] = useState(false)
   const handleGuest = async () => {
     setBusy(true)
+    setGuestBusy(true)
     try {
       await loginGuest()
       toast('게스트로 시작했어요 · 24시간 동안 유지돼요', 'success')
@@ -66,13 +120,14 @@ function LoginCard() {
       toast('로그인에 실패했어요. 잠시 후 다시 시도해 주세요.', 'warn')
     } finally {
       setBusy(false)
+      setGuestBusy(false)
     }
   }
 
   return (
     <div className="surface mx-5 my-4 overflow-hidden">
       {/* 숲색 표지 — 흰 카드만 쌓이지 않도록 여권 표지처럼 한 겹 얹습니다 */}
-      <div className="topo-light relative bg-brand-500 px-5 pb-5 pt-5">
+      <div className="relative bg-brand-500 px-5 pb-5 pt-5">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-bold text-brand-100 ring-1 ring-inset ring-white/20">
           <Icon name="bookmark" size={11} strokeWidth={2.4} />
           내 여행 보관함
@@ -95,16 +150,42 @@ function LoginCard() {
         </div>
       )}
       <div className="space-y-2">
+        {appleReady && (
+          <button
+            type="button"
+            onClick={handleApple}
+            disabled={busy}
+            className="pressable flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-black text-[14px] font-extrabold text-white disabled:opacity-60"
+          >
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden>
+              <path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" />
+            </svg>
+            Apple로 로그인
+          </button>
+        )}
         <button
           type="button"
           onClick={handleKakao}
-          className="pressable flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#FEE500] text-[14px] font-extrabold text-ink-900"
+          disabled={busy}
+          className="pressable flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#FEE500] text-[14px] font-extrabold text-ink-900 disabled:opacity-60"
         >
           카카오로 시작하기
           {!kakaoReady && <span className="text-[11px] font-bold text-ink-500">(준비 중)</span>}
         </button>
+        {googleReady && (isAndroidApp() || isIosGoogleApp()) && (
+          <button
+            type="button"
+            onClick={() => void handleGoogle()}
+            disabled={busy}
+            className="pressable flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-white text-[14px] font-extrabold text-ink-900 ring-1 ring-inset ring-black/10 disabled:opacity-60"
+          >
+            <GoogleMark />
+            Google로 계속하기
+          </button>
+        )}
+        {useGisButton && <div ref={googleHost} className="flex min-h-12 w-full items-center justify-center" />}
         <Button variant="outline" size="lg" full onClick={handleGuest} disabled={busy}>
-          {busy ? '시작하는 중…' : '게스트로 둘러보기'}
+          {guestBusy ? '시작하는 중…' : '게스트로 둘러보기'}
         </Button>
       </div>
       </div>
@@ -183,10 +264,10 @@ export default function MyPage() {
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
               <p className="truncate text-[17px] font-extrabold tracking-tight">{user.nickname}님</p>
-              <Badge className="bg-ink-50 text-ink-500">{user.isGuest ? '게스트' : '카카오'}</Badge>
+              <Badge className="bg-ink-50 text-ink-500">{user.isGuest ? '게스트' : user.provider === 'apple' ? 'Apple' : user.provider === 'google' ? 'Google' : '카카오'}</Badge>
             </div>
             <p className="mt-0.5 text-[12px] text-ink-500">
-              {user.isGuest ? '게스트는 24시간 뒤 사라져요. 카카오로 연결하면 계속 보관돼요' : '담은 곳과 일정이 계정에 저장돼 다른 기기에서도 이어져요'}
+              {user.isGuest ? '게스트는 24시간 뒤 사라져요. 카카오·Google로 로그인하면 계속 보관돼요' : '담은 곳과 일정이 계정에 저장돼 다른 기기에서도 이어져요'}
             </p>
           </div>
           <button type="button" onClick={handleLogout} className="pressable shrink-0 rounded-lg px-2 py-1.5 text-[12px] font-bold text-ink-500">
@@ -218,7 +299,7 @@ export default function MyPage() {
           <button
             type="button"
             onClick={() => navigate(candidates.length >= 2 ? ROUTES.planNew : ROUTES.home)}
-            className="pressable flex w-full items-center gap-3 rounded-2xl border border-dashed border-brand-200 bg-brand-50 p-4 text-left"
+            className="pressable flex w-full items-center gap-3 rounded-2xl bg-brand-50 p-4 text-left ring-1 ring-inset ring-brand-100"
           >
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-500 text-paper">
               <Icon name="sparkle" size={18} strokeWidth={2.1} />
@@ -254,9 +335,8 @@ export default function MyPage() {
       {/* 내 취향 (담은 곳이 있을 때만) */}
       {candidates.length > 0 && (
         <section className="px-5 pb-4">
-          <div className="surface p-4">
-          <h2 className="text-[15px] font-extrabold tracking-tight">담은 곳으로 본 내 취향</h2>
-          <div className="mt-3 flex flex-wrap gap-1.5">
+          <CardSection icon="bookmark" title="담은 곳으로 본 내 취향">
+          <div className="flex flex-wrap gap-1.5">
             {cityCounts.slice(0, 4).map(([city, n]) => (
               <button
                 key={city}
@@ -278,16 +358,19 @@ export default function MyPage() {
               {topCity}를 가장 많이 담았어요. 눌러서 {topCity} 근처를 더 둘러보세요.
             </p>
           )}
-          </div>
+          </CardSection>
         </section>
       )}
 
       {/* 기본 여행 설정 */}
       <section className="px-5 pb-4">
-        <div className="surface p-4">
-        <h2 className="text-[15px] font-extrabold tracking-tight">기본 여행 설정</h2>
-        <p className="mt-1 text-[12px] text-ink-500">일정 만들기에 미리 채워져요. 로그인하면 계정에 저장돼요.</p>
-        <div className="mt-3 space-y-3">
+        <CardSection
+          icon="route"
+          accent="sea"
+          title="기본 여행 설정"
+          desc="일정 만들기에 미리 채워져요. 로그인하면 계정에 저장돼요."
+        >
+        <div className="space-y-3">
           <div>
             <p className="mb-1.5 text-[12px] font-semibold text-ink-500">이동</p>
             <div className="flex gap-1.5">
@@ -319,20 +402,26 @@ export default function MyPage() {
             </div>
           </div>
         </div>
-        </div>
+        </CardSection>
       </section>
 
       {/* 최근 분석한 링크 */}
       {snsContents.length > 0 && (
         <section className="px-5 pb-4">
-          <div className="surface p-4">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-[15px] font-extrabold tracking-tight">최근 분석한 링크</h2>
-            <button type="button" onClick={() => navigate(ROUTES.home)} className="pressable text-[12.5px] font-semibold text-brand-600">
-              새 링크
-            </button>
-          </div>
-          <div className="mt-3 space-y-2">
+          <CardSection
+            icon="link"
+            title="최근 분석한 링크"
+            right={
+              <button
+                type="button"
+                onClick={() => navigate(ROUTES.home)}
+                className="pressable rounded-lg bg-white px-2.5 py-1 text-[11.5px] font-bold text-brand-600 ring-1 ring-inset ring-ink-200"
+              >
+                새 링크
+              </button>
+            }
+          >
+          <div className="space-y-2">
             {snsContents.slice(0, 3).map((content) => (
               <SnsContentRow
                 key={content.id}
@@ -342,12 +431,13 @@ export default function MyPage() {
               />
             ))}
           </div>
-          </div>
+          </CardSection>
         </section>
       )}
 
       {/* 설정 */}
-      <ul className="surface mx-5 divide-y divide-ink-100 py-1">
+      <CardSection icon="shield" accent="ink" title="설정" className="mx-5" bare>
+      <ul className="divide-y divide-ink-100">
         {MENU.filter((m) => m.action !== 'install' || !installed).map((menu) => (
           <li key={menu.label}>
             <button type="button" onClick={() => handleMenu(menu.action)} className="flex w-full items-center gap-3 px-4 py-3.5 text-left hover:bg-ink-50 active:bg-ink-100">
@@ -362,6 +452,7 @@ export default function MyPage() {
           </li>
         ))}
       </ul>
+      </CardSection>
 
       {import.meta.env.DEV && (
         <>

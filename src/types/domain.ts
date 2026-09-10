@@ -144,6 +144,18 @@ export interface Festival {
   place: string
   image: string
   matchedDate: boolean
+  /*
+   * 아래는 축제 상세 시트용. 관광공사 행사정보에 값이 없는 축제가 있어 전부 선택 항목이고,
+   * 화면에서는 값이 있는 줄만 그린다.
+   */
+  addr?: string
+  lat?: number | null
+  lng?: number | null
+  tel?: string
+  homepage?: string
+  overview?: string
+  startDate?: string
+  endDate?: string
 }
 
 export interface TripCondition {
