@@ -10,11 +10,13 @@ export interface FestivalDetailSheetProps {
   festival: Festival | null
   /** 목록에서 몇 번째였는지 — 사진이 없을 때 쓰는 일러스트를 카드와 같게 맞춥니다 */
   sceneIndex?: number
+  /** 일정 화면에서 열었을 때 — 여행 날짜와 겹치면 배지를 붙인다 */
+  overlapsTrip?: boolean
   onClose: () => void
 }
 
 /** 축제 상세 바텀시트 */
-export default function FestivalDetailSheet({ festival, sceneIndex = 0, onClose }: FestivalDetailSheetProps) {
+export default function FestivalDetailSheet({ festival, sceneIndex = 0, overlapsTrip = false, onClose }: FestivalDetailSheetProps) {
   // 닫히는 동안에도 내용이 남아 있어야 시트가 자연스럽게 내려갑니다
   const [shown, setShown] = useState<Festival | null>(festival)
   useEffect(() => {
@@ -51,7 +53,7 @@ export default function FestivalDetailSheet({ festival, sceneIndex = 0, onClose 
         <div className="flex flex-wrap items-center gap-1.5">
           <Badge className="bg-ink-50 text-ink-700">{shown.city}</Badge>
           {status && <FestivalTags status={status} />}
-          {shown.matchedDate && <Badge className="bg-brand-50 text-brand-600">여행 기간과 겹쳐요</Badge>}
+          {overlapsTrip && <Badge className="bg-brand-50 text-brand-600">여행 기간과 겹쳐요</Badge>}
         </div>
 
         <h2 className="mt-2.5 text-[21px] font-extrabold tracking-tight">{shown.title}</h2>

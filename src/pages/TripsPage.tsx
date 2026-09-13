@@ -121,7 +121,9 @@ export default function TripsPage() {
           <div className="min-w-0 flex-1">
             <p className="font-display text-[16px] font-extrabold text-white">새 일정 만들기</p>
             <p className="mt-0.5 text-[12.5px] text-brand-100">
-              담아둔 {candidates.length}곳으로 바로 시작할 수 있어요
+              {candidates.length >= 2
+                ? `담아둔 ${candidates.length}곳으로 바로 시작할 수 있어요`
+                : '담은 곳이 없어도 시군만 고르면 추천해 드려요'}
             </p>
           </div>
           <Icon name="chevron-right" size={18} className="text-white/70" />

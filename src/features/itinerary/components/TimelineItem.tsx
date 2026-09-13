@@ -15,6 +15,8 @@ export interface TimelineItemProps {
   onOpen: () => void
   /** 없으면(공유받은 일정) 빼기 버튼을 숨김 */
   onExclude?: () => void
+  /** 반려동물 동행 일정 — 동반 가능 여부를 배지로 */
+  showPet?: boolean
 }
 
 /** 일정 타임라인의 장소 카드 */
@@ -25,6 +27,7 @@ export default function TimelineItem({
   color,
   onOpen,
   onExclude,
+  showPet = false,
 }: TimelineItemProps) {
   const slot = SLOT_META[item.slot]
 
@@ -55,6 +58,14 @@ export default function TimelineItem({
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-1">
           {item.recommended && <Badge className="bg-amber-50 text-amber-700">주변 추천</Badge>}
+          {showPet && (place.pet ? (
+            <Badge className="bg-brand-50 text-brand-600">
+              <Icon name="paw" size={10} strokeWidth={2.4} />
+              동반 가능
+            </Badge>
+          ) : (
+            <Badge className="bg-amber-50 text-amber-700">동반 확인 필요</Badge>
+          ))}
           <Badge className={slot.className}>{slot.label}</Badge>
           <Badge className="bg-ink-50 text-ink-700">{CATEGORY_META[place.category].label}</Badge>
           <VerifyChip level={place.verification} subtle />

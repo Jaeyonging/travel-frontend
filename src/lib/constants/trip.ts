@@ -5,6 +5,7 @@ export const COMPANION_LABEL: Record<CompanionType, string> = {
   couple: '커플',
   family: '가족',
   friends: '친구',
+  pet: '반려동물',
 }
 
 export const COMPANION_OPTIONS: { id: CompanionType; label: string }[] = [
@@ -12,6 +13,7 @@ export const COMPANION_OPTIONS: { id: CompanionType; label: string }[] = [
   { id: 'couple', label: '커플' },
   { id: 'family', label: '가족' },
   { id: 'friends', label: '친구' },
+  { id: 'pet', label: '반려동물' },
 ]
 
 export const TRANSPORT_LABEL: Record<TransportMode, string> = {

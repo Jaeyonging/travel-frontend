@@ -15,13 +15,16 @@ import {
   ItineraryWarnings,
   MoveBadge,
   TimelineItem,
+  TripFestivals,
   TripHero,
   applyOrder,
   findAlternatives,
+  findTripFestivals,
   moveItem,
   recalculateSchedule,
   summarizeDay,
 } from '@/features/itinerary'
+import { FestivalDetailSheet } from '@/features/home'
 import { PlaceDetailSheet } from '@/features/places'
 import { DAY_COLORS } from '@/lib/constants'
 import { formatKm, formatMinutes, formatPercent } from '@/lib/format'
@@ -30,13 +33,13 @@ import { ApiError, api } from '@/lib/api'
 import { preloadKakaoShare, shareItinerary } from '@/lib/kakaoShare'
 import { useCandidates, useCatalog, useTrip } from '@/store'
 import { ROUTES } from '@/app/routes'
-import type { Itinerary, Place } from '@/types'
+import type { Festival, Itinerary, Place } from '@/types'
 
 function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
   const navigate = useNavigate()
   const toast = useToast()
 
-  const { places, getPlace } = useCatalog()
+  const { places, regions, festivals, getPlace, addPlaces } = useCatalog()
   const { candidateIds } = useCandidates()
   const {
     excludedPlaceIds,
@@ -56,6 +59,8 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
 
   const [dayIndex, setDayIndex] = useState(0)
   const [detail, setDetail] = useState<Place | null>(null)
+  const [festivalDetail, setFestivalDetail] = useState<Festival | null>(null)
+  const [splitOpen, setSplitOpen] = useState(false)
   const [mapOpen, setMapOpen] = useState(false)
   useEffect(() => preloadKakaoShare(), []) // 공유 버튼 누르기 전에 SDK 준비
   // 바텀시트가 화면 밖에서 올라오는 동안 지도를 만들면 마커 위치가 어긋난다 → 애니메이션이 끝난 뒤 마운트
@@ -129,11 +134,97 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
   }
   const allMarkers = [...contextMarkers, ...markers]
 
-  const alternatives = useMemo(
+  const tripPlaces = useMemo(
     () =>
-      findAlternatives(getPlace(excludedPlaceIds[excludedPlaceIds.length - 1]), places, day),
-    [excludedPlaceIds, places, day, getPlace],
+      itinerary.days
+        .flatMap((d) => d.items.map((i) => getPlace(i.placeId)))
+        .filter((p): p is Place => Boolean(p)),
+    [itinerary, getPlace],
   )
+
+  // 여행 날짜와 겹치는 근처 축제
+  const tripFestivals = useMemo(
+    () => findTripFestivals(festivals, tripPlaces, itinerary.startDate, itinerary.endDate),
+    [festivals, tripPlaces, itinerary.startDate, itinerary.endDate],
+  )
+
+  // 권역별 장소 — '권역이 섞여 있어요' 경고에서 한 권역씩 나눠 다시 만들 때 쓴다.
+  // 플래너가 빈 시간에 넣은 '주변 추천'은 빼고 사용자가 고른 곳만 (새로 만들면 다시 채워진다)
+  const regionGroups = useMemo(() => {
+    const chosen = itinerary.days
+      .flatMap((d) => d.items.filter((i) => !i.recommended).map((i) => getPlace(i.placeId)))
+      .filter((p): p is Place => Boolean(p))
+    const byRegion = new Map<string, Place[]>()
+    for (const p of chosen) {
+      const list = byRegion.get(p.regionId) ?? []
+      if (!list.some((x) => x.id === p.id)) byRegion.set(p.regionId, [...list, p])
+    }
+    return Array.from(byRegion.entries())
+      .map(([id, list]) => {
+        const region = regions.find((r) => r.id === id)
+        return { id, name: region?.name ?? id, cities: Array.from(new Set(list.map((p) => p.city))), places: list }
+      })
+      .sort((a, b) => b.places.length - a.places.length)
+  }, [itinerary, getPlace, regions])
+
+  // 이 날에서 마지막으로 뺀 장소 — 그 자리를 대신할 곳을 찾는다
+  const removedHere = useMemo(() => {
+    const dayIds = new Set(day.items.map((i) => i.placeId))
+    const id = [...excludedPlaceIds].reverse().find((x) => dayIds.has(x))
+    return id ? getPlace(id) : undefined
+  }, [excludedPlaceIds, day, getPlace])
+
+  const [alternatives, setAlternatives] = useState<Place[]>([])
+  const [altLoading, setAltLoading] = useState(false)
+  const [replacingId, setReplacingId] = useState<string | null>(null)
+  useEffect(() => {
+    if (!removedHere || !isMine) {
+      setAlternatives([])
+      return
+    }
+    let alive = true
+    setAltLoading(true)
+    const exclude = itinerary.days.flatMap((d) => d.items.map((i) => i.placeId))
+    api
+      .getNearbyPlaces(removedHere.id, exclude)
+      .then((r) => {
+        if (!alive) return
+        addPlaces(r.places) // 카탈로그에 없던 장소도 바로 그릴 수 있게
+        setAlternatives(r.places)
+      })
+      .catch(() => {
+        // 서버가 안 되면 기기에 있는 장소로 가까운 곳이라도
+        if (alive) setAlternatives(findAlternatives(removedHere, places, day))
+      })
+      .finally(() => {
+        if (alive) setAltLoading(false)
+      })
+    return () => {
+      alive = false
+    }
+    // 뺀 장소·보는 날이 바뀔 때만 다시 찾는다 (places 전체가 바뀔 때마다 부르지 않게)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [removedHere?.id, day.day, isMine, itinerary.id])
+
+  const replaceWith = async (place: Place) => {
+    if (!removedHere || replacingId) return
+    setReplacingId(place.id)
+    try {
+      const updated = await api.replaceTripPlace(itinerary.id, {
+        day: day.day,
+        fromPlaceId: removedHere.id,
+        toPlaceId: place.id,
+      })
+      addItinerary(updated)
+      toggleExcluded(removedHere.id) // 뺀 목록에서 정리
+      if (customOrder) setDayOrder(orderKey, customOrder.map((id) => (id === removedHere.id ? place.id : id)))
+      toast(`빠진 자리에 ${placeTitle(place.name)}을 넣고 시간을 다시 계산했어요`, 'success')
+    } catch (e) {
+      toast(e instanceof ApiError && e.serverMessage ? e.serverMessage : '장소를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.', 'warn')
+    } finally {
+      setReplacingId(null)
+    }
+  }
 
   const excludedPlaces = excludedPlaceIds
     .map((id) => getPlace(id))
@@ -141,7 +232,8 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
 
   // 하단 노란 버튼: 카카오톡 공유
   const share = async () => {
-    // 앱(WebView) 안에서는 카카오 SDK가 아무 반응이 없어 준비 중 안내로 대체 — 업데이트되면 제거.
+    // 안드로이드 앱(WebView)은 앱 쪽 대응이 아직이라 안내만 한다 — 앱이 준비되면 이 분기를 지우면 된다
+    // (웹 쪽은 lib/kakaoShare.ts 의 openInSameWindow 로 WebView에서도 열 수 있게 돼 있다)
     if ((window as unknown as { AndroidApp?: unknown }).AndroidApp) {
       toast('앱에서 카카오톡 공유는 곧 지원될 예정이에요. 지금은 위쪽 공유 아이콘으로 링크를 복사해 주세요.', 'default')
       return
@@ -221,6 +313,7 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
                   state: {
                     placeIds: Array.from(new Set([...tripPlaceIds, ...candidateIds])),
                     condition: { startDate: itinerary.startDate, endDate: end.toISOString().slice(0, 10) },
+                    subsetLabel: '이 일정과 담은 곳',
                   },
                 }),
             }
@@ -230,16 +323,23 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
               label: '여유 있게 다시 만들기',
               run: () =>
                 navigate(ROUTES.planNew, {
-                  state: { placeIds: tripPlaceIds, condition: { pace: 'relaxed' } },
+                  state: { placeIds: tripPlaceIds, condition: { pace: 'relaxed' }, subsetLabel: '이 일정의' },
                 }),
             }
+          }
+          if (w.title.includes('권역') && regionGroups.some((g) => g.places.length >= 2)) {
+            return { label: '권역별로 나눠 만들기', run: () => setSplitOpen(true) }
           }
           return null
         }}
       />
 
+      <TripFestivals festivals={tripFestivals} onOpen={setFestivalDetail} />
+
       {isMultiDay && (
-        <DayTabs days={itinerary.days} activeIndex={dayIndex} onChange={setDayIndex} />
+        <div className="pt-4">
+          <DayTabs days={itinerary.days} activeIndex={dayIndex} onChange={setDayIndex} />
+        </div>
       )}
 
       <div className="relative w-full">
@@ -274,7 +374,7 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
             type="button"
             onClick={() => {
               resetDayOrder(orderKey)
-              toast('AI 추천 순서로 되돌렸어요')
+              toast('처음 만든 순서로 되돌렸어요')
             }}
             className="pressable shrink-0 whitespace-nowrap rounded-lg bg-white px-2.5 py-1.5 text-[11.5px] font-extrabold text-ink-700"
           >
@@ -311,10 +411,11 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
                 place={place}
                 index={i + 1}
                 color={dayColor}
+                showPet={itinerary.companion === 'pet'}
                 onOpen={() => setDetail(place)}
                 onExclude={isMine ? () => {
                   toggleExcluded(place.id)
-                  toast('일정에서 뺐어요', 'remove')
+                  toast('일정에서 뺐어요. 아래에서 근처 장소로 바꿀 수 있어요', 'remove')
                 } : undefined}
               />
             </li>
@@ -324,10 +425,15 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
       )}
 
       <ExcludedPlaces places={excludedPlaces} onRestore={toggleExcluded} />
-      <AlternativePlaces
-        places={alternatives}
-        onAdd={() => toast('일정 재구성은 백엔드 연동 후 제공돼요', 'default')}
-      />
+      {removedHere && (
+        <AlternativePlaces
+          removed={removedHere}
+          places={alternatives}
+          loading={altLoading}
+          replacingId={replacingId}
+          onAdd={replaceWith}
+        />
+      )}
 
       <ActionBar>
         {isMine ? (
@@ -338,7 +444,7 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
               className="shrink-0 whitespace-nowrap px-4"
               onClick={() =>
                 navigate(ROUTES.planNew, {
-                  state: { placeIds: itinerary.days.flatMap((d) => d.items.map((i) => i.placeId)) },
+                  state: { placeIds: itinerary.days.flatMap((d) => d.items.map((i) => i.placeId)), subsetLabel: '이 일정의' },
                 })
               }
             >
@@ -401,7 +507,54 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
         </ol>
       </Sheet>
 
+      {/* 권역별로 나눠 만들기 — 한 권역을 골라 그 장소들로 새 일정을 만든다 */}
+      <Sheet open={splitOpen} onClose={() => setSplitOpen(false)} title="어느 권역부터 만들까요?">
+        <p className="px-5 text-[12.5px] leading-relaxed text-ink-500">
+          권역마다 따로 만들면 하루에 긴 이동이 줄어요. 지금 일정은 그대로 남아요.
+        </p>
+        <div className="space-y-2 px-5 pb-3 pt-3">
+          {regionGroups.map((group) => (
+            <button
+              key={group.id}
+              type="button"
+              disabled={group.places.length < 2}
+              onClick={() => {
+                setSplitOpen(false)
+                navigate(ROUTES.planNew, {
+                  state: {
+                    placeIds: group.places.map((p) => p.id),
+                    condition: {
+                      startDate: itinerary.startDate,
+                      endDate: itinerary.endDate,
+                      transport: itinerary.transport,
+                      companion: itinerary.companion,
+                      themes: itinerary.themes,
+                    },
+                    subsetLabel: group.name,
+                  },
+                })
+              }}
+              className="pressable flex w-full items-center gap-3 rounded-2xl border border-ink-200 bg-white p-4 text-left disabled:opacity-50"
+            >
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-500">
+                <Icon name="pin" size={18} strokeWidth={2} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[14.5px] font-extrabold">
+                  {group.name} {group.places.length}곳으로 만들기
+                </span>
+                <span className="mt-0.5 block truncate text-[12px] text-ink-500">
+                  {group.places.length < 2 ? '1곳뿐이라 따로 만들 수 없어요' : group.cities.join(' · ')}
+                </span>
+              </span>
+              <Icon name="chevron-right" size={18} className="shrink-0 text-ink-300" />
+            </button>
+          ))}
+        </div>
+      </Sheet>
+
       <PlaceDetailSheet place={detail} onClose={() => setDetail(null)} />
+      <FestivalDetailSheet festival={festivalDetail} overlapsTrip onClose={() => setFestivalDetail(null)} />
     </div>
   )
 }

@@ -76,12 +76,12 @@ export default function TripConditionForm({ value, onChange }: TripConditionForm
         </div>
         {value.transport === 'transit' && (
           <p className="mt-2 text-[11.5px] text-ink-500">
-            대중교통 기반 일정은 3단계에서 제공 예정이에요. 지금은 자차 기준으로 계산돼요.
+            도시 사이는 시외버스·열차 시간표로 계산하고, 시내 이동은 대략적인 시간으로 보여드려요.
           </p>
         )}
       </Block>
 
-      <Block step={3} accent="forest" title="누구와 함께 가세요?">
+      <Block step={3} accent="forest" title="누구와 함께 가세요?" desc="가족이면 하루를 여유 있게, 반려동물이면 동반 가능한 곳부터 넣어요">
         <div className="flex flex-wrap gap-1.5">
           {COMPANION_OPTIONS.map((option) => (
             <Chip

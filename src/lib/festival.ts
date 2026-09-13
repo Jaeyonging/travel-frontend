@@ -93,6 +93,20 @@ export function festivalStatus(festival: Festival): FestivalStatus | null {
   }
 }
 
+/** 축제 기간 ['YYYY-MM-DD', 'YYYY-MM-DD']. 옛 데이터는 period 문자열에서 뽑고, 모르면 null */
+export function festivalRange(festival: Festival): [string, string] | null {
+  const [fallbackStart, fallbackEnd] = festival.period.split('~').map((v) => v.trim())
+  const start = festival.startDate || fallbackStart
+  const end = festival.endDate || fallbackEnd
+  return start && end ? [start, end] : null
+}
+
+/** 여행 날짜와 하루라도 겹치는지 */
+export function overlapsDates(festival: Festival, startDate: string, endDate: string) {
+  const range = festivalRange(festival)
+  return Boolean(range && range[0] <= endDate && range[1] >= startDate)
+}
+
 /** 곧 끝나는 순. 종료일이 같으면 시작이 빠른 것부터 */
 export function sortByClosingSoon(festivals: Festival[]) {
   const endOf = (f: Festival) => f.endDate || f.period.split('~')[1]?.trim() || '9999-12-31'
