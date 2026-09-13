@@ -117,7 +117,7 @@ export default function MockMap({
       </svg>
 
       <div className="pointer-events-none absolute left-3 top-3 rounded-full bg-white/85 px-2.5 py-1 text-[10.5px] font-bold text-ink-500 backdrop-blur">
-        카카오지도 연동 예정 · 목업
+        간단 위치도
       </div>
       <div className="pointer-events-none absolute bottom-3 right-3 flex flex-col overflow-hidden rounded-lg bg-white/95 text-ink-500 shadow-sm">
         {['＋', '－'].map((t) => (

@@ -153,7 +153,12 @@ export default function Sheet({ open, onClose, title, children }: SheetProps) {
             </button>
           </div>
         )}
-        <div className="max-h-[76vh] overflow-y-auto overscroll-contain pb-8">{children}</div>
+        {/* 아래 여백은 padding 대신 빈 칸으로 둔다 — padding이면 안쪽의 sticky 하단 버튼이 그만큼 위에 떠서
+            버튼 아래로 본문이 비쳐 보였다(장소·축제 상세 시트) */}
+        <div className="max-h-[76vh] overflow-y-auto overscroll-contain">
+          {children}
+          <div aria-hidden className="h-8" />
+        </div>
       </div>
     </div>
   )

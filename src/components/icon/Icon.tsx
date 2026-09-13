@@ -1,6 +1,9 @@
 import {
   AlertCircle,
+  BarChart3,
   Bell,
+  CloudRain,
+  PawPrint,
   Bookmark,
   Car,
   Check,
@@ -59,6 +62,9 @@ const ICONS: Record<IconName, LucideIcon> = {
   trash: Trash2,
   grip: GripVertical,
   shield: ShieldCheck,
+  paw: PawPrint,
+  rain: CloudRain,
+  chart: BarChart3,
 }
 
 export interface IconProps {
