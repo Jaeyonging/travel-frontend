@@ -1,14 +1,16 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import Photo from '@/components/photo'
-import Icon from '@/components/icon'
+import Icon, { type IconName } from '@/components/icon'
 import { Badge, Button, Sheet } from '@/components/ui'
 import { useToast } from '@/components/feedback'
+import { api } from '@/lib/api'
 import { CATEGORY_META } from '@/lib/constants'
 import { formatCount, formatMinutes } from '@/lib/format'
+import { approximateDistanceKm } from '@/lib/geo'
 import { sceneOfPlace } from '@/lib/scene'
-import { splitPlaceName } from '@/lib/placeName'
+import { placeTitle, splitPlaceName } from '@/lib/placeName'
 import { useCandidates, useCatalog } from '@/store'
-import type { Place } from '@/types'
+import type { Place, PlaceDetail } from '@/types'
 import PlaceVerificationCard from './PlaceVerificationCard'
 import VerifyChip from './VerifyChip'
 
@@ -17,23 +19,73 @@ export interface PlaceDetailSheetProps {
   onClose: () => void
 }
 
+// 한 번 받은 상세·근처 장소는 앱이 켜져 있는 동안 다시 부르지 않는다 (시트를 여닫을 때마다 기다리지 않게)
+const detailCache = new Map<string, PlaceDetail | null>()
+const nearbyCache = new Map<string, Place[]>()
+
 /** 장소 상세 바텀시트 */
 export default function PlaceDetailSheet({ place, onClose }: PlaceDetailSheetProps) {
   const { isCandidate, toggleCandidate } = useCandidates()
-  const { snsContents } = useCatalog()
+  const { snsContents, addPlaces } = useCatalog()
   const toast = useToast()
+  const topRef = useRef<HTMLDivElement>(null)
 
   // 닫히는 동안에도 내용이 남아 있어야 시트가 자연스럽게 내려갑니다.
+  // '근처 가볼 만한 곳'을 누르면 시트를 닫지 않고 이 값만 바꿔 그 장소를 보여줍니다.
   const [shown, setShown] = useState<Place | null>(place)
   useEffect(() => {
     if (place) setShown(place)
   }, [place])
+
+  // undefined = 불러오는 중, null = 상세 없음(카카오 장소·조회 실패)
+  const [detail, setDetail] = useState<PlaceDetail | null | undefined>(undefined)
+  const [nearby, setNearby] = useState<Place[]>([])
+  const [expanded, setExpanded] = useState(false)
+
+  const open = Boolean(place)
+  const shownId = shown?.id
+  useEffect(() => {
+    if (!open || !shownId) return
+    let alive = true
+    setExpanded(false)
+
+    if (detailCache.has(shownId)) setDetail(detailCache.get(shownId))
+    else {
+      setDetail(undefined)
+      api
+        .getPlaceDetail(shownId)
+        .then((r) => {
+          detailCache.set(shownId, r.detail)
+          if (alive) setDetail(r.detail)
+        })
+        .catch(() => alive && setDetail(null))
+    }
+
+    if (nearbyCache.has(shownId)) setNearby(nearbyCache.get(shownId)!)
+    else {
+      setNearby([])
+      api
+        .getNearbyPlaces(shownId, [], )
+        .then((r) => {
+          nearbyCache.set(shownId, r.places)
+          addPlaces(r.places)
+          if (alive) setNearby(r.places)
+        })
+        .catch(() => {})
+    }
+    return () => {
+      alive = false
+    }
+    // addPlaces는 매 렌더 같은 함수라 빼 둔다
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, shownId])
 
   if (!shown) return null
 
   const from = snsContents.find((c) => c.id === shown.sourceContentId)
   const saved = isCandidate(shown.id)
   const title = splitPlaceName(shown.name)
+  const loading = detail === undefined && Boolean(shown.contentId)
 
   const stats: [string, string][] = [
     ...(shown.rating > 0
@@ -45,13 +97,29 @@ export default function PlaceDetailSheet({ place, onClose }: PlaceDetailSheetPro
     ['권장 체류', formatMinutes(shown.stayMinutes)],
   ]
 
+  const overview = detail?.overview || shown.summary
+  const images = (detail?.images ?? []).filter((src) => src !== shown.image)
+  const infoRows: { icon: IconName; label: string; value: string; href?: string; external?: boolean }[] = [
+    { icon: 'clock' as IconName, label: shown.category === 'stay' ? '입실·퇴실' : '운영시간', value: detail?.openHours || shown.openHours },
+    { icon: 'alert' as IconName, label: '쉬는 날', value: detail?.restDate ?? '' },
+    { icon: 'car' as IconName, label: '주차', value: detail?.parking ?? '' },
+    { icon: 'phone' as IconName, label: '문의', value: detail?.tel ?? '', href: detail?.tel ? `tel:${detail.tel.replace(/[^0-9+]/g, '')}` : undefined },
+    { icon: 'link' as IconName, label: '홈페이지', value: detail?.homepage ?? '', href: detail?.homepage || undefined, external: true },
+  ].filter((row) => row.value)
+
   const handleToggle = () => {
     toggleCandidate(shown.id)
     toast(saved ? '담은 곳에서 뺐어요' : '담은 곳에 추가했어요', saved ? 'remove' : 'success')
   }
 
+  const openOther = (next: Place) => {
+    setShown(next)
+    topRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+  }
+
   return (
-    <Sheet open={!!place} onClose={onClose}>
+    <Sheet open={open} onClose={onClose}>
+      <div ref={topRef} />
       <Photo seed={shown.id} src={shown.image} alt={shown.name} kind={sceneOfPlace(shown)} className="h-48 w-full">
         <button
           type="button"
@@ -80,7 +148,93 @@ export default function PlaceDetailSheet({ place, onClose }: PlaceDetailSheetPro
             {shown.address}
           </p>
         )}
-        {shown.summary && <p className="mt-2 text-[13.5px] leading-relaxed text-ink-500">{shown.summary}</p>}
+
+        {/* 소개 — 길면 네 줄까지만 보이고 '더보기' */}
+        {loading ? (
+          <div className="mt-3 space-y-2" aria-label="상세 정보 불러오는 중">
+            {[100, 92, 70].map((w) => (
+              <div key={w} className="h-3.5 animate-pulse rounded bg-ink-100" style={{ width: `${w}%` }} />
+            ))}
+          </div>
+        ) : (
+          overview && (
+            <div className="mt-3">
+              <p className={`whitespace-pre-line text-[13.5px] leading-relaxed text-ink-700 ${expanded ? '' : 'line-clamp-4'}`}>
+                {overview}
+              </p>
+              {overview.length > 120 && (
+                <button
+                  type="button"
+                  onClick={() => setExpanded((v) => !v)}
+                  className="pressable mt-1 text-[12.5px] font-bold text-brand-600"
+                >
+                  {expanded ? '접기' : '더보기'}
+                </button>
+              )}
+            </div>
+          )
+        )}
+
+        {images.length > 0 && (
+          <div className="no-scrollbar -mx-5 mt-4 flex gap-2 overflow-x-auto px-5">
+            {images.map((src, i) => (
+              <Photo
+                key={src}
+                seed={`${shown.id}-${i}`}
+                src={src}
+                alt={`${shown.name} 사진 ${i + 2}`}
+                width={320}
+                kind={sceneOfPlace(shown)}
+                className="h-24 w-32 shrink-0 rounded-xl ring-1 ring-inset ring-ink-900/5"
+              />
+            ))}
+          </div>
+        )}
+
+        {infoRows.length > 0 && (
+          <dl className="mt-4 divide-y divide-ink-100 border-y border-ink-100">
+            {infoRows.map((row) => (
+              <InfoRow key={row.label} {...row} />
+            ))}
+          </dl>
+        )}
+
+        {shown.pet && (
+          <div className="mt-4 rounded-2xl bg-brand-50 p-4 ring-1 ring-inset ring-brand-100">
+            <p className="flex items-center gap-1.5 text-[13px] font-extrabold text-brand-700">
+              <Icon name="paw" size={15} strokeWidth={2.2} />
+              반려동물과 함께 갈 수 있어요
+            </p>
+            {detail?.pet ? (
+              <>
+                <dl className="mt-2 space-y-1.5 text-[12.5px]">
+                  {([
+                    ['동반 구역', detail.pet.type],
+                    ['가능한 동물', detail.pet.animals],
+                    ['준비할 것', detail.pet.need],
+                    ['구비 시설', detail.pet.facility],
+                    ['대여 용품', detail.pet.rental],
+                  ] as [string, string][])
+                    .filter(([, value]) => value)
+                    .map(([label, value]) => (
+                      <div key={label} className="flex gap-3">
+                        <dt className="w-[70px] shrink-0 text-ink-500">{label}</dt>
+                        <dd className="min-w-0 flex-1 font-semibold text-ink-900">{value}</dd>
+                      </div>
+                    ))}
+                </dl>
+                {detail.pet.etc && (
+                  <p className="mt-2 whitespace-pre-line text-[12px] leading-relaxed text-ink-700">{detail.pet.etc}</p>
+                )}
+              </>
+            ) : (
+              <p className="mt-1 text-[12px] leading-relaxed text-ink-500">
+                한국관광공사 반려동물 동반여행 정보에 등록된 곳이에요.
+              </p>
+            )}
+            <p className="mt-2 text-[11px] text-ink-500">동반 조건은 바뀔 수 있으니 방문 전에 한 번 더 확인해 주세요.</p>
+          </div>
+        )}
 
         <div className={`mt-4 grid divide-x divide-ink-100 rounded-2xl bg-paper ring-1 ring-inset ring-ink-100 ${stats.length === 1 ? 'grid-cols-1' : 'grid-cols-3'}`}>
           {stats.map(([label, value]) => (
@@ -103,6 +257,33 @@ export default function PlaceDetailSheet({ place, onClose }: PlaceDetailSheetPro
           </div>
         )}
 
+        {nearby.length > 0 && (
+          <section className="mt-5">
+            <p className="text-[13px] font-extrabold text-ink-900">근처 가볼 만한 곳</p>
+            <ul className="mt-2 divide-y divide-ink-100 rounded-2xl ring-1 ring-inset ring-ink-100">
+              {nearby.map((p) => (
+                <li key={p.id}>
+                  <button
+                    type="button"
+                    onClick={() => openOther(p)}
+                    className="flex w-full items-center gap-3 px-3 py-2.5 text-left active:bg-ink-50"
+                  >
+                    <Photo seed={p.id} src={p.image} width={160} kind={sceneOfPlace(p)} className="h-11 w-11 shrink-0 rounded-lg" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[13.5px] font-bold">{placeTitle(p.name)}</span>
+                      <span className="block text-[11.5px] text-ink-500">
+                        {CATEGORY_META[p.category].label} · {approximateDistanceKm(shown, p).toFixed(1)}km
+                        {isCandidate(p.id) && ' · 담은 곳'}
+                      </span>
+                    </span>
+                    <Icon name="chevron-right" size={16} className="shrink-0 text-ink-300" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         <div className="mt-4">
           <PlaceVerificationCard place={shown} />
         </div>
@@ -116,6 +297,21 @@ export default function PlaceDetailSheet({ place, onClose }: PlaceDetailSheetPro
         </div>
 
         <div className="sticky bottom-0 -mx-5 mt-5 flex gap-2 border-t border-ink-100 bg-white px-5 py-3">
+          <Button
+            variant="outline"
+            size="lg"
+            className="shrink-0 px-4"
+            onClick={() =>
+              window.open(
+                `https://map.kakao.com/link/map/${encodeURIComponent(placeTitle(shown.name))},${shown.lat},${shown.lng}`,
+                '_blank',
+                'noopener',
+              )
+            }
+          >
+            <Icon name="pin" size={17} strokeWidth={2.2} />
+            지도
+          </Button>
           <Button variant={saved ? 'outline' : 'primary'} size="lg" full onClick={handleToggle}>
             <Icon name={saved ? 'check' : 'plus'} size={18} strokeWidth={2.3} />
             {saved ? '담은 곳에 있어요' : '담기'}
@@ -123,5 +319,49 @@ export default function PlaceDetailSheet({ place, onClose }: PlaceDetailSheetPro
         </div>
       </div>
     </Sheet>
+  )
+}
+
+/** '이름 : 값' 한 줄 — 전화·홈페이지는 눌러서 바로 연결 */
+function InfoRow({
+  icon,
+  label,
+  value,
+  href,
+  external,
+}: {
+  icon: IconName
+  label: string
+  value: string
+  href?: string
+  external?: boolean
+}) {
+  const body: ReactNode = (
+    <>
+      <span className="flex w-[74px] shrink-0 items-center gap-1.5 text-[12.5px] text-ink-500">
+        <Icon name={icon} size={13} strokeWidth={2.1} className="text-ink-300" />
+        {label}
+      </span>
+      <span
+        className={
+          href
+            ? 'min-w-0 flex-1 break-all text-[13px] font-bold text-brand-600'
+            : 'min-w-0 flex-1 break-keep text-[13px] font-semibold text-ink-900'
+        }
+      >
+        {value}
+      </span>
+    </>
+  )
+  return (
+    <div className="py-2.5">
+      {href ? (
+        <a href={href} target={external ? '_blank' : undefined} rel={external ? 'noreferrer noopener' : undefined} className="flex items-start gap-3">
+          {body}
+        </a>
+      ) : (
+        <div className="flex items-start gap-3">{body}</div>
+      )}
+    </div>
   )
 }

@@ -1,3 +1,4 @@
+export { default as AddPlaceSheet } from './components/AddPlaceSheet'
 export { default as PlaceCard } from './components/PlaceCard'
 export { default as PlaceRow } from './components/PlaceRow'
 export { default as PlaceRowSkeleton } from './components/PlaceRowSkeleton'

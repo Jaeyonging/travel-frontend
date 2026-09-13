@@ -76,6 +76,12 @@ export default function PlaceRow({ place, saved, onToggle, onOpen, rank }: Place
               SNS 추출
             </Badge>
           )}
+          {place.pet && (
+            <Badge className="bg-brand-50 text-brand-600">
+              <Icon name="paw" size={10} strokeWidth={2.4} />
+              반려동물
+            </Badge>
+          )}
         </div>
       </div>
 

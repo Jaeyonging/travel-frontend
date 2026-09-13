@@ -5,7 +5,7 @@ import TripMap from '@/components/map'
 import { Button, Chip, EmptyState, StatRow } from '@/components/ui'
 import { ActionBar, TopBar } from '@/components/layout'
 import { useToast } from '@/components/feedback'
-import { PlaceDetailSheet, PlaceRow } from '@/features/places'
+import { AddPlaceSheet, PlaceDetailSheet, PlaceRow } from '@/features/places'
 import { CATEGORY_META } from '@/lib/constants'
 import { formatMinutes } from '@/lib/format'
 import { useCandidates, useCatalog } from '@/store'
@@ -32,6 +32,7 @@ export default function SavedPage() {
   const [filter, setFilter] = useState<SavedFilter>('all')
   const [detail, setDetail] = useState<Place | null>(null)
   const [showMap, setShowMap] = useState(true)
+  const [addOpen, setAddOpen] = useState(false)
 
   const filtered = candidates.filter((p) =>
     filter === 'all' ? true : filter === 'sns' ? p.source === 'sns' : p.category === filter,
@@ -87,9 +88,18 @@ export default function SavedPage() {
             </>
           }
           action={
-            <Button size="lg" onClick={() => navigate(ROUTES.home)}>
-              링크 붙여넣으러 가기
-            </Button>
+            <div className="flex flex-col items-center gap-2">
+              <Button size="lg" onClick={() => navigate(ROUTES.home)}>
+                링크 붙여넣으러 가기
+              </Button>
+              <button
+                type="button"
+                onClick={() => navigate(ROUTES.planNew)}
+                className="pressable px-3 py-2 text-[13px] font-bold text-brand-600"
+              >
+                링크 없이 시군만 골라 일정 추천받기
+              </button>
+            </div>
           }
         />
         {starters.length > 0 && (
@@ -228,6 +238,14 @@ export default function SavedPage() {
           </li>
         ))}
       </ul>
+      <button
+        type="button"
+        onClick={() => setAddOpen(true)}
+        className="pressable mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-white py-3 text-[13px] font-bold text-brand-600 ring-1 ring-inset ring-ink-200"
+      >
+        <Icon name="plus" size={15} strokeWidth={2.3} />
+        목록에 없는 곳 직접 추가
+      </button>
       </div>
 
       <div className="h-4" />
@@ -247,7 +265,7 @@ export default function SavedPage() {
           size="lg"
           full
           onClick={() => navigate(ROUTES.planNew)}
-          disabled={candidates.length < 2}
+          disabled={candidates.length < 1}
         >
           <Icon name="sparkle" size={18} strokeWidth={2.2} />
           {candidates.length}곳으로 일정 만들기
@@ -255,6 +273,7 @@ export default function SavedPage() {
       </ActionBar>
 
       <PlaceDetailSheet place={detail} onClose={() => setDetail(null)} />
+      <AddPlaceSheet open={addOpen} onClose={() => setAddOpen(false)} />
     </div>
   )
 }

@@ -14,6 +14,9 @@ export interface PlaceFilterState {
   setCity: (v: string) => void
   category: CategoryFilter
   setCategory: (v: CategoryFilter) => void
+  /** 반려동물 동반 가능한 곳만 (관광공사 반려동물 동반여행 정보) */
+  petOnly: boolean
+  setPetOnly: (v: boolean) => void
   sort: SortKey
   setSort: (v: SortKey) => void
   result: Place[]
@@ -42,6 +45,7 @@ export function usePlaceFilter(places: Place[], initialRegionId = 'east-coast'):
   const [regionId, setRegionIdState] = useState(initialRegionId)
   const [city, setCity] = useState('all')
   const [category, setCategory] = useState<CategoryFilter>('all')
+  const [petOnly, setPetOnly] = useState(false)
   const [sort, setSort] = useState<SortKey>('city')
 
   // 권역을 바꾸면 이전 권역의 시군 선택은 의미가 없으므로 함께 풀어줍니다
@@ -56,10 +60,11 @@ export function usePlaceFilter(places: Place[], initialRegionId = 'east-coast'):
         (regionId === 'all' || p.regionId === regionId) &&
         (city === 'all' || p.city === city) &&
         (category === 'all' || p.category === category) &&
+        (!petOnly || p.pet) &&
         matchesQuery(p, query),
     )
     return [...filtered].sort(SORTERS[sort])
-  }, [places, regionId, city, category, query, sort])
+  }, [places, regionId, city, category, petOnly, query, sort])
 
   return {
     query,
@@ -70,6 +75,8 @@ export function usePlaceFilter(places: Place[], initialRegionId = 'east-coast'):
     setCity,
     category,
     setCategory,
+    petOnly,
+    setPetOnly,
     sort,
     setSort,
     result,

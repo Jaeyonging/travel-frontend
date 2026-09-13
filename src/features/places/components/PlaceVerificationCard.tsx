@@ -5,12 +5,12 @@ import type { Place } from '@/types'
 /** 장소 상세의 출처·검증 정보 블록 — 공공데이터 장소와 카카오맵에서 찾은 장소를 구분해 설명 */
 export default function PlaceVerificationCard({ place }: { place: Place }) {
   const fromKakao = place.id.startsWith('p-k') || place.contentTypeName === '카카오 장소'
+  // 운영시간 같은 이용 정보는 상세 시트 위쪽 정보 줄에서 보여준다 (여기서는 출처·검증만)
   const rows: [string, string][] = fromKakao
-    ? [['출처', '카카오맵 장소 검색'], ...(place.openHours ? ([['운영시간', place.openHours]] as [string, string][]) : [])]
+    ? [['출처', '카카오맵 장소 검색']]
     : [
         ['관광 유형', place.contentTypeName ?? '매칭 없음'],
         ...(place.contentId ? ([['관광공사 ID', place.contentId]] as [string, string][]) : []),
-        ...(place.openHours ? ([['운영시간', place.openHours]] as [string, string][]) : []),
       ]
 
   return (

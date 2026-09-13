@@ -4,7 +4,7 @@ import Icon from '@/components/icon'
 import TripMap from '@/components/map'
 import { Button, Chip, EmptyState } from '@/components/ui'
 import { useToast } from '@/components/feedback'
-import { PlaceDetailSheet, PlaceRow, PlaceRowSkeleton, usePlaceFilter, type CategoryFilter } from '@/features/places'
+import { AddPlaceSheet, PlaceDetailSheet, PlaceRow, PlaceRowSkeleton, usePlaceFilter, type CategoryFilter } from '@/features/places'
 import { CATEGORY_META, CATEGORY_ORDER } from '@/lib/constants'
 import { cn } from '@/lib/cn'
 import { useCandidates, useCatalog } from '@/store'
@@ -33,6 +33,9 @@ export default function ExplorePage() {
   const filter = usePlaceFilter(places, state?.regionId ?? 'all')
   const [detail, setDetail] = useState<Place | null>(null)
   const [mapMode, setMapMode] = useState(false)
+  // 목록에 없는 곳 직접 찾아 담기 (카카오맵 검색)
+  const [addOpen, setAddOpen] = useState(false)
+  const typed = filter.query.trim()
 
   /*
    * 시군 칩은 항상 보여줍니다. 권역 이름(동해안권 등)은 여행을 자주 다니지 않으면
@@ -197,6 +200,10 @@ export default function ExplorePage() {
               {c.label}
             </Chip>
           ))}
+          <Chip size="sm" active={filter.petOnly} onClick={() => filter.setPetOnly(!filter.petOnly)}>
+            <Icon name="paw" size={12} strokeWidth={2.2} />
+            반려동물 동반
+          </Chip>
         </div>
       </div>
 
@@ -211,6 +218,7 @@ export default function ExplorePage() {
             : filter.regionId !== 'all'
               ? ` · ${regions.find((r) => r.id === filter.regionId)?.name ?? ''}`
               : ''}
+          {filter.petOnly && ' · 반려동물 동반'}
         </p>
         <div className="flex items-center gap-1.5">
           <button
@@ -252,6 +260,21 @@ export default function ExplorePage() {
         {filter.sort === 'name' && '이름 가나다순이에요'}
         {filter.sort === 'sns' && '영상·블로그에서 찾은 곳을 먼저 보여드려요'}
       </p>
+
+      {/* 검색어가 있으면 결과가 있든 없든 '목록에 없는 곳' 길을 열어 둡니다 */}
+      {typed.length >= 2 && filter.result.length > 0 && (
+        <button
+          type="button"
+          onClick={() => setAddOpen(true)}
+          className="pressable mx-5 mb-3 flex w-[calc(100%-2.5rem)] items-center gap-2 rounded-xl bg-white px-3.5 py-2.5 text-left ring-1 ring-inset ring-ink-200"
+        >
+          <Icon name="plus" size={15} strokeWidth={2.3} className="shrink-0 text-brand-500" />
+          <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-ink-700">
+            찾는 곳이 없나요? ‘{typed}’ 카카오맵에서 찾아 담기
+          </span>
+          <Icon name="chevron-right" size={14} className="shrink-0 text-ink-300" />
+        </button>
+      )}
 
       {mapMode && filter.result.length > 0 && (
         <div className="relative mx-4 mb-3 overflow-hidden rounded-[20px] shadow-card ring-1 ring-inset ring-ink-900/5">
@@ -337,9 +360,21 @@ export default function ExplorePage() {
       ) : (
         <EmptyState
           title="찾는 장소가 없어요"
-          description="SNS 링크를 등록하면 새로운 장소를 추가할 수 있어요."
+          description="목록에 없는 가게나 숙소는 카카오맵에서 찾아 직접 담을 수 있어요."
           action={
-            <Button onClick={() => navigate(ROUTES.home)}>SNS 링크 등록하기</Button>
+            <div className="flex flex-col items-center gap-2">
+              <Button onClick={() => setAddOpen(true)}>
+                <Icon name="search" size={16} strokeWidth={2.2} />
+                {typed ? `‘${typed}’ 직접 찾아 담기` : '직접 찾아 담기'}
+              </Button>
+              <button
+                type="button"
+                onClick={() => navigate(ROUTES.home)}
+                className="pressable px-3 py-2 text-[13px] font-bold text-brand-600"
+              >
+                SNS 링크로 찾기
+              </button>
+            </div>
           }
         />
       )}
@@ -357,6 +392,7 @@ export default function ExplorePage() {
       </div>
 
       <PlaceDetailSheet place={detail} onClose={() => setDetail(null)} />
+      <AddPlaceSheet open={addOpen} onClose={() => setAddOpen(false)} initialQuery={typed} />
     </div>
   )
 }
