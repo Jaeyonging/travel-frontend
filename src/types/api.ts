@@ -3,6 +3,7 @@ import type {
   Festival,
   Itinerary,
   Place,
+  PlaceCategory,
   Region,
   SnsContent,
   TripCondition,
@@ -73,6 +74,44 @@ export interface AuthResponse {
 export interface SnsAnalysisResult {
   content: SnsContent
   places: Place[]
+}
+
+/** GET /api/places/search — 카카오맵에서 찾은 강원도 장소 (아직 앱 목록에 없을 수 있음) */
+export interface KakaoPlaceHit {
+  kakaoId: string
+  name: string
+  address: string
+  lat: number
+  lng: number
+  category: PlaceCategory
+  city: string
+  /** 이미 앱 목록에 있는 장소면 그 id — 등록 없이 바로 담는다 */
+  existingId: string | null
+}
+
+/** GET /api/insights — 강원 여행 수요 인사이트 (익명 집계, B2G) */
+export interface InsightPlace {
+  id: string
+  name: string
+  city: string
+  category: PlaceCategory
+  count: number
+  /** 일정에 담긴 장소만 — 전체 일정 대비 % */
+  rate?: number
+}
+
+export interface Insights {
+  generatedAt: string
+  /** 장소 순위에 오르는 최소 건수 (한 사람의 기록이 드러나지 않게) */
+  minCount: number
+  totals: { links: number; trips: number; picks: number; linkPlaces: number }
+  snsPlaces: InsightPlace[]
+  tripPlaces: InsightPlace[]
+  cities: { city: string; regionId: string; linkMentions: number; tripPicks: number }[]
+  regionThemes: { regionId: string; regionName: string; trips: number; themes: { theme: string; count: number }[] }[]
+  months: { month: string; trips: number; links: number }[]
+  companions: { key: string; count: number }[]
+  transports: { key: string; count: number }[]
 }
 
 /** 일정 생성 요청 */

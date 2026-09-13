@@ -3,7 +3,7 @@ export type PlaceCategory = 'attraction' | 'food' | 'cafe' | 'culture' | 'stay'
 export type PlaceSource = 'sns' | 'recommend' | 'manual'
 export type SnsPlatform = 'youtube' | 'instagram' | 'web'
 export type TransportMode = 'car' | 'transit'
-export type CompanionType = 'solo' | 'couple' | 'family' | 'friends'
+export type CompanionType = 'solo' | 'couple' | 'family' | 'friends' | 'pet'
 export type TripPace = 'relaxed' | 'normal' | 'packed'
 export type SlotType = 'meal' | 'activity' | 'stay'
 
@@ -29,6 +29,35 @@ export interface Place {
   source: PlaceSource
   sourceContentId?: string
   indoor: boolean
+  /** 반려동물 동반 가능 — 관광공사 반려동물 동반여행 정보에 있는 곳만 true (없으면 생략) */
+  pet?: boolean
+}
+
+/** 반려동물 동반 조건 (관광공사 반려동물 동반여행 detailPetTour2). 값이 없는 항목은 빈 문자열 */
+export interface PetInfo {
+  /** 동반 구역 (예: 전구역 동반가능) */
+  type: string
+  /** 동반 가능 동물 (예: 전 견종 동반 가능) */
+  animals: string
+  /** 필요 사항 (예: 목줄 착용) */
+  need: string
+  /** 기타 안내 (여러 줄) */
+  etc: string
+  facility: string
+  rental: string
+}
+
+/** 장소 상세 — 관광공사 공통·소개·이미지 정보 (GET /api/places/:id). 값이 없는 항목은 빈 문자열 */
+export interface PlaceDetail {
+  overview: string
+  homepage: string
+  tel: string
+  openHours: string
+  restDate: string
+  parking: string
+  images: string[]
+  /** 반려동물 동반 조건 — 동반 가능 장소이고 받아 둔 경우만 */
+  pet?: PetInfo | null
 }
 
 export interface Region {
@@ -54,6 +83,8 @@ export interface SnsContent {
   analyzedAt: string
   extractedPlaceIds: string[]
   signals: string[]
+  /** 이 분석에서 장소마다의 확실도 (이름이 똑같으면 확정, 비슷하면 유력, 카카오에서 찾으면 확인필요). 옛 분석엔 없음 */
+  matchLevels?: Record<string, Verification>
 }
 
 export interface MoveInfo {

@@ -1,6 +1,11 @@
 import type {
+  Itinerary,
+  Place,
+  PlaceDetail,
   AppNotification,
   AuthResponse,
+  Insights,
+  KakaoPlaceHit,
   ServerUserState,
   ServerUserStateInput,
   BootstrapData,
@@ -35,11 +40,22 @@ export const api = {
     return post('/api/sns/analyze', { url })
   },
 
-  /** 분석을 백그라운드 작업으로 시작. 이미 분석된 링크면 result가 바로 옴 */
-  startSnsAnalysis: (url: string, token?: string | null): Promise<{ result?: SnsAnalysisResult; jobId?: string; stage?: string }> => {
+  /** 분석을 백그라운드 작업으로 시작. 이미 분석된 링크면 result가 바로 옴 (note가 있으면 항상 새로 분석) */
+  startSnsAnalysis: (url: string, token?: string | null, note?: string): Promise<{ result?: SnsAnalysisResult; jobId?: string; stage?: string }> => {
     throwIfSimulated()
-    return request('/api/sns/analyze/start', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ url }) })
+    return request('/api/sns/analyze/start', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ url, ...(note ? { note } : {}) }) })
   },
+
+  /** 강원 여행 수요 인사이트 — 익명 집계 (지자체·관광재단·로컬 사업자용) */
+  getInsights: (): Promise<Insights> => request('/api/insights'),
+
+  /** 목록에 없는 곳 직접 찾기 — 카카오맵 장소 검색(강원도 안) */
+  searchKakaoPlaces: (q: string): Promise<{ places: KakaoPlaceHit[] }> =>
+    request(`/api/places/search?q=${encodeURIComponent(q)}`),
+
+  /** 검색 결과 하나를 장소로 등록 (확인필요·직접 추가) */
+  addManualPlace: (query: string, kakaoId: string): Promise<{ place: Place }> =>
+    post('/api/places/manual', { query, kakaoId }),
 
   /** 작업 진행 상태. stage: fetch | extract | verify | geocode | done */
   getSnsAnalysisJob: (jobId: string): Promise<{ stage: string; result?: SnsAnalysisResult; error?: { status: number; message: string } }> =>
@@ -71,6 +87,25 @@ export const api = {
 
   markAllNotificationsRead: (token?: string): Promise<{ ok: boolean }> =>
     request('/api/notifications/read-all', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: '{}' }),
+
+  /** 장소 상세 — 소개·운영시간·쉬는 날·주차·문의·홈페이지·사진 (카카오 장소는 detail null) */
+  getPlaceDetail: (placeId: string): Promise<{ place: Place; detail: PlaceDetail | null }> =>
+    request(`/api/places/${encodeURIComponent(placeId)}`),
+
+  /** 한 장소 근처의 대신 갈 만한 곳 — 관광공사 위치기반 조회 (실패하면 서버가 카탈로그로 대신 찾음) */
+  getNearbyPlaces: (placeId: string, exclude: string[] = []): Promise<{ source: 'tourapi' | 'catalog'; places: Place[] }> =>
+    request(`/api/places/${encodeURIComponent(placeId)}/nearby?exclude=${encodeURIComponent(exclude.join(','))}`),
+
+  /** 하루 일정의 장소 하나를 다른 곳으로 바꾸고, 그날 시각·이동을 서버에서 다시 계산 */
+  replaceTripPlace: (tripId: string, body: { day: number; fromPlaceId: string; toPlaceId: string }): Promise<Itinerary> => {
+    let token: string | null = null
+    try { token = JSON.parse(window.localStorage.getItem('gp:auth') || 'null')?.token ?? null } catch { /* 무시 */ }
+    return request(`/api/trips/${encodeURIComponent(tripId)}/replace`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify(body),
+    })
+  },
 
   /** 저장된 일정 단건 (기기에 없을 때 — 새로고침/공유 링크) */
   getTrip: (id: string): Promise<GenerateItineraryResult> => request(`/api/trips/${encodeURIComponent(id)}`),
