@@ -7,6 +7,7 @@ import {
   FestivalsPage,
   GuidePage,
   HomePage,
+  InsightsPage,
   KakaoCallbackPage,
   MyPage,
   NotFoundPage,
@@ -41,6 +42,7 @@ export default function AppRouter() {
           <Route path={ROUTES.kakaoCallback} element={<KakaoCallbackPage />} />
           <Route path={ROUTES.notifications} element={<NotificationsPage />} />
           <Route path={ROUTES.festivals} element={<FestivalsPage />} />
+          <Route path={ROUTES.insights} element={<InsightsPage />} />
           <Route path={ROUTES.guide} element={<GuidePage />} />
           <Route path={ROUTES.privacy} element={<PrivacyPage />} />
           <Route path={ROUTES.extractResult} element={<ExtractResultPage />} />

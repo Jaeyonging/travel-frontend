@@ -17,9 +17,10 @@ import type { Place } from '@/types'
 import { useCandidates, useCatalog, useTrip } from '@/store'
 import { ROUTES } from '@/app/routes'
 
-type MenuAction = 'notifications' | 'install' | 'share' | 'privacy'
+type MenuAction = 'notifications' | 'install' | 'share' | 'privacy' | 'insights'
 const MENU: { icon: IconName; label: string; sub?: string; action: MenuAction }[] = [
   { icon: 'bell', label: '알림', sub: '링크 분석이 끝나면 여기로 알려드려요', action: 'notifications' },
+  { icon: 'chart', label: '강원 여행 인사이트', sub: '사람들이 찾고 떠나는 곳 · 지자체·관광재단용 통계', action: 'insights' },
   { icon: 'pin', label: '홈 화면에 앱으로 추가', sub: '바로 열고, 담은 곳은 오프라인에서도', action: 'install' },
   { icon: 'share', label: '친구에게 앱 공유하기', action: 'share' },
   { icon: 'shield', label: '데이터 및 개인정보', sub: '원본 영상은 저장하지 않아요', action: 'privacy' },
@@ -229,6 +230,7 @@ export default function MyPage() {
   const handleMenu = async (action: MenuAction) => {
     if (action === 'notifications') return navigate(ROUTES.notifications)
     if (action === 'privacy') return navigate(ROUTES.privacy)
+    if (action === 'insights') return navigate(ROUTES.insights)
     if (action === 'install') return handleInstall()
     const r = await shareApp()
     if (r === 'copied') toast('앱 주소를 복사했어요', 'success')
@@ -383,7 +385,7 @@ export default function MyPage() {
           </div>
           <div>
             <p className="mb-1.5 text-[12px] font-semibold text-ink-500">동행</p>
-            <div className="flex gap-1.5">
+            <div className="flex flex-wrap gap-1.5">
               {COMPANION_OPTIONS.map((o) => (
                 <Chip key={o.id} size="sm" active={condition.companion === o.id} onClick={() => setCondition({ ...condition, companion: o.id })}>
                   {o.label}

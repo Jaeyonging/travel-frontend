@@ -100,14 +100,39 @@ export default function HomePage() {
     return places.find((p) => p.image.startsWith('http') && p.category === 'attraction')
   }, [places])
 
-  const analyze = (url: string) => {
+  const analyze = (url: string, note?: string) => {
     const target = url.trim()
     if (!target) {
       toast('링크를 붙여넣어 주세요', 'default')
       return
     }
-    navigate(ROUTES.extractResult, { state: { url: target } })
+    navigate(ROUTES.extractResult, { state: { url: target, note: note?.trim() || undefined } })
   }
+
+  /*
+   * 숨은 명소 — 등록된 장소가 적은(덜 알려진) 절반의 시군에서 사진 있는 관광지·문화시설을 시군마다 하나씩.
+   * 날마다 고르는 장소가 바뀌어 같은 카드만 계속 보이지 않게 합니다.
+   * 인기도 데이터는 없어서 '덜 붐빈다'가 아니라 '덜 알려진 시군'이라고만 말합니다.
+   */
+  const hiddenGems = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const p of places) counts.set(p.city, (counts.get(p.city) ?? 0) + 1)
+    const ranked = [...counts.entries()].sort((a, b) => a[1] - b[1])
+    const quiet = ranked.slice(0, Math.ceil(ranked.length / 2)).map(([city]) => city)
+    const today = Math.floor(Date.now() / 86400000)
+    return quiet
+      .map((city) => {
+        const list = places.filter(
+          (p) =>
+            p.city === city &&
+            p.image.startsWith('http') &&
+            (p.category === 'attraction' || p.category === 'culture') &&
+            !/캠핑|카라반|글램핑|야영|코스|구간|\[|주차장|화장실|안내소/.test(p.name),
+        )
+        return list.length ? list[today % list.length] : null
+      })
+      .filter((p): p is Place => Boolean(p))
+  }, [places])
 
   const handleToggle = (place: Place) => {
     const wasSaved = isCandidate(place.id)
@@ -253,6 +278,28 @@ export default function HomePage() {
         </Section>
       )}
 
+      {hiddenGems.length > 0 && (
+        <Section
+          eyebrow="숨은 명소"
+          title="강릉·속초 말고 이런 곳도"
+          desc="관광공사에 등록된 장소가 적은, 덜 알려진 시군의 명소예요. 날마다 바뀌어요."
+          action="더보기"
+          onAction={() => navigate(ROUTES.explore)}
+        >
+          <HScroll>
+            {hiddenGems.map((place) => (
+              <PlaceCard
+                key={place.id}
+                place={place}
+                saved={isCandidate(place.id)}
+                onToggle={() => handleToggle(place)}
+                onOpen={() => setDetail(place)}
+              />
+            ))}
+          </HScroll>
+        </Section>
+      )}
+
       <Section
         tone="forest"
         eyebrow="어디로 갈까"
@@ -304,6 +351,7 @@ export default function HomePage() {
           <p className="mt-1 text-white/45">공공데이터를 매일 갱신해 보여드립니다.</p>
 
           <p className="mt-5 flex gap-4 text-[12.5px] font-semibold text-white">
+            <Link to={ROUTES.insights} className="underline-offset-2 hover:underline">여행 인사이트</Link>
             <Link to={ROUTES.privacy} className="underline-offset-2 hover:underline">개인정보 처리방침</Link>
             <a href="mailto:wodyd1318@naver.com" className="underline-offset-2 hover:underline">문의</a>
           </p>
