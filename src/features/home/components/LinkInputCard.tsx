@@ -13,7 +13,8 @@ export interface LinkInputCardProps {
   /** 배경 사진으로 쓸 대표 명소 (없으면 일러스트) */
   cover?: Place
   samples: SnsContent[]
-  onAnalyze: (url: string) => void
+  /** note: 영상 속 장소 이름 등 선택 메모 */
+  onAnalyze: (url: string, note?: string) => void
   onPasteFallback: () => string
   onToast: (message: string) => void
 }
@@ -33,6 +34,9 @@ export default function LinkInputCard({
   onToast,
 }: LinkInputCardProps) {
   const [url, setUrl] = useState('')
+  // 선택 메모 — 설명란·자막에 장소 이름이 없는 영상이면 사용자가 알려준 이름으로 찾는다
+  const [note, setNote] = useState('')
+  const [noteOpen, setNoteOpen] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
   /*
@@ -102,7 +106,7 @@ export default function LinkInputCard({
         <div className="mt-4 rounded-2xl bg-white p-3.5 shadow-[0_18px_40px_-18px_rgba(0,0,0,.6)]">
           <div className="mb-2 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 px-0.5">
               <span className="text-[13.5px] font-extrabold text-ink-900">링크 하나면 끝</span>
-              <span className="text-[11.5px] font-semibold text-ink-500">유튜브 · 블로그 · 인스타</span>
+              <span className="text-[11.5px] font-semibold text-ink-500">유튜브 영상 · 블로그 글</span>
             </div>
 
             <div className="flex items-center gap-2 rounded-xl px-3 ring-1 ring-inset ring-ink-200 transition focus-within:ring-[1.5px] focus-within:ring-brand-400">
@@ -112,7 +116,7 @@ export default function LinkInputCard({
                 ref={inputRef}
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && onAnalyze(url)}
+                onKeyDown={(e) => e.key === 'Enter' && onAnalyze(url, note)}
                 placeholder="유튜브, 블로그 링크 붙여넣기"
                 aria-label="분석할 링크"
                 className="h-[52px] w-full bg-transparent text-[16px] text-ink-900 outline-none placeholder:text-[14.5px] placeholder:text-ink-300"
@@ -137,7 +141,42 @@ export default function LinkInputCard({
               )}
             </div>
 
-            <Button size="lg" full className="mt-2" onClick={() => onAnalyze(url)}>
+            {noteOpen ? (
+              <div className="mt-2 flex items-center gap-2 rounded-xl px-3 ring-1 ring-inset ring-ink-200 transition focus-within:ring-[1.5px] focus-within:ring-brand-400">
+                <Icon name="bookmark" size={16} className="shrink-0 text-ink-300" />
+                <input
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && onAnalyze(url, note)}
+                  maxLength={300}
+                  placeholder="예: 속초 칠성조선소, 영금정"
+                  aria-label="영상 속 장소 이름 메모"
+                  className="h-11 w-full bg-transparent text-[16px] text-ink-900 outline-none placeholder:text-[13.5px] placeholder:text-ink-300"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNote('')
+                    setNoteOpen(false)
+                  }}
+                  className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ink-50 text-ink-500"
+                  aria-label="메모 지우기"
+                >
+                  <Icon name="close" size={13} strokeWidth={2.4} />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setNoteOpen(true)}
+                className="pressable mt-2 flex items-center gap-1 px-0.5 text-[12px] font-semibold text-ink-500"
+              >
+                <Icon name="plus" size={12} strokeWidth={2.4} />
+                영상 속 장소 이름을 알면 메모로 알려주기 (선택)
+              </button>
+            )}
+
+            <Button size="lg" full className="mt-2" onClick={() => onAnalyze(url, note)}>
               <Icon name="sparkle" size={18} strokeWidth={2.2} />
               영상 속 여행지 찾기
             </Button>

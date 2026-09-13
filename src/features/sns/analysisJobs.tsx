@@ -12,6 +12,8 @@ export const STAGE_INDEX: Record<AnalysisStage, number> = { fetch: 0, extract: 1
 
 export interface AnalysisJob {
   url: string
+  /** 링크와 함께 보낸 메모 (다시 시도할 때도 같이 보낸다) */
+  note?: string
   jobId?: string
   stage: AnalysisStage
   result?: SnsAnalysisResult
@@ -25,8 +27,8 @@ export interface AnalysisJob {
 
 interface AnalysisJobsValue {
   jobs: Record<string, AnalysisJob>
-  /** 분석 시작 (이미 진행 중이거나 결과가 있으면 그대로 둠) */
-  start: (url: string) => void
+  /** 분석 시작 (이미 진행 중이거나 결과가 있으면 그대로 둠 — 새 메모를 붙이면 다시 분석) */
+  start: (url: string, note?: string) => void
   /** 실패한 분석을 처음부터 다시 */
   retry: (url: string) => void
   /** 결과를 봤음으로 표시 (완료 칩 닫기) */
@@ -108,15 +110,18 @@ export function AnalysisJobsProvider({ children }: { children: ReactNode }) {
   )
 
   const start = useCallback(
-    (url: string) => {
+    (url: string, note?: string) => {
       if (!url) return
+      const memo = note?.trim() || undefined
       setJobs((prev) => {
         const cur = prev[url]
-        if (cur && (cur.result || (!cur.error && cur.jobId))) return prev
-        return { ...prev, [url]: { url, stage: 'fetch', startedAt: Date.now() } }
+        // 같은 링크·같은 메모로 이미 진행 중이거나 끝났으면 그대로. 메모가 새로 붙었으면 다시 분석
+        if (cur && (cur.note ?? undefined) === memo && (cur.result || (!cur.error && cur.jobId))) return prev
+        if (!memo && cur && (cur.result || (!cur.error && cur.jobId))) return prev
+        return { ...prev, [url]: { url, note: memo, stage: 'fetch', startedAt: Date.now() } }
       })
       void api
-        .startSnsAnalysis(url, tokenRef.current)
+        .startSnsAnalysis(url, tokenRef.current, memo)
         .then((r) => {
           if (r.result) return complete(url, r.result, false) // 이미 분석된 링크는 즉시
           setJobs((prev) => ({ ...prev, [url]: { ...prev[url], url, jobId: r.jobId, stage: (r.stage as AnalysisStage) || 'fetch', startedAt: prev[url]?.startedAt ?? Date.now() } }))
@@ -131,14 +136,15 @@ export function AnalysisJobsProvider({ children }: { children: ReactNode }) {
 
   const retry = useCallback(
     (url: string) => {
+      const note = jobs[url]?.note
       setJobs((prev) => {
         const next = { ...prev }
         delete next[url]
         return next
       })
-      window.setTimeout(() => start(url), 0)
+      window.setTimeout(() => start(url, note), 0)
     },
-    [start],
+    [start, jobs],
   )
 
   // 진행 중인 작업 폴링 — 화면이 어디든 계속 돈다

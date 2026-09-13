@@ -10,13 +10,13 @@ export const ANALYSIS_STEPS = [
 ]
 
 /** 한 URL의 분석 상태 — 실제 작업은 AnalysisJobsProvider가 백그라운드에서 돌립니다 */
-export function useSnsAnalysis(url: string) {
+export function useSnsAnalysis(url: string, note?: string) {
   const { jobs, start, retry: retryJob, acknowledge } = useAnalysisJobs()
   const job = url ? jobs[url] : undefined
 
   useEffect(() => {
-    if (url) start(url)
-  }, [url, start])
+    if (url) start(url, note)
+  }, [url, note, start])
   useEffect(() => {
     if (url && job?.result && !job.seen) acknowledge(url)
   }, [url, job?.result, job?.seen, acknowledge])

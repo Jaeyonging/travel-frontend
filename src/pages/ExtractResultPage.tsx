@@ -14,17 +14,18 @@ import {
 } from '@/features/sns'
 import { useCandidates } from '@/store'
 import { ROUTES } from '@/app/routes'
-import type { Place } from '@/types'
+import type { Place, Verification } from '@/types'
 
 export default function ExtractResultPage() {
   const navigate = useNavigate()
-  const { state } = useLocation() as { state?: { url?: string } }
+  const { state } = useLocation() as { state?: { url?: string; note?: string } }
   const toast = useToast()
 
   const { candidateIds, isCandidate, toggleCandidate, addCandidates } = useCandidates()
 
   const url = state?.url ?? ''
-  const analysis = useSnsAnalysis(url)
+  const note = state?.note
+  const analysis = useSnsAnalysis(url, note)
   const [detail, setDetail] = useState<Place | null>(null)
   const [scopeOpen, setScopeOpen] = useState(false)
 
@@ -72,6 +73,8 @@ export default function ExtractResultPage() {
 
   const { content, places } = analysis.data
   const notAdded = places.filter((p) => !isCandidate(p.id))
+  // 이 분석에서의 확실도 (이름이 똑같으면 확정·비슷하면 유력). 옛 분석엔 없어서 장소 자체의 검증 상태로
+  const levelOf = (place: Place): Verification => content.matchLevels?.[place.id] ?? place.verification
 
   const handleToggle = (place: Place) => {
     const wasSaved = isCandidate(place.id)
@@ -110,12 +113,18 @@ export default function ExtractResultPage() {
       <TopBar title="분석 결과" back />
 
       <SnsSourceCard content={content} />
-      <VerificationSummary places={places} />
+      {note && (
+        <p className="mx-5 -mt-1 mb-3 flex items-start gap-1.5 text-[12px] leading-relaxed text-ink-500">
+          <Icon name="bookmark" size={13} className="mt-0.5 shrink-0 text-ink-300" />
+          함께 보낸 메모: {note}
+        </p>
+      )}
+      <VerificationSummary places={places} levelOf={levelOf} />
 
       <div className="mx-5 mt-3 flex items-start gap-2 rounded-xl bg-ink-50 px-3 py-2.5">
         <Icon name="shield" size={15} className="mt-0.5 shrink-0 text-brand-500" />
         <p className="text-[11.5px] leading-relaxed text-ink-500">
-          AI 결과를 그대로 믿지 않도록, 관광공사 공공데이터와 맞춰본 결과를 3단계로 솔직하게
+          찾은 장소를 관광공사 공공데이터와 맞춰보고, 얼마나 확실한지 배지로 솔직하게
           보여드려요.
         </p>
       </div>
@@ -139,6 +148,7 @@ export default function ExtractResultPage() {
           <li key={place.id}>
             <ExtractedPlaceRow
               place={place}
+              level={levelOf(place)}
               saved={isCandidate(place.id)}
               onToggle={() => handleToggle(place)}
               onOpen={() => setDetail(place)}
