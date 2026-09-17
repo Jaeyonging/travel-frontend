@@ -18,9 +18,10 @@ import { useCandidates, useCatalog, useTrip } from '@/store'
 import { ROUTES } from '@/app/routes'
 import { hasPendingSharedLink } from '@/lib/sharedLink'
 
-type MenuAction = 'notifications' | 'install' | 'share' | 'privacy' | 'insights'
+type MenuAction = 'notifications' | 'links' | 'install' | 'share' | 'privacy' | 'insights'
 const MENU: { icon: IconName; label: string; sub?: string; action: MenuAction }[] = [
   { icon: 'bell', label: '알림', sub: '링크 분석이 끝나면 여기로 알려드려요', action: 'notifications' },
+  { icon: 'link', label: '분석한 링크', sub: '내가 분석한 링크와 모두가 찾은 링크 · 오늘 남은 분석 횟수', action: 'links' },
   { icon: 'chart', label: '강원 여행 인사이트', sub: '사람들이 찾고 떠나는 곳 · 지자체·관광재단용 통계', action: 'insights' },
   { icon: 'pin', label: '홈 화면에 앱으로 추가', sub: '바로 열고, 담은 곳은 오프라인에서도', action: 'install' },
   { icon: 'share', label: '친구에게 앱 공유하기', action: 'share' },
@@ -235,6 +236,7 @@ export default function MyPage() {
   }
   const handleMenu = async (action: MenuAction) => {
     if (action === 'notifications') return navigate(ROUTES.notifications)
+    if (action === 'links') return navigate(ROUTES.links)
     if (action === 'privacy') return navigate(ROUTES.privacy)
     if (action === 'insights') return navigate(ROUTES.insights)
     if (action === 'install') return handleInstall()
@@ -328,7 +330,7 @@ export default function MyPage() {
         <div className="surface grid grid-cols-4 divide-x divide-ink-100 py-4">
           {[
             { label: '담은 곳', value: candidates.length, to: ROUTES.saved },
-            { label: '분석한 링크', value: snsContents.length, to: ROUTES.home },
+            { label: '분석한 링크', value: snsContents.length, to: `${ROUTES.links}?tab=mine` },
             { label: '다가오는 여행', value: upcoming.length, to: ROUTES.trips },
             { label: '다녀온 여행', value: pastCount, to: ROUTES.trips },
           ].map((s) => (
@@ -422,10 +424,10 @@ export default function MyPage() {
             right={
               <button
                 type="button"
-                onClick={() => navigate(ROUTES.home)}
+                onClick={() => navigate(`${ROUTES.links}?tab=mine`)}
                 className="pressable rounded-lg bg-white px-2.5 py-1 text-[11.5px] font-bold text-brand-600 ring-1 ring-inset ring-ink-200"
               >
-                새 링크
+                전체 보기
               </button>
             }
           >
@@ -439,14 +441,7 @@ export default function MyPage() {
               />
             ))}
           </div>
-          <button
-            type="button"
-            onClick={() => navigate(`${ROUTES.links}?tab=mine`)}
-            className="pressable-sm mt-2.5 flex w-full items-center justify-center gap-0.5 py-1.5 text-[12.5px] font-bold text-brand-600"
-          >
-            {snsContents.length > 3 ? `분석한 링크 ${snsContents.length}개 전체 보기` : '분석한 링크 모아보기'}
-            <Icon name="chevron-right" size={13} strokeWidth={2.6} />
-          </button>
+
           </CardSection>
         </section>
       )}
