@@ -26,6 +26,7 @@ interface KangwonNativeBridge {
 
 /**
  * 안드로이드 앱(WebView)이 주입하는 브리지 — Travelkangwon/AppBridge.kt (window.AndroidApp).
+ * (다른 앱에서 공유한 링크는 안드로이드·iOS 모두 브리지가 아니라 /?shared=<URL> 로 들어온다 — lib/sharedLink.ts)
  * 자바 메서드라 동기 호출만 되므로, Google 로그인 결과는 앱이 window.__onGoogleSignIn 콜백으로 돌려준다.
  */
 interface AndroidAppBridge {

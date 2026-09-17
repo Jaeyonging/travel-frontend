@@ -16,6 +16,7 @@ import { localDateString } from '@/store'
 import type { Place } from '@/types'
 import { useCandidates, useCatalog, useTrip } from '@/store'
 import { ROUTES } from '@/app/routes'
+import { hasPendingSharedLink } from '@/lib/sharedLink'
 
 type MenuAction = 'notifications' | 'install' | 'share' | 'privacy' | 'insights'
 const MENU: { icon: IconName; label: string; sub?: string; action: MenuAction }[] = [
@@ -204,6 +205,11 @@ export default function MyPage() {
   const { canInstall, installed, install } = usePwaInstall()
   const [confirmWithdraw, setConfirmWithdraw] = useState(false)
   const [busy, setBusy] = useState(false)
+
+  // 공유 진입에서 "로그인하고 계속"으로 왔다면, 로그인이 끝나는 순간 홈으로 돌려보내 이어간다 (lib/sharedLink.ts)
+  useEffect(() => {
+    if (isLoggedIn && hasPendingSharedLink()) navigate(ROUTES.home, { replace: true })
+  }, [isLoggedIn, navigate])
 
   // 일정: 다가오는 것 중 가장 가까운 것, 다녀온 것 수
   const today = localDateString(new Date())

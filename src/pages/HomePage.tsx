@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { Button, Divider, HScroll, Section } from '@/components/ui'
 import { useToast } from '@/components/feedback'
 import Icon from '@/components/icon'
@@ -12,15 +12,19 @@ import {
   LinkInputCard,
   LINK_INPUT_ID,
   RegionCarousel,
+  SharedLinkSheet,
   WhyLinkCard,
 } from '@/features/home'
 import { PlaceCard, PlaceDetailSheet } from '@/features/places'
 import { SnsContentRow } from '@/features/sns'
 import { TripCard } from '@/features/itinerary'
+import { useAuth } from '@/features/auth'
 import { useCandidates, useCatalog, useNotifications, useTrip } from '@/store'
 import { ROUTES } from '@/app/routes'
 import { approximateDistanceKm } from '@/lib/geo'
 import { sortByClosingSoon } from '@/lib/festival'
+import { extractFirstUrl } from '@/lib/url'
+import { SHARED_LINK_PARAM, savePendingSharedLink, takePendingSharedLink } from '@/lib/sharedLink'
 import type { Festival, Place } from '@/types'
 
 export default function HomePage() {
@@ -32,6 +36,30 @@ export default function HomePage() {
   const { candidates, isCandidate, toggleCandidate } = useCandidates()
   const { itinerary } = useTrip()
   const { unreadCount } = useNotifications()
+  const { isLoggedIn } = useAuth()
+
+  /*
+   * 다른 앱의 공유 시트로 들어온 링크 (lib/sharedLink.ts).
+   * 안드로이드 앱이 /?shared=<URL> 로 홈을 열면 주소에서 바로 지우고(새로고침·뒤로가기에 다시 뜨지 않게)
+   * 시트를 띄운다. 로그인하러 갔다 돌아온 경우는 보관해 둔 링크를 꺼내 이어간다.
+   */
+  const [params, setParams] = useSearchParams()
+  const [sharedUrl, setSharedUrl] = useState<string | null>(null)
+  const [prefillUrl, setPrefillUrl] = useState('')
+  useEffect(() => {
+    const fromQuery = extractFirstUrl(params.get(SHARED_LINK_PARAM))
+    if (fromQuery) {
+      setSharedUrl(fromQuery)
+      const next = new URLSearchParams(params)
+      next.delete(SHARED_LINK_PARAM)
+      setParams(next, { replace: true })
+      return
+    }
+    if (isLoggedIn) {
+      const pending = takePendingSharedLink()
+      if (pending) setSharedUrl(pending)
+    }
+  }, [params, setParams, isLoggedIn])
 
   const [detail, setDetail] = useState<Place | null>(null)
   // 축제 상세 시트 — 카드가 몇 번째였는지도 같이 들고 있어야 사진 없는 축제의 일러스트가 카드와 같아집니다
@@ -109,6 +137,21 @@ export default function HomePage() {
     navigate(ROUTES.extractResult, { state: { url: target, note: note?.trim() || undefined } })
   }
 
+  const handleSharedAnalyze = (url: string) => {
+    setSharedUrl(null)
+    analyze(url)
+  }
+  const handleSharedLogin = (url: string) => {
+    savePendingSharedLink(url)
+    setSharedUrl(null)
+    navigate(ROUTES.my)
+  }
+  // "나중에": 시트만 닫고 링크는 입력창에 채워 둔다
+  const handleSharedClose = () => {
+    if (sharedUrl) setPrefillUrl(sharedUrl)
+    setSharedUrl(null)
+  }
+
   /*
    * 숨은 명소 — 등록된 장소가 적은(덜 알려진) 절반의 시군에서 사진 있는 관광지·문화시설을 시군마다 하나씩.
    * 날마다 고르는 장소가 바뀌어 같은 카드만 계속 보이지 않게 합니다.
@@ -151,6 +194,7 @@ export default function HomePage() {
       <LinkInputCard
         cover={heroPlace}
         samples={snsContents}
+        initialUrl={prefillUrl}
         onAnalyze={analyze}
         onPasteFallback={() => ''}
         onToast={(message) => toast(message, 'default')}
@@ -358,6 +402,13 @@ export default function HomePage() {
         </div>
       </footer>
 
+      <SharedLinkSheet
+        url={sharedUrl}
+        isLoggedIn={isLoggedIn}
+        onClose={handleSharedClose}
+        onAnalyze={handleSharedAnalyze}
+        onLogin={handleSharedLogin}
+      />
       <PlaceDetailSheet place={detail} onClose={() => setDetail(null)} />
       <FestivalDetailSheet
         festival={festivalDetail?.festival ?? null}

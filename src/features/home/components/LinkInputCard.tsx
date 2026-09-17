@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Icon from '@/components/icon'
 import Photo from '@/components/photo'
 import { Button } from '@/components/ui'
@@ -17,6 +17,8 @@ export interface LinkInputCardProps {
   onAnalyze: (url: string, note?: string) => void
   onPasteFallback: () => string
   onToast: (message: string) => void
+  /** 공유 진입에서 "나중에"를 고른 경우 등, 밖에서 입력창을 채워 줄 때 */
+  initialUrl?: string
 }
 
 /**
@@ -32,8 +34,12 @@ export default function LinkInputCard({
   onAnalyze,
   onPasteFallback,
   onToast,
+  initialUrl,
 }: LinkInputCardProps) {
-  const [url, setUrl] = useState('')
+  const [url, setUrl] = useState(initialUrl ?? '')
+  useEffect(() => {
+    if (initialUrl) setUrl(initialUrl)
+  }, [initialUrl])
   // 선택 메모 — 설명란·자막에 장소 이름이 없는 영상이면 사용자가 알려준 이름으로 찾는다
   const [note, setNote] = useState('')
   const [noteOpen, setNoteOpen] = useState(false)

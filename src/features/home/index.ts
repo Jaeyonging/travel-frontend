@@ -7,4 +7,5 @@ export { default as LinkInputCard, LINK_INPUT_ID } from './components/LinkInputC
 export { default as WhyLinkCard } from './components/WhyLinkCard'
 export { default as LinkCta } from './components/LinkCta'
 export { default as RegionCarousel } from './components/RegionCarousel'
+export { default as SharedLinkSheet } from './components/SharedLinkSheet'
 export { COLLECTIONS, FESTIVAL_SCENES } from './constants'
