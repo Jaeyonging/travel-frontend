@@ -33,8 +33,8 @@ export default function SharedLinkSheet({ url, isLoggedIn, onClose, onAnalyze, o
     <Sheet open={open} onClose={onClose} title="공유한 링크로 일정 만들기">
       {url && (
         <div className="px-5">
-          <div className="flex items-center gap-2.5 rounded-xl bg-ink-50 px-3.5 py-3">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white text-brand-500 shadow-sm">
+          <div className="surface flex items-center gap-2.5 px-3.5 py-3">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-600">
               <Icon name="link" size={18} strokeWidth={2.2} />
             </span>
             <div className="min-w-0">

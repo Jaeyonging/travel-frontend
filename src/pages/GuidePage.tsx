@@ -112,7 +112,7 @@ export default function GuidePage() {
        * 되는 것처럼 적어 두면 사용자가 시도했다가 실패합니다. 준비 중이라고 밝혀 둡니다.
        */}
       <section className="px-5 pt-6">
-        <div className="rounded-2xl bg-ink-50 p-4 ring-1 ring-inset ring-ink-200">
+        <div className="surface p-4">
           <p className="inline-block rounded-md bg-ink-200 px-1.5 py-[2px] text-[11px] font-extrabold text-ink-700">
             준비 중
           </p>

@@ -135,7 +135,7 @@ export default function ExtractResultPage() {
       )}
       <VerificationSummary places={places} levelOf={levelOf} />
 
-      <div className="mx-5 mt-3 flex items-start gap-2 rounded-xl bg-ink-50 px-3 py-2.5">
+      <div className="mx-5 mt-3 flex items-start gap-2">
         <Icon name="shield" size={15} className="mt-0.5 shrink-0 text-brand-500" />
         <p className="text-[11.5px] leading-relaxed text-ink-500">
           찾은 장소를 관광공사 공공데이터와 맞춰보고, 얼마나 확실한지 배지로 솔직하게
