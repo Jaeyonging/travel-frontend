@@ -12,7 +12,10 @@ import {
   VerificationSummary,
   YoutubePlayer,
   useSnsAnalysis,
+  useSnsQuota,
 } from '@/features/sns'
+import { savePendingSharedLink } from '@/lib/sharedLink'
+import { useAuth } from '@/features/auth'
 import type { YoutubePlayerHandle } from '@/features/sns'
 import { placeTitle } from '@/lib/placeName'
 import { useCandidates } from '@/store'
@@ -33,6 +36,8 @@ export default function ExtractResultPage() {
   const analysis = useSnsAnalysis(url, note)
   const [detail, setDetail] = useState<Place | null>(null)
   const [scopeOpen, setScopeOpen] = useState(false)
+  const quota = useSnsQuota()
+  const { isLoggedIn } = useAuth()
   const playerRef = useRef<YoutubePlayerHandle>(null)
   const [playSec, setPlaySec] = useState<number | null>(null)
   // 영상이면 기본은 영상에 나오는 순서, 아니면 찾은(확실한) 순서
@@ -124,6 +129,65 @@ export default function ExtractResultPage() {
             </div>
           }
         />
+      </div>
+    )
+  }
+
+  // 하루 분석 횟수를 다 씀 — 다른 사람들이 찾은 링크(무료)와, 게스트면 로그인 길을 보여준다
+  if (analysis.error?.code === 'daily_quota') {
+    const guest = quota?.tier !== 'member'
+    return (
+      <div className="flex min-h-dvh flex-col">
+        <TopBar title="분석 결과" back />
+        <div className="flex flex-1 flex-col items-center justify-center px-8 pb-10 text-center">
+          <span className="grid h-16 w-16 place-items-center rounded-2xl bg-brand-50 text-brand-600">
+            <Icon name="clock" size={28} strokeWidth={1.9} />
+          </span>
+          <h2 className="mt-5 text-[18px] font-extrabold tracking-tight">오늘 새 링크 분석을 다 썼어요</h2>
+          <p className="mt-2 text-[13px] leading-relaxed text-ink-500">
+            {guest
+              ? `게스트는 하루 ${quota?.limit ?? 3}번까지 새 링크를 분석할 수 있어요. 로그인하면 하루 5번으로 늘어나요.`
+              : `하루 ${quota?.limit ?? 5}번까지 새 링크를 분석할 수 있어요.`}
+            <br />
+            매일 0시에 다시 채워져요.
+          </p>
+          <div className="surface mt-5 w-full p-4 text-left">
+            <p className="flex items-center gap-1.5 text-[13.5px] font-extrabold text-ink-900">
+              <Icon name="link" size={15} strokeWidth={2.2} className="text-brand-500" />
+              이미 분석된 링크는 횟수 없이 열려요
+            </p>
+            <p className="mt-1 text-[12px] leading-relaxed text-ink-500">
+              다른 사람들이 찾아 둔 영상·블로그를 도시나 장소 이름으로 찾아볼 수 있어요.
+            </p>
+          </div>
+          <div className="mt-5 flex w-full flex-col gap-2">
+            {guest && (
+              <Button
+                size="lg"
+                full
+                onClick={() => {
+                  // 로그인하고 돌아오면 홈이 이 링크로 이어서 분석할지 묻는다 (lib/sharedLink.ts).
+                  // 게스트 계정으로 이미 들어와 있으면 MY가 곧바로 홈으로 돌려보내므로 보관하지 않는다
+                  if (!isLoggedIn) savePendingSharedLink(url)
+                  navigate(ROUTES.my)
+                }}
+              >
+                로그인하고 이 링크 분석하기
+              </Button>
+            )}
+            <Button
+              size="lg"
+              full
+              variant={guest ? 'outline' : 'primary'}
+              onClick={() => navigate(`${ROUTES.links}?tab=all`)}
+            >
+              모두가 찾은 링크 보기
+            </Button>
+            <Button size="lg" full variant="ghost" onClick={() => navigate(ROUTES.home)}>
+              홈으로
+            </Button>
+          </div>
+        </div>
       </div>
     )
   }

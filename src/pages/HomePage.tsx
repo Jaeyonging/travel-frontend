@@ -16,7 +16,7 @@ import {
   WhyLinkCard,
 } from '@/features/home'
 import { PlaceCard, PlaceDetailSheet } from '@/features/places'
-import { SnsContentRow } from '@/features/sns'
+import { SnsContentRow, useSnsQuota } from '@/features/sns'
 import { TripCard } from '@/features/itinerary'
 import { useAuth } from '@/features/auth'
 import { useCandidates, useCatalog, useNotifications, useTrip } from '@/store'
@@ -37,6 +37,7 @@ export default function HomePage() {
   const { itinerary } = useTrip()
   const { unreadCount } = useNotifications()
   const { isLoggedIn } = useAuth()
+  const quota = useSnsQuota()
 
   /*
    * 다른 앱의 공유 시트로 들어온 링크 (lib/sharedLink.ts).
@@ -195,6 +196,8 @@ export default function HomePage() {
         cover={heroPlace}
         samples={snsContents}
         initialUrl={prefillUrl}
+        quota={quota}
+        onBrowse={() => navigate(`${ROUTES.links}?tab=all`)}
         onAnalyze={analyze}
         onPasteFallback={() => ''}
         onToast={(message) => toast(message, 'default')}
@@ -284,6 +287,8 @@ export default function HomePage() {
           eyebrow="다시 보기"
           title="그 전에 분석한 영상"
           desc="다시 열면 영상 속 장소를 그대로 후보함에 담을 수 있어요."
+          action="전체 보기"
+          onAction={() => navigate(`${ROUTES.links}?tab=mine`)}
         >
           <div className="space-y-2.5 px-5">
             {snsContents.slice(1, 6).map((content) => (

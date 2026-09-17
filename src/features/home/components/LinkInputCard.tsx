@@ -4,7 +4,8 @@ import Photo from '@/components/photo'
 import { Button } from '@/components/ui'
 import { sceneOfPlace } from '@/lib/scene'
 import { extractFirstUrl } from '@/lib/url'
-import type { Place, SnsContent } from '@/types'
+import { cn } from '@/lib/cn'
+import type { Place, SnsContent, SnsQuota } from '@/types'
 
 /** 아래쪽 배너가 이 입력창으로 되돌아올 때 쓰는 id */
 export const LINK_INPUT_ID = 'home-link-input'
@@ -19,6 +20,10 @@ export interface LinkInputCardProps {
   onToast: (message: string) => void
   /** 공유 진입에서 "나중에"를 고른 경우 등, 밖에서 입력창을 채워 줄 때 */
   initialUrl?: string
+  /** 오늘 남은 분석 횟수 (못 받아왔으면 null) */
+  quota?: SnsQuota | null
+  /** 이미 분석된 링크 모아보기로 */
+  onBrowse?: () => void
 }
 
 /**
@@ -35,6 +40,8 @@ export default function LinkInputCard({
   onPasteFallback,
   onToast,
   initialUrl,
+  quota,
+  onBrowse,
 }: LinkInputCardProps) {
   const [url, setUrl] = useState(initialUrl ?? '')
   useEffect(() => {
@@ -187,14 +194,46 @@ export default function LinkInputCard({
               영상 속 여행지 찾기
             </Button>
 
-            <div className="mt-3 flex items-center justify-center gap-1 border-t border-ink-100 pt-2.5 text-[11.5px] font-semibold text-ink-500">
-              {['링크 붙여넣기', '장소 자동 추출', '일정 완성'].map((step, i) => (
-                <span key={step} className="flex items-center gap-1">
-                  {i > 0 && <Icon name="chevron-right" size={11} strokeWidth={2.6} className="text-ink-300" />}
-                  {step}
+            {quota ? (
+              // 하루 분석 횟수 — 다 써도 이미 분석된 링크는 볼 수 있어 그쪽 길을 바로 옆에 둔다
+              <div className="mt-3 flex items-center gap-2 border-t border-ink-100 pt-2.5">
+                <span className="flex shrink-0 gap-1" aria-hidden>
+                  {Array.from({ length: quota.limit }, (_, i) => (
+                    <span
+                      key={i}
+                      className={cn('h-1.5 w-1.5 rounded-full', i < quota.remaining ? 'bg-brand-500' : 'bg-ink-200')}
+                    />
+                  ))}
                 </span>
-              ))}
-          </div>
+                <span
+                  className={cn(
+                    'min-w-0 flex-1 truncate text-[11.5px] font-semibold',
+                    quota.remaining ? 'text-ink-500' : 'text-amber-700',
+                  )}
+                >
+                  {quota.remaining ? `오늘 새 링크 분석 ${quota.remaining}번 남음` : '오늘 새 링크 분석을 다 썼어요'}
+                </span>
+                {onBrowse && (
+                  <button
+                    type="button"
+                    onClick={onBrowse}
+                    className="pressable-sm flex shrink-0 items-center gap-0.5 text-[11.5px] font-bold text-brand-600"
+                  >
+                    분석된 링크 보기
+                    <Icon name="chevron-right" size={12} strokeWidth={2.6} />
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="mt-3 flex items-center justify-center gap-1 border-t border-ink-100 pt-2.5 text-[11.5px] font-semibold text-ink-500">
+                {['링크 붙여넣기', '장소 자동 추출', '일정 완성'].map((step, i) => (
+                  <span key={step} className="flex items-center gap-1">
+                    {i > 0 && <Icon name="chevron-right" size={11} strokeWidth={2.6} className="text-ink-300" />}
+                    {step}
+                  </span>
+                ))}
+              </div>
+            )}
         </div>
 
         {samples.length > 0 && (

@@ -439,6 +439,14 @@ export default function MyPage() {
               />
             ))}
           </div>
+          <button
+            type="button"
+            onClick={() => navigate(`${ROUTES.links}?tab=mine`)}
+            className="pressable-sm mt-2.5 flex w-full items-center justify-center gap-0.5 py-1.5 text-[12.5px] font-bold text-brand-600"
+          >
+            {snsContents.length > 3 ? `분석한 링크 ${snsContents.length}개 전체 보기` : '분석한 링크 모아보기'}
+            <Icon name="chevron-right" size={13} strokeWidth={2.6} />
+          </button>
           </CardSection>
         </section>
       )}

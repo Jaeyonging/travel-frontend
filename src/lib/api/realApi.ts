@@ -12,6 +12,8 @@ import type {
   GenerateItineraryInput,
   GenerateItineraryResult,
   SnsAnalysisResult,
+  SnsLibraryPage,
+  SnsQuota,
 } from '@/types'
 import { request } from './http'
 import type { AppleCredential } from '@/lib/native'
@@ -44,6 +46,20 @@ export const api = {
   startSnsAnalysis: (url: string, token?: string | null, note?: string): Promise<{ result?: SnsAnalysisResult; jobId?: string; stage?: string }> => {
     throwIfSimulated()
     return request('/api/sns/analyze/start', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ url, ...(note ? { note } : {}) }) })
+  },
+
+  /** 오늘 남은 링크 분석 횟수 (게스트는 IP, 회원은 계정 기준) */
+  getSnsQuota: (token?: string | null): Promise<SnsQuota> =>
+    request('/api/sns/quota', { headers: token ? { Authorization: `Bearer ${token}` } : {} }),
+
+  /** 모두가 분석한 링크 — 이미 분석된 링크는 열어도 횟수가 들지 않는다 */
+  getSnsLibrary: (params: { q?: string; city?: string; sort?: 'recent' | 'places'; page?: number }, signal?: AbortSignal): Promise<SnsLibraryPage> => {
+    const qs = new URLSearchParams()
+    if (params.q) qs.set('q', params.q)
+    if (params.city) qs.set('city', params.city)
+    if (params.sort) qs.set('sort', params.sort)
+    if (params.page) qs.set('page', String(params.page))
+    return request(`/api/sns/library?${qs}`, { signal })
   },
 
   /** 강원 여행 수요 인사이트 — 익명 집계 (지자체·관광재단·로컬 사업자용) */

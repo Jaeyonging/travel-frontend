@@ -17,7 +17,7 @@ export interface AnalysisJob {
   jobId?: string
   stage: AnalysisStage
   result?: SnsAnalysisResult
-  error?: { status: number; message: string }
+  error?: { status: number; message: string; code?: string }
   startedAt: number
   /** 결과를 사용자가 확인했는지 (떠 있는 완료 칩 표시 여부) */
   seen?: boolean
@@ -128,7 +128,7 @@ export function AnalysisJobsProvider({ children }: { children: ReactNode }) {
         })
         .catch((e) => {
           const err = toApiError(e)
-          setJobs((prev) => ({ ...prev, [url]: { ...(prev[url] ?? { url, startedAt: Date.now() }), stage: 'fetch', error: { status: err.status ?? 0, message: err.serverMessage ?? err.message } } }))
+          setJobs((prev) => ({ ...prev, [url]: { ...(prev[url] ?? { url, startedAt: Date.now() }), stage: 'fetch', error: { status: err.status ?? 0, message: err.serverMessage ?? err.message, code: err.code } } }))
         })
     },
     [complete],
@@ -194,6 +194,10 @@ export function useAnalysisJobs() {
 }
 
 /** 작업 오류를 화면 공통 에러 형식으로 */
-export function jobErrorToApiError(error: { status: number; message: string }) {
-  return new ApiError(error.status ? kindFromStatus(error.status) : 'network', error.message, { status: error.status, serverMessage: error.message })
+export function jobErrorToApiError(error: { status: number; message: string; code?: string }) {
+  return new ApiError(error.status ? kindFromStatus(error.status) : 'network', error.message, {
+    status: error.status,
+    serverMessage: error.message,
+    code: error.code,
+  })
 }

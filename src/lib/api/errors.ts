@@ -16,6 +16,8 @@ export interface ApiErrorOptions {
   retryable?: boolean
   /** 서버가 보낸 사람이 읽을 수 있는 이유 ({ error } 본문) */
   serverMessage?: string
+  /** 화면이 따로 안내하는 오류 구분 ({ code } 본문, 예: daily_quota) */
+  code?: string
 }
 
 export class ApiError extends Error {
@@ -23,6 +25,7 @@ export class ApiError extends Error {
   readonly status?: number
   readonly retryable: boolean
   readonly serverMessage?: string
+  readonly code?: string
 
   constructor(kind: ApiErrorKind, message: string, options: ApiErrorOptions = {}) {
     super(message)
@@ -31,6 +34,7 @@ export class ApiError extends Error {
     this.status = options.status
     this.retryable = options.retryable ?? DEFAULT_RETRYABLE.has(kind)
     this.serverMessage = options.serverMessage
+    this.code = options.code
     if (options.cause !== undefined) this.cause = options.cause
   }
 }

@@ -12,6 +12,8 @@ export const ROUTES = {
   guide: '/guide',
   privacy: '/privacy',
   extractResult: '/extract/result',
+  /** 분석한 링크 모아보기 (?tab=mine|all&q=&city=) */
+  links: '/links',
   planNew: '/plan/new',
   plan: (id: string) => `/plan/${id}`,
   planPattern: '/plan/:id',

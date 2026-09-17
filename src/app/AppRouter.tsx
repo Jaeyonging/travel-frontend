@@ -9,6 +9,7 @@ import {
   HomePage,
   InsightsPage,
   KakaoCallbackPage,
+  LinksPage,
   MyPage,
   NotFoundPage,
   NotificationsPage,
@@ -46,6 +47,7 @@ export default function AppRouter() {
           <Route path={ROUTES.guide} element={<GuidePage />} />
           <Route path={ROUTES.privacy} element={<PrivacyPage />} />
           <Route path={ROUTES.extractResult} element={<ExtractResultPage />} />
+          <Route path={ROUTES.links} element={<LinksPage />} />
           <Route path={ROUTES.planNew} element={<PlanNewPage />} />
           <Route path={ROUTES.planPattern} element={<PlanResultPage />} />
           <Route path="/404" element={<NotFoundPage />} />
