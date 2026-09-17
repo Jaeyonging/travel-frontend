@@ -15,6 +15,7 @@ import {
   useSnsQuota,
 } from '@/features/sns'
 import { savePendingSharedLink } from '@/lib/sharedLink'
+import { isMapLink } from '@/lib/url'
 import { useAuth } from '@/features/auth'
 import type { YoutubePlayerHandle } from '@/features/sns'
 import { placeTitle } from '@/lib/placeName'
@@ -168,7 +169,7 @@ export default function ExtractResultPage() {
                 onClick={() => {
                   // 로그인하고 돌아오면 홈이 이 링크로 이어서 분석할지 묻는다 (lib/sharedLink.ts).
                   // 게스트 계정으로 이미 들어와 있으면 MY가 곧바로 홈으로 돌려보내므로 보관하지 않는다
-                  if (!isLoggedIn) savePendingSharedLink(url)
+                  if (!isLoggedIn) savePendingSharedLink(note && isMapLink(url) ? `${note} ${url}` : url)
                   navigate(ROUTES.my)
                 }}
               >

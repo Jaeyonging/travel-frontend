@@ -50,6 +50,8 @@ const DEFAULT_RETRYABLE = new Set<ApiErrorKind>([
 export function kindFromStatus(status: number): ApiErrorKind {
   if (status === 401) return 'unauthorized'
   if (status === 403) return 'forbidden'
+  // 422: 읽을 글이 없는 페이지·지도 링크만 있음 등 — 다시 시도해도 같아서 '분석할 수 없는 링크'로
+  if (status === 422) return 'forbidden'
   if (status === 404) return 'notFound'
   if (status === 408) return 'timeout'
   if (status === 429) return 'rateLimit'

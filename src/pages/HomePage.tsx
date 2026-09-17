@@ -23,7 +23,7 @@ import { useCandidates, useCatalog, useNotifications, useTrip } from '@/store'
 import { ROUTES } from '@/app/routes'
 import { approximateDistanceKm } from '@/lib/geo'
 import { sortByClosingSoon } from '@/lib/festival'
-import { extractFirstUrl } from '@/lib/url'
+import { extractFirstUrl, splitLinkInput } from '@/lib/url'
 import { SHARED_LINK_PARAM, savePendingSharedLink, takePendingSharedLink } from '@/lib/sharedLink'
 import type { Festival, Place } from '@/types'
 
@@ -45,12 +45,14 @@ export default function HomePage() {
    * 시트를 띄운다. 로그인하러 갔다 돌아온 경우는 보관해 둔 링크를 꺼내 이어간다.
    */
   const [params, setParams] = useSearchParams()
-  const [sharedUrl, setSharedUrl] = useState<string | null>(null)
+  // 공유받은 글 그대로 (지도 공유 글이면 장소명·주소가 함께 있어 분석할 때 메모로 쓴다)
+  const [sharedText, setSharedText] = useState<string | null>(null)
+  const sharedUrl = sharedText ? extractFirstUrl(sharedText) : null
   const [prefillUrl, setPrefillUrl] = useState('')
   useEffect(() => {
-    const fromQuery = extractFirstUrl(params.get(SHARED_LINK_PARAM))
-    if (fromQuery) {
-      setSharedUrl(fromQuery)
+    const raw = params.get(SHARED_LINK_PARAM)
+    if (extractFirstUrl(raw)) {
+      setSharedText(raw!.trim())
       const next = new URLSearchParams(params)
       next.delete(SHARED_LINK_PARAM)
       setParams(next, { replace: true })
@@ -58,7 +60,7 @@ export default function HomePage() {
     }
     if (isLoggedIn) {
       const pending = takePendingSharedLink()
-      if (pending) setSharedUrl(pending)
+      if (pending) setSharedText(pending)
     }
   }, [params, setParams, isLoggedIn])
 
@@ -129,28 +131,29 @@ export default function HomePage() {
     return places.find((p) => p.image.startsWith('http') && p.category === 'attraction')
   }, [places])
 
-  const analyze = (url: string, note?: string) => {
-    const target = url.trim()
+  // input은 링크만일 수도, 공유 글 전체일 수도 있다 — 링크만 떼고, 지도 공유 글이면 장소명·주소를 메모로
+  const analyze = (input: string, note?: string) => {
+    const { url: target, note: fromShare } = splitLinkInput(input)
     if (!target) {
       toast('링크를 붙여넣어 주세요', 'default')
       return
     }
-    navigate(ROUTES.extractResult, { state: { url: target, note: note?.trim() || undefined } })
+    navigate(ROUTES.extractResult, { state: { url: target, note: note?.trim() || fromShare || undefined } })
   }
 
-  const handleSharedAnalyze = (url: string) => {
-    setSharedUrl(null)
-    analyze(url)
+  const handleSharedAnalyze = () => {
+    if (sharedText) analyze(sharedText)
+    setSharedText(null)
   }
-  const handleSharedLogin = (url: string) => {
-    savePendingSharedLink(url)
-    setSharedUrl(null)
+  const handleSharedLogin = () => {
+    if (sharedText) savePendingSharedLink(sharedText)
+    setSharedText(null)
     navigate(ROUTES.my)
   }
-  // "나중에": 시트만 닫고 링크는 입력창에 채워 둔다
+  // "나중에": 시트만 닫고 링크(지도 공유 글이면 메모까지)는 입력창에 채워 둔다
   const handleSharedClose = () => {
-    if (sharedUrl) setPrefillUrl(sharedUrl)
-    setSharedUrl(null)
+    if (sharedText) setPrefillUrl(sharedText)
+    setSharedText(null)
   }
 
   /*

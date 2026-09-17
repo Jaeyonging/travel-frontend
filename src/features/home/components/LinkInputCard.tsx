@@ -3,7 +3,7 @@ import Icon from '@/components/icon'
 import Photo from '@/components/photo'
 import { Button } from '@/components/ui'
 import { sceneOfPlace } from '@/lib/scene'
-import { extractFirstUrl } from '@/lib/url'
+import { splitLinkInput } from '@/lib/url'
 import { cn } from '@/lib/cn'
 import type { Place, SnsContent, SnsQuota } from '@/types'
 
@@ -43,14 +43,26 @@ export default function LinkInputCard({
   quota,
   onBrowse,
 }: LinkInputCardProps) {
-  const [url, setUrl] = useState(initialUrl ?? '')
-  useEffect(() => {
-    if (initialUrl) setUrl(initialUrl)
-  }, [initialUrl])
+  const [url, setUrl] = useState(initialUrl ? splitLinkInput(initialUrl).url : '')
   // 선택 메모 — 설명란·자막에 장소 이름이 없는 영상이면 사용자가 알려준 이름으로 찾는다
   const [note, setNote] = useState('')
   const [noteOpen, setNoteOpen] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+
+  // 붙여넣은 글에서 링크만 입력창에, 지도 공유 글의 장소명·주소는 메모로 (메모를 이미 적었으면 건드리지 않음)
+  const applyInput = (text: string) => {
+    const { url: link, note: fromShare } = splitLinkInput(text)
+    setUrl(link)
+    if (fromShare && !note.trim()) {
+      setNote(fromShare)
+      setNoteOpen(true)
+    }
+    return Boolean(fromShare)
+  }
+  useEffect(() => {
+    if (initialUrl) applyInput(initialUrl)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialUrl])
 
   /*
    * 클립보드는 사용자가 '붙여넣기'를 누를 때만 읽습니다.
@@ -64,9 +76,9 @@ export default function LinkInputCard({
   const handlePaste = async () => {
     try {
       // 유튜브 '공유 > 복사'는 "영상 제목 https://youtu.be/…" 문장이라 URL만 뽑아 씁니다
-      const fromClipboard = extractFirstUrl(await navigator.clipboard?.readText())
-      if (fromClipboard) {
-        setUrl(fromClipboard)
+      const text = await navigator.clipboard?.readText()
+      if (text && /https?:\/\//.test(text)) {
+        if (applyInput(text)) onToast('지도 공유 글의 장소 이름을 메모에 넣었어요')
         return
       }
     } catch {
@@ -128,7 +140,13 @@ export default function LinkInputCard({
                 id={LINK_INPUT_ID}
                 ref={inputRef}
                 value={url}
-                onChange={(e) => setUrl(e.target.value)}
+                onChange={(e) => {
+                  const v = e.target.value
+                  // 길게 눌러 붙여넣은 공유 글(공백 + 링크)은 바로 나눠 둔다. 직접 타이핑하는 중에는 그대로
+                  if (/\s/.test(v.trim()) && /https?:\/\//.test(v)) {
+                    if (applyInput(v)) onToast('지도 공유 글의 장소 이름을 메모에 넣었어요')
+                  } else setUrl(v)
+                }}
                 onKeyDown={(e) => e.key === 'Enter' && onAnalyze(url, note)}
                 placeholder="유튜브, 블로그 링크 붙여넣기"
                 aria-label="분석할 링크"

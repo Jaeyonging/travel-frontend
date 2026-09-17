@@ -13,3 +13,31 @@ export function extractFirstUrl(text: string | null | undefined): string | null 
   return hit[0].replace(/[.,)\]}]+$/, '')
 }
 
+
+/** 카카오맵·네이버 지도 장소 링크 — 서버가 페이지에서 장소 이름을 읽지 못해 공유 글을 함께 보내야 한다 */
+export function isMapLink(url: string): boolean {
+  try {
+    return /(^|\.)(map\.kakao\.com|kko\.to|kko\.kakao\.com|map\.naver\.com|place\.naver\.com|naver\.me)$/.test(
+      new URL(url).hostname.toLowerCase(),
+    )
+  } catch {
+    return false
+  }
+}
+
+/**
+ * 붙여넣은 글 → 링크와 나머지 글.
+ * 지도 앱 '공유' 글("[카카오맵] 장소명 주소 https://kko…")이면 나머지(장소명·주소)를 메모로 쓰도록 note에 담는다.
+ */
+export function splitLinkInput(text: string): { url: string; note?: string } {
+  const url = extractFirstUrl(text)
+  if (!url) return { url: text.trim() }
+  if (!isMapLink(url)) return { url }
+  const rest = text
+    .replace(url, ' ')
+    .replace(/\[(카카오맵|네이버\s*지도)\]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 300)
+  return rest.length >= 2 ? { url, note: rest } : { url }
+}
