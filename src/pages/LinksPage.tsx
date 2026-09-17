@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import Icon from '@/components/icon'
 import { Button, Chip, EmptyState } from '@/components/ui'
@@ -92,12 +92,22 @@ export default function LinksPage() {
   const [pages, setPages] = useState<SnsLibraryPage[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<ApiError | null>(null)
+  // 다음 쪽 불러오기 실패 — 자동으로 계속 다시 부르지 않고 버튼으로만 다시 시도
+  const [moreError, setMoreError] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
+  // 검색어·도시가 바뀐 뒤 늦게 도착한 옛 조건의 다음 쪽은 버린다
+  const queryKey = `${q}\n${city}\n${reloadKey}`
+  const queryKeyRef = useRef(queryKey)
+  queryKeyRef.current = queryKey
+  const loadingRef = useRef(false)
   useEffect(() => {
     if (tab !== 'all') return
     const ctrl = new AbortController()
+    loadingRef.current = true
     setLoading(true)
     setError(null)
+    setMoreError(false)
+    setPages([])
     api
       .getSnsLibrary({ q, city }, ctrl.signal)
       .then((page) => setPages([page]))
@@ -105,20 +115,51 @@ export default function LinksPage() {
         if (!ctrl.signal.aborted) setError(toApiError(e))
       })
       .finally(() => {
-        if (!ctrl.signal.aborted) setLoading(false)
+        if (!ctrl.signal.aborted) {
+          loadingRef.current = false
+          setLoading(false)
+        }
       })
-    return () => ctrl.abort()
+    return () => {
+      ctrl.abort()
+      loadingRef.current = false
+    }
   }, [tab, q, city, reloadKey])
-  const loadMore = () => {
-    const last = pages[pages.length - 1]
-    if (!last?.hasMore || loading) return
+  const lastPage = pages[pages.length - 1]
+  const loadMore = useCallback(() => {
+    if (!lastPage?.hasMore || loadingRef.current) return
+    const key = queryKeyRef.current
+    loadingRef.current = true
     setLoading(true)
+    setMoreError(false)
     api
-      .getSnsLibrary({ q, city, page: last.page + 1 })
-      .then((page) => setPages((prev) => [...prev, page]))
-      .catch((e) => setError(toApiError(e)))
-      .finally(() => setLoading(false))
-  }
+      .getSnsLibrary({ q, city, page: lastPage.page + 1 })
+      .then((page) => {
+        if (key === queryKeyRef.current) setPages((prev) => [...prev, page])
+      })
+      .catch(() => {
+        if (key === queryKeyRef.current) setMoreError(true)
+      })
+      .finally(() => {
+        if (key === queryKeyRef.current) {
+          loadingRef.current = false
+          setLoading(false)
+        }
+      })
+  }, [lastPage, q, city])
+
+  // 무한 스크롤: 목록 끝 표시가 화면 아래 400px 안에 들어오면 다음 쪽
+  const sentinelRef = useRef<HTMLDivElement>(null)
+  const canLoadMore = tab === 'all' && Boolean(lastPage?.hasMore) && !moreError
+  useEffect(() => {
+    const el = sentinelRef.current
+    if (!el || !canLoadMore) return
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) loadMore()
+    }, { rootMargin: '0px 0px 400px 0px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [canLoadMore, loadMore])
   const allItems = pages.flatMap((p) => p.items)
   const allCities = pages[0]?.cities ?? []
 
@@ -283,12 +324,22 @@ export default function LinksPage() {
               </li>
             ))}
           </ul>
-          {tab === 'all' && pages[pages.length - 1]?.hasMore && (
-            <div className="mx-4 mt-3">
-              <Button variant="outline" size="lg" full onClick={loadMore} disabled={loading}>
-                {loading ? '불러오는 중' : '더 보기'}
-              </Button>
+          {tab === 'all' && lastPage?.hasMore && (
+            <div ref={sentinelRef} className="mx-4 mt-3 flex min-h-[52px] items-center justify-center" aria-live="polite">
+              {moreError ? (
+                <Button variant="outline" size="lg" full onClick={loadMore}>
+                  목록을 더 불러오지 못했어요 · 다시 불러오기
+                </Button>
+              ) : (
+                <span className="flex items-center gap-2 text-[12.5px] font-semibold text-ink-500">
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-brand-200 border-t-brand-500" aria-hidden />
+                  더 불러오는 중
+                </span>
+              )}
             </div>
+          )}
+          {tab === 'all' && lastPage && !lastPage.hasMore && allItems.length > 8 && (
+            <p className="mt-4 text-center text-[12px] text-ink-300">여기까지 {allItems.length}개예요</p>
           )}
         </>
       )}
