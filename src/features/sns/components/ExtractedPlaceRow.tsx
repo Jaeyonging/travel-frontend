@@ -12,8 +12,8 @@ export interface ExtractedPlaceRowProps {
   place: Place
   /** 이 분석에서의 확실도 — 없으면 장소 자체의 검증 상태 */
   level?: Verification
-  /** 영상에서 이 장소가 나오는 시각(초)과 그 시점으로 여는 주소 */
-  mention?: { sec: number; href: string }
+  /** 영상에서 이 장소가 나오는 시각(초). active = 지금 영상에 나오는 곳 */
+  mention?: { sec: number; active: boolean; onPlay: (sec: number, row: HTMLElement | null) => void }
   saved: boolean
   onToggle: () => void
   onOpen: () => void
@@ -65,16 +65,27 @@ export default function ExtractedPlaceRow({
         <p className="mt-1 line-clamp-2 text-[12px] leading-snug text-ink-500">{place.summary}</p>
 
         {mention && (
-          <a
-            href={mention.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={(e) => e.stopPropagation()}
-            className="mt-1 inline-flex items-center gap-1 text-[11.5px] font-semibold text-brand-600"
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation()
+              mention.onPlay(mention.sec, e.currentTarget.closest('li'))
+            }}
+            aria-pressed={mention.active}
+            aria-label={`영상 ${formatClock(mention.sec)}부터 보기`}
+            className={cn(
+              'pressable-sm mt-2 inline-flex h-8 items-center gap-1 rounded-full px-3 text-[12px] font-bold transition-colors duration-200',
+              mention.active
+                ? 'bg-brand-500 text-white'
+                : 'bg-white text-brand-600 ring-1 ring-inset ring-brand-200 active:bg-brand-50',
+            )}
           >
-            <Icon name="play" size={11} strokeWidth={2.4} />
-            영상 {formatClock(mention.sec)}쯤 나와요
-          </a>
+            <Icon name="play" size={12} strokeWidth={2.4} />
+            <span>
+              {formatClock(mention.sec)}
+              <span className="font-semibold">{mention.active ? ' 지금 영상 속' : '부터 보기'}</span>
+            </span>
+          </button>
         )}
 
         {verification === 'needs_check' && (

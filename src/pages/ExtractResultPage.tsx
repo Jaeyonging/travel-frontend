@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import Icon from '@/components/icon'
-import { Badge, Button, CardSection } from '@/components/ui'
+import { Badge, Button, CardSection, Chip } from '@/components/ui'
 import { TopBar, ActionBar } from '@/components/layout'
 import { ErrorState, LoadingScreen, useToast } from '@/components/feedback'
 import { PlaceDetailSheet } from '@/features/places'
@@ -10,10 +10,14 @@ import {
   ExtractedPlaceRow,
   SnsSourceCard,
   VerificationSummary,
+  YoutubePlayer,
   useSnsAnalysis,
 } from '@/features/sns'
+import type { YoutubePlayerHandle } from '@/features/sns'
+import { placeTitle } from '@/lib/placeName'
 import { useCandidates } from '@/store'
 import { ROUTES } from '@/app/routes'
+import { cn } from '@/lib/cn'
 import type { Place, Verification } from '@/types'
 
 export default function ExtractResultPage() {
@@ -28,6 +32,32 @@ export default function ExtractResultPage() {
   const analysis = useSnsAnalysis(url, note)
   const [detail, setDetail] = useState<Place | null>(null)
   const [scopeOpen, setScopeOpen] = useState(false)
+  const playerRef = useRef<YoutubePlayerHandle>(null)
+  const [playSec, setPlaySec] = useState<number | null>(null)
+  // 영상이면 기본은 영상에 나오는 순서, 아니면 찾은(확실한) 순서
+  const [order, setOrder] = useState<'video' | 'found'>('video')
+
+  const data = analysis.data
+  const times = data?.content.mentionTimes
+  const timedCount = data && times ? data.places.filter((p) => times[p.id] != null).length : 0
+  const isVideo = data?.content.platform === 'youtube'
+  // 시각 없는 장소는 뒤로, 원래 순서 유지
+  const sortedPlaces = useMemo(() => {
+    if (!data) return []
+    if (!isVideo || order !== 'video' || !times) return data.places
+    const at = (p: Place) => times[p.id] ?? Number.POSITIVE_INFINITY
+    return [...data.places].sort((a, b) => at(a) - at(b))
+  }, [data, isVideo, order, times])
+  // 지금 재생 위치에 나오는 장소 = 시각이 재생 위치 이하인 것 중 가장 늦은 곳
+  const nowPlaying = useMemo(() => {
+    if (playSec == null || !data || !times) return null
+    let best: Place | null = null
+    for (const p of data.places) {
+      const t = times[p.id]
+      if (t != null && t <= playSec + 1 && (!best || t > (times[best.id] ?? -1))) best = p
+    }
+    return best ? { id: best.id, sec: times[best.id], name: placeTitle(best.name) } : null
+  }, [data, playSec, times])
 
   if (analysis.isLoading) {
     return (
@@ -75,13 +105,22 @@ export default function ExtractResultPage() {
   const notAdded = places.filter((p) => !isCandidate(p.id))
   // 이 분석에서의 확실도 (이름이 똑같으면 확정·비슷하면 유력). 옛 분석엔 없어서 장소 자체의 검증 상태로
   const levelOf = (place: Place): Verification => content.matchLevels?.[place.id] ?? place.verification
-  // 유튜브 영상이면 장소가 나오는 시점부터 재생하는 주소
+  // 시각을 누르면 위 플레이어에서 그 장면부터. 누른 줄이 고정된 플레이어에 가리면 살짝 내려 보이게 한다
+  const playAt = (sec: number, row: HTMLElement | null) => {
+    playerRef.current?.play(sec)
+    window.setTimeout(() => {
+      const covered = playerRef.current?.coveredBottom() ?? 0
+      const top = row?.getBoundingClientRect().top
+      if (top != null && covered && top < covered + 8) {
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        window.scrollBy({ top: top - covered - 8, behavior: reduce ? 'auto' : 'smooth' })
+      }
+    }, 80)
+  }
   const mentionOf = (place: Place) => {
     const sec = content.mentionTimes?.[place.id]
-    if (sec == null || content.platform !== 'youtube') return undefined
-    const url = new URL(content.url)
-    url.searchParams.set('t', `${sec}s`)
-    return { sec, href: url.toString() }
+    if (sec == null || !isVideo) return undefined
+    return { sec, active: nowPlaying?.id === place.id, onPlay: playAt }
   }
 
   const handleToggle = (place: Place) => {
@@ -120,7 +159,17 @@ export default function ExtractResultPage() {
     <div className="pb-2">
       <TopBar title="분석 결과" back />
 
-      <SnsSourceCard content={content} />
+      {isVideo ? (
+        <YoutubePlayer
+          ref={playerRef}
+          content={content}
+          onTime={setPlaySec}
+          nowPlaying={nowPlaying}
+          timedCount={timedCount}
+        />
+      ) : (
+        <SnsSourceCard content={content} />
+      )}
       {note && (
         <p className="mx-5 -mt-1 mb-3 flex items-start gap-1.5 text-[12px] leading-relaxed text-ink-500">
           <Icon name="bookmark" size={13} className="mt-0.5 shrink-0 text-ink-300" />
@@ -157,8 +206,19 @@ export default function ExtractResultPage() {
         </div>
       )}
 
-      <ul className="sheet stagger mx-4 mt-4 divide-y divide-ink-100">
-        {places.map((place) => (
+      {isVideo && timedCount >= 2 && (
+        <div className="mx-4 mt-4 flex items-center gap-1.5" role="group" aria-label="장소 정렬">
+          <Chip size="sm" active={order === 'video'} onClick={() => setOrder('video')}>
+            영상 순서
+          </Chip>
+          <Chip size="sm" active={order === 'found'} onClick={() => setOrder('found')}>
+            찾은 순서
+          </Chip>
+        </div>
+      )}
+
+      <ul className={cn('sheet stagger mx-4 divide-y divide-ink-100', isVideo && timedCount >= 2 ? 'mt-2.5' : 'mt-4')}>
+        {sortedPlaces.map((place) => (
           <li key={place.id}>
             <ExtractedPlaceRow
               place={place}
