@@ -87,6 +87,8 @@ export interface SnsContent {
   matchLevels?: Record<string, Verification>
   /** 영상에서 장소가 처음 나오는 초 (자막·챕터·화면 글자 근거가 있는 장소만). 영상이 아니거나 옛 분석엔 없음 */
   mentionTimes?: Record<string, number>
+  /** 유튜브 챕터 (시작 초·제목). 챕터가 없는 영상·옛 분석엔 없음 */
+  chapters?: { start: number; title: string }[]
   /** 결과 화면 안내 (예: 20분 넘는 영상이라 음성 받아쓰기를 건너뜀). 없으면 생략 */
   notice?: string
 }

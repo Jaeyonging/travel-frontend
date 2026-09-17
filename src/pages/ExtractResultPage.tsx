@@ -18,6 +18,7 @@ import { placeTitle } from '@/lib/placeName'
 import { useCandidates } from '@/store'
 import { ROUTES } from '@/app/routes'
 import { cn } from '@/lib/cn'
+import { formatClock } from '@/lib/format'
 import type { Place, Verification } from '@/types'
 
 export default function ExtractResultPage() {
@@ -48,16 +49,57 @@ export default function ExtractResultPage() {
     const at = (p: Place) => times[p.id] ?? Number.POSITIVE_INFINITY
     return [...data.places].sort((a, b) => at(a) - at(b))
   }, [data, isVideo, order, times])
-  // 지금 재생 위치에 나오는 장소 = 시각이 재생 위치 이하인 것 중 가장 늦은 곳
+  const chapters = useMemo(() => {
+    const list = data?.content.chapters ?? []
+    return list.length >= 2 ? list : []
+  }, [data])
+  // 재생 위치가 속한 챕터 번호 (챕터가 없으면 -1)
+  const chapterIndexAt = (sec: number) => {
+    let idx = -1
+    chapters.forEach((c, i) => {
+      if (c.start <= sec) idx = i
+    })
+    return idx
+  }
+  // 지금 재생 위치에 나오는 장소 = 시각이 재생 위치 이하인 것 중 가장 늦은 곳.
+  // 챕터가 있으면 같은 챕터 안에서만 (장소 없는 챕터를 보는 중에 앞 챕터 장소가 켜지지 않게)
   const nowPlaying = useMemo(() => {
     if (playSec == null || !data || !times) return null
+    const chapterStart = chapters.length ? (chapters[chapterIndexAt(playSec)]?.start ?? 0) : -1
     let best: Place | null = null
     for (const p of data.places) {
       const t = times[p.id]
-      if (t != null && t <= playSec + 1 && (!best || t > (times[best.id] ?? -1))) best = p
+      if (t == null || t > playSec + 1 || t < chapterStart) continue
+      if (!best || t > (times[best.id] ?? -1)) best = p
     }
     return best ? { id: best.id, sec: times[best.id], name: placeTitle(best.name) } : null
-  }, [data, playSec, times])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, playSec, times, chapters])
+  // 영상 순서 보기: 챕터별로 묶는다. 시각 없는 장소는 맨 뒤 '영상 속 시각을 모르는 곳'
+  const groups = useMemo(() => {
+    if (!isVideo || order !== 'video' || !times || !chapters.length) return null
+    const out: { key: string; title: string; start: number | null; places: Place[] }[] = []
+    const unknown: Place[] = []
+    for (const p of sortedPlaces) {
+      const t = times[p.id]
+      if (t == null) {
+        unknown.push(p)
+        continue
+      }
+      const idx = chapterIndexAt(t)
+      const c = chapters[idx]
+      const key = c ? `c${idx}` : 'c-head'
+      let group = out.find((g) => g.key === key)
+      if (!group) {
+        group = { key, title: c?.title ?? '영상 앞부분', start: c?.start ?? 0, places: [] }
+        out.push(group)
+      }
+      group.places.push(p)
+    }
+    if (unknown.length) out.push({ key: 'unknown', title: '영상 속 시각을 모르는 곳', start: null, places: unknown })
+    return out
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isVideo, order, times, chapters, sortedPlaces])
 
   if (analysis.isLoading) {
     return (
@@ -218,18 +260,45 @@ export default function ExtractResultPage() {
       )}
 
       <ul className={cn('sheet stagger mx-4 divide-y divide-ink-100', isVideo && timedCount >= 2 ? 'mt-2.5' : 'mt-4')}>
-        {sortedPlaces.map((place) => (
-          <li key={place.id}>
-            <ExtractedPlaceRow
-              place={place}
-              level={levelOf(place)}
-              mention={mentionOf(place)}
-              saved={isCandidate(place.id)}
-              onToggle={() => handleToggle(place)}
-              onOpen={() => setDetail(place)}
-            />
-          </li>
-        ))}
+        {(groups ?? [{ key: 'all', title: '', start: null, places: sortedPlaces }]).flatMap((group) => [
+          ...(groups
+            ? [
+                <li key={`h-${group.key}`} className="bg-white">
+                  {group.start != null ? (
+                    <button
+                      type="button"
+                      onClick={(e) => playAt(group.start ?? 0, e.currentTarget.closest('li'))}
+                      className="pressable-sm flex w-full items-center gap-2 px-4 pb-2 pt-3.5 text-left active:bg-ink-50"
+                      aria-label={`${formatClock(group.start)} ${group.title} 챕터부터 보기`}
+                    >
+                      <span className="shrink-0 text-[12px] font-extrabold tabular-nums text-brand-600">
+                        {formatClock(group.start)}
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-[13px] font-extrabold text-ink-900">{group.title}</span>
+                      <span className="shrink-0 text-[11.5px] font-semibold text-ink-500">{group.places.length}곳</span>
+                      <Icon name="play" size={12} strokeWidth={2.4} className="shrink-0 text-brand-500" />
+                    </button>
+                  ) : (
+                    <p className="px-4 pb-2 pt-3.5 text-[13px] font-extrabold text-ink-500">
+                      {group.title} <span className="text-[11.5px] font-semibold">{group.places.length}곳</span>
+                    </p>
+                  )}
+                </li>,
+              ]
+            : []),
+          ...group.places.map((place) => (
+            <li key={place.id}>
+              <ExtractedPlaceRow
+                place={place}
+                level={levelOf(place)}
+                mention={mentionOf(place)}
+                saved={isCandidate(place.id)}
+                onToggle={() => handleToggle(place)}
+                onOpen={() => setDetail(place)}
+              />
+            </li>
+          )),
+        ])}
       </ul>
 
       <CardSection className="mx-5 mt-4" icon="search" accent="ink" title="어디서 찾았나요?">
