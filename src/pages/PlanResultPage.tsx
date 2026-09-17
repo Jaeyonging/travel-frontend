@@ -232,12 +232,7 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
 
   // 하단 노란 버튼: 카카오톡 공유
   const share = async () => {
-    // 안드로이드 앱(WebView)은 앱 쪽 대응이 아직이라 안내만 한다 — 앱이 준비되면 이 분기를 지우면 된다
-    // (웹 쪽은 lib/kakaoShare.ts 의 openInSameWindow 로 WebView에서도 열 수 있게 돼 있다)
-    if ((window as unknown as { AndroidApp?: unknown }).AndroidApp) {
-      toast('앱에서 카카오톡 공유는 곧 지원될 예정이에요. 지금은 위쪽 공유 아이콘으로 링크를 복사해 주세요.', 'default')
-      return
-    }
+    // 안드로이드 앱은 v1.2(versionCode 3)부터 intent:// 링크를 처리해 카카오톡을 연다 (ExternalLinks.kt)
     try {
       const how = await shareItinerary(itinerary, getPlace)
       if (how === 'kakao') toast('카카오톡을 열고 있어요', 'default')
