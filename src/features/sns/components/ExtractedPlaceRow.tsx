@@ -1,7 +1,7 @@
 import Photo from '@/components/photo'
 import Icon from '@/components/icon'
 import { CATEGORY_META } from '@/lib/constants'
-import { formatMinutes } from '@/lib/format'
+import { formatClock, formatMinutes } from '@/lib/format'
 import { sceneOfPlace } from '@/lib/scene'
 import { splitPlaceName } from '@/lib/placeName'
 import { cn } from '@/lib/cn'
@@ -12,6 +12,8 @@ export interface ExtractedPlaceRowProps {
   place: Place
   /** 이 분석에서의 확실도 — 없으면 장소 자체의 검증 상태 */
   level?: Verification
+  /** 영상에서 이 장소가 나오는 시각(초)과 그 시점으로 여는 주소 */
+  mention?: { sec: number; href: string }
   saved: boolean
   onToggle: () => void
   onOpen: () => void
@@ -21,6 +23,7 @@ export interface ExtractedPlaceRowProps {
 export default function ExtractedPlaceRow({
   place,
   level,
+  mention,
   saved,
   onToggle,
   onOpen,
@@ -60,6 +63,19 @@ export default function ExtractedPlaceRow({
           체류 {formatMinutes(place.stayMinutes)}
         </p>
         <p className="mt-1 line-clamp-2 text-[12px] leading-snug text-ink-500">{place.summary}</p>
+
+        {mention && (
+          <a
+            href={mention.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            className="mt-1 inline-flex items-center gap-1 text-[11.5px] font-semibold text-brand-600"
+          >
+            <Icon name="play" size={11} strokeWidth={2.4} />
+            영상 {formatClock(mention.sec)}쯤 나와요
+          </a>
+        )}
 
         {verification === 'needs_check' && (
           <p className="mt-1 flex items-center gap-1 text-[11.5px] font-semibold text-coral-600">

@@ -15,3 +15,11 @@ export function formatKm(km: number) {
 export function formatPercent(ratio: number) {
   return `${Math.round(ratio * 100)}%`
 }
+
+/** 영상 시각 — 195 → '3:15', 3725 → '1:02:05' */
+export function formatClock(sec: number) {
+  const h = Math.floor(sec / 3600)
+  const m = Math.floor((sec % 3600) / 60)
+  const s = String(sec % 60).padStart(2, '0')
+  return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`
+}

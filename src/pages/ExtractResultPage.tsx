@@ -75,6 +75,14 @@ export default function ExtractResultPage() {
   const notAdded = places.filter((p) => !isCandidate(p.id))
   // 이 분석에서의 확실도 (이름이 똑같으면 확정·비슷하면 유력). 옛 분석엔 없어서 장소 자체의 검증 상태로
   const levelOf = (place: Place): Verification => content.matchLevels?.[place.id] ?? place.verification
+  // 유튜브 영상이면 장소가 나오는 시점부터 재생하는 주소
+  const mentionOf = (place: Place) => {
+    const sec = content.mentionTimes?.[place.id]
+    if (sec == null || content.platform !== 'youtube') return undefined
+    const url = new URL(content.url)
+    url.searchParams.set('t', `${sec}s`)
+    return { sec, href: url.toString() }
+  }
 
   const handleToggle = (place: Place) => {
     const wasSaved = isCandidate(place.id)
@@ -119,6 +127,12 @@ export default function ExtractResultPage() {
           함께 보낸 메모: {note}
         </p>
       )}
+      {content.notice && (
+        <p className="mx-5 -mt-1 mb-3 flex items-start gap-1.5 text-[12px] leading-relaxed text-amber-700">
+          <Icon name="alert" size={13} className="mt-0.5 shrink-0 text-amber-600" />
+          {content.notice}
+        </p>
+      )}
       <VerificationSummary places={places} levelOf={levelOf} />
 
       <div className="mx-5 mt-3 flex items-start gap-2 rounded-xl bg-ink-50 px-3 py-2.5">
@@ -149,6 +163,7 @@ export default function ExtractResultPage() {
             <ExtractedPlaceRow
               place={place}
               level={levelOf(place)}
+              mention={mentionOf(place)}
               saved={isCandidate(place.id)}
               onToggle={() => handleToggle(place)}
               onOpen={() => setDetail(place)}
@@ -166,7 +181,7 @@ export default function ExtractResultPage() {
           ))}
         </div>
         <p className="mt-2.5 text-[11.5px] leading-relaxed text-ink-500">
-          원본 영상과 이미지 파일은 저장하지 않고, 장소 후보 텍스트만 추출합니다.
+          영상은 받지 않아요. 자막·음성과 장면 미리보기에서 장소 이름만 글자로 뽑고, 영상·음성·사진 파일은 저장하지 않습니다.
         </p>
       </CardSection>
 
