@@ -169,7 +169,7 @@ export default function AddPlaceSheet({ open, onClose, initialQuery = '' }: AddP
         </div>
 
         <p className="mt-2 text-[11.5px] leading-relaxed text-ink-300">
-          직접 추가한 곳은 공공데이터 확인 전이라 '확인필요'로 표시돼요. 일정과 길찾기에는 그대로 쓸 수 있어요.
+          카카오맵에서 찾은 곳도 일정과 길찾기에 그대로 쓸 수 있어요.
         </p>
       </div>
     </Sheet>

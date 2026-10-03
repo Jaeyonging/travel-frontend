@@ -7,7 +7,6 @@ import { sceneOfPlace } from '@/lib/scene'
 import { splitPlaceName } from '@/lib/placeName'
 import type { Place } from '@/types'
 import SaveButton from './SaveButton'
-import VerifyChip from './VerifyChip'
 
 export interface PlaceRowProps {
   place: Place
@@ -49,7 +48,6 @@ export default function PlaceRow({ place, saved, onToggle, onOpen, rank }: Place
         )}
         <div className="flex items-center gap-1.5">
           <p className="line-clamp-1 text-[15px] font-bold tracking-tight">{name}</p>
-          <VerifyChip level={place.verification} subtle />
         </div>
         <p className="mt-1 flex items-center gap-1.5 text-[12px] text-ink-500">
           {/* 분류는 여기 점 하나로만 알려줍니다 (예전엔 색기둥·사진배지·칩점 세 번 반복했습니다) */}

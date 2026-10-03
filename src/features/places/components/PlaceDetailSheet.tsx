@@ -12,7 +12,6 @@ import { placeTitle, splitPlaceName } from '@/lib/placeName'
 import { useCandidates, useCatalog } from '@/store'
 import type { Place, PlaceDetail } from '@/types'
 import PlaceVerificationCard from './PlaceVerificationCard'
-import VerifyChip from './VerifyChip'
 
 export interface PlaceDetailSheetProps {
   place: Place | null
@@ -138,7 +137,6 @@ export default function PlaceDetailSheet({ place, onClose }: PlaceDetailSheetPro
           </Badge>
           <Badge className="bg-ink-50 text-ink-700">{shown.city}</Badge>
           {title.label && <Badge className="bg-brand-50 text-brand-500">{title.label}</Badge>}
-          <VerifyChip level={shown.verification} />
         </div>
 
         <h2 className="mt-2.5 text-[21px] font-extrabold tracking-tight">{title.name}</h2>

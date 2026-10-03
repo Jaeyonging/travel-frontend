@@ -51,22 +51,22 @@ export const VERIFICATION_META: Record<
   { label: string; className: string; dot: string; help: string }
 > = {
   confirmed: {
-    label: '확정',
+    label: '확인됨',
     className: 'bg-brand-50 text-brand-600',
     dot: 'bg-brand-500',
-    help: '한국관광공사 OpenAPI에서 같은 장소를 찾았어요. 주소와 좌표까지 확인된 장소예요.',
+    help: '한국관광공사 공공데이터에서 같은 장소를 찾았어요. 주소와 위치까지 확인된 곳이에요.',
   },
   likely: {
-    label: '유력',
+    label: '이름 비슷',
     className: 'bg-sand-100 text-sand-700',
     dot: 'bg-sand-500',
-    help: '비슷한 이름의 장소가 조회됐어요. 주소가 맞는지 한 번만 확인해 주세요.',
+    help: '이름이 비슷한 장소를 찾았어요. 영상 속 그곳이 맞는지 주소를 한 번 봐 주세요.',
   },
   needs_check: {
-    label: '확인필요',
-    className: 'bg-coral-50 text-coral-600',
-    dot: 'bg-coral-500',
-    help: '공공데이터에서 못 찾은 장소예요. SNS에만 있는 별칭일 수 있어요.',
+    label: '위치 확인',
+    className: 'bg-amber-50 text-amber-700',
+    dot: 'bg-amber-500',
+    help: '관광공사 목록엔 없어서 카카오맵에서 찾은 곳이에요. 영상 속 그곳이 맞는지 주소를 한 번 봐 주세요.',
   },
 }
 

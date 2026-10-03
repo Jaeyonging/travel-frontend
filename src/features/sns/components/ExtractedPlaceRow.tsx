@@ -88,17 +88,20 @@ export default function ExtractedPlaceRow({
           </button>
         )}
 
-        {verification === 'needs_check' && (
-          <p className="mt-1 flex items-center gap-1 text-[11.5px] font-semibold text-coral-600">
-            <Icon name="alert" size={12} strokeWidth={2.2} />
-            공공데이터에서 못 찾았어요. 확인 후 담아주세요
-          </p>
-        )}
-        {verification === 'likely' && (
-          <p className="mt-1 flex items-center gap-1 text-[11.5px] font-semibold text-amber-700">
-            <Icon name="alert" size={12} strokeWidth={2.2} />
-            이름이 비슷한 장소예요. 맞는 곳인지 확인해 주세요
-          </p>
+        {verification !== 'confirmed' && (
+          <>
+            <p className="mt-1 flex items-center gap-1 text-[11.5px] font-semibold text-amber-700">
+              <Icon name="alert" size={12} strokeWidth={2.2} />
+              {verification === 'likely' ? '이름이 비슷한 곳이에요.' : '카카오맵에서 찾은 곳이에요.'} 맞는지
+              주소를 봐 주세요
+            </p>
+            {place.address && (
+              <p className="mt-0.5 flex items-start gap-1 text-[11.5px] leading-snug text-ink-500">
+                <Icon name="pin" size={12} className="mt-px shrink-0 text-ink-300" />
+                <span className="line-clamp-1">{place.address}</span>
+              </p>
+            )}
+          </>
         )}
       </div>
 

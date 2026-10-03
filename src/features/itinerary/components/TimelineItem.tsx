@@ -4,7 +4,6 @@ import { Badge } from '@/components/ui'
 import { CATEGORY_META, SLOT_META } from '@/lib/constants'
 import { sceneOfPlace } from '@/lib/scene'
 import { placeTitle } from '@/lib/placeName'
-import { VerifyChip } from '@/features/places'
 import type { ItineraryItem, Place } from '@/types'
 
 export interface TimelineItemProps {
@@ -68,7 +67,6 @@ export default function TimelineItem({
           ))}
           <Badge className={slot.className}>{slot.label}</Badge>
           <Badge className="bg-ink-50 text-ink-700">{CATEGORY_META[place.category].label}</Badge>
-          <VerifyChip level={place.verification} subtle />
         </div>
         <p className="mt-1 line-clamp-1 text-[15px] font-bold tracking-tight">{placeTitle(place.name)}</p>
         <p className="mt-0.5 line-clamp-1 text-[12px] text-ink-500">{item.note}</p>

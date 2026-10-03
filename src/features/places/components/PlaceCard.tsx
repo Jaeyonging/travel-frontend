@@ -5,7 +5,6 @@ import { sceneOfPlace } from '@/lib/scene'
 import { splitPlaceName } from '@/lib/placeName'
 import type { Place } from '@/types'
 import SaveButton from './SaveButton'
-import VerifyChip from './VerifyChip'
 
 export interface PlaceCardProps {
   place: Place
@@ -69,7 +68,6 @@ export default function PlaceCard({
               {place.rating.toFixed(1)}
             </span>
           )}
-          <VerifyChip level={place.verification} />
         </div>
       </div>
     </div>
