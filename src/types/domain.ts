@@ -21,6 +21,8 @@ export interface Place {
   contentId: string | null
   rating: number
   reviewCount: number
+  /** 링크 분석에서 이 장소가 나온 콘텐츠 수 (탐색 정렬용, 0이면 없음) */
+  popularity?: number
   stayMinutes: number
   openHours: string
   tags: string[]

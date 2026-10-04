@@ -62,7 +62,6 @@ export default function ExtractedPlaceRow({
           <span className="text-ink-200">·</span>
           체류 {formatMinutes(place.stayMinutes)}
         </p>
-        <p className="mt-1 line-clamp-2 text-[12px] leading-snug text-ink-500">{place.summary}</p>
 
         {mention && (
           <button
@@ -88,20 +87,12 @@ export default function ExtractedPlaceRow({
           </button>
         )}
 
-        {verification !== 'confirmed' && (
-          <>
-            <p className="mt-1 flex items-center gap-1 text-[11.5px] font-semibold text-amber-700">
-              <Icon name="alert" size={12} strokeWidth={2.2} />
-              {verification === 'likely' ? '이름이 비슷한 곳이에요.' : '카카오맵에서 찾은 곳이에요.'} 맞는지
-              주소를 봐 주세요
-            </p>
-            {place.address && (
-              <p className="mt-0.5 flex items-start gap-1 text-[11.5px] leading-snug text-ink-500">
-                <Icon name="pin" size={12} className="mt-px shrink-0 text-ink-300" />
-                <span className="line-clamp-1">{place.address}</span>
-              </p>
-            )}
-          </>
+        {/* 확인됨이 아니면 주소 한 줄만 — 무슨 뜻인지는 위 요약 카드가 한 번만 말한다 */}
+        {verification !== 'confirmed' && place.address && (
+          <p className="mt-1.5 flex items-start gap-1 text-[11.5px] leading-snug text-amber-700">
+            <Icon name="pin" size={12} className="mt-px shrink-0 text-amber-600" />
+            <span className="line-clamp-1">{place.address}</span>
+          </p>
         )}
       </div>
 

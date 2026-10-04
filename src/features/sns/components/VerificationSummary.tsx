@@ -27,6 +27,9 @@ export default function VerificationSummary({
           )
         })}
       </div>
+      {places.some((p) => levelOf(p) !== 'confirmed') && (
+        <p className="mt-2 text-[11.5px] text-white/70">확인됨이 아닌 곳은 주소가 맞는지 봐 주세요</p>
+      )}
     </div>
   )
 }

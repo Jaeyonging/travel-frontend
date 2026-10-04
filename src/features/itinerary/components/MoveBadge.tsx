@@ -104,7 +104,7 @@ export default function MoveBadge({ move, from, to }: MoveBadgeProps) {
             <LegRow key={`${leg.type}-${leg.from}`} leg={leg} />
           ))}
           <p className="px-1 text-[10.5px] text-ink-300">
-            터미널·역까지와 도착지까지의 시내 구간은 "대중교통 길찾기"에서 버스 번호를 확인하세요 · 국토교통부 TAGO 시간표
+            시내 구간은 "대중교통 길찾기"에서 · 출처: 국토교통부 TAGO
           </p>
         </div>
       )}

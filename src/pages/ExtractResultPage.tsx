@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import Icon from '@/components/icon'
-import { Badge, Button, CardSection, Chip } from '@/components/ui'
+import { Badge, Button, Chip } from '@/components/ui'
 import { TopBar, ActionBar } from '@/components/layout'
 import { ErrorState, LoadingScreen, useToast } from '@/components/feedback'
 import { PlaceDetailSheet } from '@/features/places'
@@ -12,11 +12,7 @@ import {
   VerificationSummary,
   YoutubePlayer,
   useSnsAnalysis,
-  useSnsQuota,
 } from '@/features/sns'
-import { savePendingSharedLink } from '@/lib/sharedLink'
-import { isMapLink } from '@/lib/url'
-import { useAuth } from '@/features/auth'
 import type { YoutubePlayerHandle } from '@/features/sns'
 import { placeTitle } from '@/lib/placeName'
 import { useCandidates } from '@/store'
@@ -37,8 +33,6 @@ export default function ExtractResultPage() {
   const analysis = useSnsAnalysis(url, note)
   const [detail, setDetail] = useState<Place | null>(null)
   const [scopeOpen, setScopeOpen] = useState(false)
-  const quota = useSnsQuota()
-  const { isLoggedIn } = useAuth()
   const playerRef = useRef<YoutubePlayerHandle>(null)
   const [playSec, setPlaySec] = useState<number | null>(null)
   // 영상이면 기본은 영상에 나오는 순서, 아니면 찾은(확실한) 순서
@@ -134,65 +128,6 @@ export default function ExtractResultPage() {
     )
   }
 
-  // 하루 분석 횟수를 다 씀 — 다른 사람들이 찾은 링크(무료)와, 게스트면 로그인 길을 보여준다
-  if (analysis.error?.code === 'daily_quota') {
-    const guest = quota?.tier !== 'member'
-    return (
-      <div className="flex min-h-dvh flex-col">
-        <TopBar title="분석 결과" back />
-        <div className="flex flex-1 flex-col items-center justify-center px-8 pb-10 text-center">
-          <span className="grid h-16 w-16 place-items-center rounded-2xl bg-brand-50 text-brand-600">
-            <Icon name="clock" size={28} strokeWidth={1.9} />
-          </span>
-          <h2 className="mt-5 text-[18px] font-extrabold tracking-tight">오늘 새 링크 분석을 다 썼어요</h2>
-          <p className="mt-2 text-[13px] leading-relaxed text-ink-500">
-            {guest
-              ? `게스트는 하루 ${quota?.limit ?? 3}번까지 새 링크를 분석할 수 있어요. 로그인하면 하루 5번으로 늘어나요.`
-              : `하루 ${quota?.limit ?? 5}번까지 새 링크를 분석할 수 있어요.`}
-            <br />
-            매일 0시에 다시 채워져요.
-          </p>
-          <div className="surface mt-5 w-full p-4 text-left">
-            <p className="flex items-center gap-1.5 text-[13.5px] font-extrabold text-ink-900">
-              <Icon name="link" size={15} strokeWidth={2.2} className="text-brand-500" />
-              이미 분석된 링크는 횟수 없이 열려요
-            </p>
-            <p className="mt-1 text-[12px] leading-relaxed text-ink-500">
-              다른 사람들이 찾아 둔 영상·블로그를 도시나 장소 이름으로 찾아볼 수 있어요.
-            </p>
-          </div>
-          <div className="mt-5 flex w-full flex-col gap-2">
-            {guest && (
-              <Button
-                size="lg"
-                full
-                onClick={() => {
-                  // 로그인하고 돌아오면 홈이 이 링크로 이어서 분석할지 묻는다 (lib/sharedLink.ts).
-                  // 게스트 계정으로 이미 들어와 있으면 MY가 곧바로 홈으로 돌려보내므로 보관하지 않는다
-                  if (!isLoggedIn) savePendingSharedLink(note && isMapLink(url) ? `${note} ${url}` : url)
-                  navigate(ROUTES.my)
-                }}
-              >
-                로그인하고 이 링크 분석하기
-              </Button>
-            )}
-            <Button
-              size="lg"
-              full
-              variant={guest ? 'outline' : 'primary'}
-              onClick={() => navigate(`${ROUTES.links}?tab=all`)}
-            >
-              모두가 찾은 링크 보기
-            </Button>
-            <Button size="lg" full variant="ghost" onClick={() => navigate(ROUTES.home)}>
-              홈으로
-            </Button>
-          </div>
-        </div>
-      </div>
-    )
-  }
-
   if (analysis.isError || !analysis.data) {
     return (
       <div className="flex min-h-dvh flex-col">
@@ -272,7 +207,6 @@ export default function ExtractResultPage() {
           content={content}
           onTime={setPlaySec}
           nowPlaying={nowPlaying}
-          timedCount={timedCount}
         />
       ) : (
         <SnsSourceCard content={content} />
@@ -291,20 +225,12 @@ export default function ExtractResultPage() {
       )}
       <VerificationSummary places={places} levelOf={levelOf} />
 
-      <div className="mx-5 mt-3 flex items-start gap-2">
-        <Icon name="shield" size={15} className="mt-0.5 shrink-0 text-brand-500" />
-        <p className="text-[11.5px] leading-relaxed text-ink-500">
-          찾은 장소를 관광공사 공공데이터와 맞춰보고, 얼마나 확실한지 배지로 솔직하게
-          보여드려요.
-        </p>
-      </div>
 
       {places.length === 0 && (
         <div className="mx-5 mt-4 rounded-2xl bg-amber-50 p-4">
           <p className="text-[13.5px] font-extrabold text-amber-700">영상에서 장소 이름을 찾지 못했어요</p>
           <p className="mt-1 text-[12px] leading-relaxed text-amber-700">
-            설명글에 장소 이름이 없거나, 관광공사 카탈로그에 없는 가게일 수 있어요. 탐색에서 직접 담거나 다른
-            영상으로 시도해 보세요.
+            탐색에서 직접 담거나 다른 영상을 넣어 보세요.
           </p>
           <div className="mt-3 flex gap-2">
             <Button size="md" onClick={() => navigate(ROUTES.explore)}>탐색에서 담기</Button>
@@ -366,7 +292,14 @@ export default function ExtractResultPage() {
         ])}
       </ul>
 
-      <CardSection className="mx-5 mt-4" icon="search" accent="ink" title="어디서 찾았나요?">
+      {/* 근거는 궁금한 사람만 펼쳐 본다 — 기본으로 펼쳐 두니 목록 끝이 설명문으로 끝났다 */}
+      <details className="surface group mx-5 mt-4 overflow-hidden">
+        <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-[13.5px] font-bold text-ink-700 [&::-webkit-details-marker]:hidden">
+          <Icon name="search" size={15} className="text-ink-500" />
+          <span className="flex-1">어디서 찾았나요?</span>
+          <Icon name="chevron-right" size={15} className="text-ink-300 transition-transform group-open:rotate-90" />
+        </summary>
+        <div className="border-t border-ink-100 p-4">
         <div className="flex flex-wrap gap-1.5">
           {content.signals.map((signal) => (
             <Badge key={signal} className="bg-ink-50 text-ink-700">
@@ -374,10 +307,12 @@ export default function ExtractResultPage() {
             </Badge>
           ))}
         </div>
-        <p className="mt-2.5 text-[11.5px] leading-relaxed text-ink-500">
-          영상은 받지 않아요. 자막·음성과 장면 미리보기에서 장소 이름만 글자로 뽑고, 영상·음성·사진 파일은 저장하지 않습니다.
-        </p>
-      </CardSection>
+        {content.signals.includes('한국관광공사 검증') && (
+          <p className="mt-2.5 text-[11.5px] text-ink-500">한국관광공사 실시간 확인 · 출처: ⓒ한국관광공사</p>
+        )}
+        <p className="mt-1 text-[11.5px] text-ink-500">영상·음성 파일은 저장하지 않아요</p>
+        </div>
+      </details>
 
       {places.length > 0 && (
         <ActionBar>

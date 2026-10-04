@@ -16,7 +16,7 @@ export interface ApiErrorOptions {
   retryable?: boolean
   /** 서버가 보낸 사람이 읽을 수 있는 이유 ({ error } 본문) */
   serverMessage?: string
-  /** 화면이 따로 안내하는 오류 구분 ({ code } 본문, 예: daily_quota) */
+  /** 화면이 따로 안내하는 오류 구분 ({ code } 본문) */
   code?: string
 }
 

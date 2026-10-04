@@ -27,7 +27,7 @@ import {
 import { FestivalDetailSheet } from '@/features/home'
 import { PlaceDetailSheet } from '@/features/places'
 import { DAY_COLORS } from '@/lib/constants'
-import { formatKm, formatMinutes, formatPercent } from '@/lib/format'
+import { formatKm, formatMinutes } from '@/lib/format'
 import { useAsync } from '@/hooks/useAsync'
 import { ApiError, api } from '@/lib/api'
 import { preloadKakaoShare, shareItinerary } from '@/lib/kakaoShare'
@@ -272,7 +272,6 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-[14px] font-extrabold">공유받은 일정이에요</p>
-            <p className="mt-0.5 text-[12px] text-ink-500">장소를 담아 내 여행에 쓰거나, 이 일정을 그대로 저장할 수 있어요</p>
           </div>
         </div>
       )}
@@ -280,14 +279,13 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
       {isMultiDay && (
         <div className="px-5 pb-4 pt-5">
           <p className="mb-2 text-[11.5px] font-bold text-ink-300">
-            여행 전체 · DAY 1 ~ DAY {itinerary.days.length} 합계
+            여행 전체
           </p>
           <StatRow
             stats={[
               { label: '들르는 곳', value: `${itinerary.summary.totalPlaces}곳` },
               { label: '이동 거리', value: formatKm(itinerary.summary.totalDistanceKm) },
               { label: '이동 시간', value: formatMinutes(itinerary.summary.totalMoveMinutes) },
-              { label: 'SNS 반영', value: formatPercent(itinerary.summary.snsPlaceRatio) },
             ]}
           />
         </div>
@@ -363,7 +361,7 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
         <div className="mx-5 mt-3 flex items-center gap-2 rounded-xl bg-amber-50 px-3 py-2.5">
           <Icon name="alert" size={14} className="shrink-0 text-amber-600" />
           <p className="min-w-0 flex-1 text-[11.5px] leading-relaxed text-amber-700">
-            순서를 직접 바꿔서 이동 시간을 다시 계산했어요
+            바꾼 순서로 다시 계산했어요
           </p>
           <button
             type="button"
@@ -381,7 +379,7 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
       {reordering ? (
         <div className="pt-3">
           <p className="px-5 pb-2 text-[11.5px] text-ink-500">
-            오른쪽 손잡이를 끌어서 순서를 바꾸세요. 놓으면 이동 시간이 다시 계산됩니다.
+            손잡이를 끌어 순서를 바꾸세요
           </p>
           <DayReorderList
             places={items.map((item) => getPlace(item.placeId)!)}
@@ -505,7 +503,7 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
       {/* 권역별로 나눠 만들기 — 한 권역을 골라 그 장소들로 새 일정을 만든다 */}
       <Sheet open={splitOpen} onClose={() => setSplitOpen(false)} title="어느 권역부터 만들까요?">
         <p className="px-5 text-[12.5px] leading-relaxed text-ink-500">
-          권역마다 따로 만들면 하루에 긴 이동이 줄어요. 지금 일정은 그대로 남아요.
+          지금 일정은 그대로 남아요
         </p>
         <div className="space-y-2 px-5 pb-3 pt-3">
           {regionGroups.map((group) => (

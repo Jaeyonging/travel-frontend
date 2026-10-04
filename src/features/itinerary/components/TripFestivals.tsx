@@ -42,7 +42,6 @@ export default function TripFestivals({ festivals, onOpen }: TripFestivalsProps)
       <CardSection
         icon="sparkle"
         title="여행 기간에 열리는 축제"
-        desc="일정 근처에서 날짜가 겹쳐요. 눌러서 자세히 보세요."
         right={<span className="text-[12px] font-bold text-ink-300">{festivals.length}</span>}
         bare
       >

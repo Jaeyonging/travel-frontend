@@ -230,7 +230,7 @@ export default function PlaceDetailSheet({ place, onClose }: PlaceDetailSheetPro
                 한국관광공사 반려동물 동반여행 정보에 등록된 곳이에요.
               </p>
             )}
-            <p className="mt-2 text-[11px] text-ink-500">동반 조건은 바뀔 수 있으니 방문 전에 한 번 더 확인해 주세요.</p>
+            <p className="mt-2 text-[11px] text-ink-500">방문 전에 한 번 더 확인해 주세요</p>
           </div>
         )}
 

@@ -19,13 +19,13 @@ import { ROUTES } from '@/app/routes'
 import { hasPendingSharedLink } from '@/lib/sharedLink'
 
 type MenuAction = 'notifications' | 'links' | 'install' | 'share' | 'privacy' | 'insights'
-const MENU: { icon: IconName; label: string; sub?: string; action: MenuAction }[] = [
-  { icon: 'bell', label: '알림', sub: '링크 분석이 끝나면 여기로 알려드려요', action: 'notifications' },
-  { icon: 'link', label: '분석한 링크', sub: '내가 분석한 링크와 모두가 찾은 링크 · 오늘 남은 분석 횟수', action: 'links' },
-  { icon: 'chart', label: '강원 여행 인사이트', sub: '사람들이 찾고 떠나는 곳 · 지자체·관광재단용 통계', action: 'insights' },
-  { icon: 'pin', label: '홈 화면에 앱으로 추가', sub: '바로 열고, 담은 곳은 오프라인에서도', action: 'install' },
+const MENU: { icon: IconName; label: string; action: MenuAction }[] = [
+  { icon: 'bell', label: '알림', action: 'notifications' },
+  { icon: 'link', label: '분석한 링크', action: 'links' },
+  { icon: 'chart', label: '강원 여행 인사이트', action: 'insights' },
+  { icon: 'pin', label: '홈 화면에 앱으로 추가', action: 'install' },
   { icon: 'share', label: '친구에게 앱 공유하기', action: 'share' },
-  { icon: 'shield', label: '데이터 및 개인정보', sub: '원본 영상은 저장하지 않아요', action: 'privacy' },
+  { icon: 'shield', label: '데이터 및 개인정보', action: 'privacy' },
 ]
 
 const APP_URL = 'https://travel.jaeyonging.com/'
@@ -131,15 +131,11 @@ function LoginCard() {
     <div className="surface mx-5 my-4 overflow-hidden">
       {/* 숲색 표지 — 흰 카드만 쌓이지 않도록 여권 표지처럼 한 겹 얹습니다 */}
       <div className="relative bg-brand-500 px-5 pb-5 pt-5">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-bold text-brand-100 ring-1 ring-inset ring-white/20">
-          <Icon name="bookmark" size={11} strokeWidth={2.4} />
-          내 여행 보관함
-        </span>
-        <p className="mt-2.5 font-display text-[20px] font-extrabold leading-tight text-white">
+        <p className="font-display text-[20px] font-extrabold leading-tight text-white">
           {expired ? '다시 로그인해 주세요' : '로그인하고 여행을 저장하세요'}
         </p>
         <p className="mt-1.5 text-[12.5px] leading-relaxed text-brand-100">
-          지금 담은 곳과 일정은 이 기기에만 있어요. 로그인하면 계정에 보관돼 어느 기기에서든 이어서 볼 수 있어요.
+          어느 기기에서든 이어서 볼 수 있어요.
         </p>
       </div>
 
@@ -148,7 +144,7 @@ function LoginCard() {
         <div className="mb-3 flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2.5">
           <Icon name="alert" size={15} className="mt-0.5 shrink-0 text-amber-600" />
           <p className="text-[12px] leading-relaxed text-amber-700">
-            로그인이 만료돼 잠시 로그아웃됐어요. 기기에 있던 담은 곳과 일정은 그대로 두었고, 다시 로그인하면 계정 데이터와 합쳐요.
+            로그인이 만료됐어요. 담은 곳과 일정은 그대로예요.
           </p>
         </div>
       )}
@@ -226,7 +222,6 @@ export default function MyPage() {
   const categoryCounts = Object.entries(
     candidates.reduce<Record<string, number>>((m, p) => ((m[p.category] = (m[p.category] || 0) + 1), m), {}),
   ).sort((a, b) => b[1] - a[1])
-  const topCity = cityCounts[0]?.[0]
   const regionOfCity = (city: string) => places.find((p) => p.city === city)?.regionId
 
   const handleInstall = async () => {
@@ -276,9 +271,7 @@ export default function MyPage() {
               <p className="truncate text-[17px] font-extrabold tracking-tight">{user.nickname}님</p>
               <Badge className="bg-ink-50 text-ink-500">{user.isGuest ? '게스트' : user.provider === 'apple' ? 'Apple' : user.provider === 'google' ? 'Google' : '카카오'}</Badge>
             </div>
-            <p className="mt-0.5 text-[12px] text-ink-500">
-              {user.isGuest ? '게스트는 24시간 뒤 사라져요. 카카오·Google로 로그인하면 계속 보관돼요' : '담은 곳과 일정이 계정에 저장돼 다른 기기에서도 이어져요'}
-            </p>
+            {user.isGuest && <p className="mt-0.5 text-[12px] text-ink-500">24시간 뒤 사라져요</p>}
           </div>
           <button type="button" onClick={handleLogout} className="pressable shrink-0 rounded-lg px-2 py-1.5 text-[12px] font-bold text-ink-500">
             로그아웃
@@ -317,7 +310,7 @@ export default function MyPage() {
             <div className="min-w-0 flex-1">
               <p className="text-[14px] font-extrabold text-brand-600">다음 여행이 아직 없어요</p>
               <p className="mt-0.5 text-[12px] text-ink-500">
-                {candidates.length >= 2 ? `담아둔 ${candidates.length}곳으로 지금 일정을 만들 수 있어요` : '링크를 붙여넣어 장소를 담는 것부터 시작해요'}
+                {candidates.length >= 2 ? `담은 ${candidates.length}곳으로 일정 만들기` : '링크로 장소부터 담아 보세요'}
               </p>
             </div>
             <Icon name="chevron-right" size={18} className="text-brand-400" />
@@ -345,7 +338,7 @@ export default function MyPage() {
       {/* 내 취향 (담은 곳이 있을 때만) */}
       {candidates.length > 0 && (
         <section className="px-5 pb-4">
-          <CardSection icon="bookmark" title="담은 곳으로 본 내 취향">
+          <CardSection icon="bookmark" title="내 취향">
           <div className="flex flex-wrap gap-1.5">
             {cityCounts.slice(0, 4).map(([city, n]) => (
               <button
@@ -363,11 +356,6 @@ export default function MyPage() {
               </span>
             ))}
           </div>
-          {topCity && (
-            <p className="mt-2 text-[12px] text-ink-500">
-              {topCity}를 가장 많이 담았어요. 눌러서 {topCity} 근처를 더 둘러보세요.
-            </p>
-          )}
           </CardSection>
         </section>
       )}
@@ -378,7 +366,6 @@ export default function MyPage() {
           icon="route"
           accent="sea"
           title="기본 여행 설정"
-          desc="일정 만들기에 미리 채워져요. 로그인하면 계정에 저장돼요."
         >
         <div className="space-y-3">
           <div>
@@ -455,7 +442,6 @@ export default function MyPage() {
               <Icon name={menu.icon} size={19} className="text-ink-500" />
               <span className="min-w-0 flex-1">
                 <span className="block text-[14px] font-semibold">{menu.label}</span>
-                {menu.sub && <span className="block text-[11.5px] text-ink-300">{menu.sub}</span>}
               </span>
               {menu.action === 'install' && canInstall && <Badge className="bg-brand-50 text-brand-600">설치 가능</Badge>}
               <Icon name="chevron-right" size={17} className="text-ink-300" />
@@ -499,7 +485,7 @@ export default function MyPage() {
       )}
 
       <p className="px-5 pt-6 text-[11px] leading-relaxed text-ink-300">
-        장소·축제 정보는 한국관광공사 공공데이터를 매일 갱신합니다.
+        출처: ⓒ한국관광공사
       </p>
     </div>
   )

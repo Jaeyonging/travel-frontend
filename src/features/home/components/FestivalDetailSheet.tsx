@@ -75,7 +75,7 @@ export default function FestivalDetailSheet({ festival, sceneIndex = 0, overlaps
         )}
 
         <p className="mt-4 text-[11.5px] leading-relaxed text-ink-300">
-          한국관광공사 국문 관광정보 서비스(TourAPI)에서 받아온 정보예요. 일정과 장소는 주최 측 사정으로
+          한국관광공사에서 받아온 정보예요(출처: ⓒ한국관광공사). 일정과 장소는 주최 측 사정으로
           바뀔 수 있으니 방문 전에 한 번 더 확인해 주세요.
         </p>
 

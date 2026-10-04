@@ -7,6 +7,7 @@ import { useToast } from '@/components/feedback'
 import { AddPlaceSheet, PlaceDetailSheet, PlaceRow, PlaceRowSkeleton, usePlaceFilter, type CategoryFilter } from '@/features/places'
 import { CATEGORY_META, CATEGORY_ORDER } from '@/lib/constants'
 import { cn } from '@/lib/cn'
+import { api } from '@/lib/api'
 import { useCandidates, useCatalog } from '@/store'
 import { ROUTES } from '@/app/routes'
 import type { Place } from '@/types'
@@ -36,6 +37,35 @@ export default function ExplorePage() {
   // 목록에 없는 곳 직접 찾아 담기 (카카오맵 검색)
   const [addOpen, setAddOpen] = useState(false)
   const typed = filter.query.trim()
+
+  // 검색어는 한국관광공사 키워드 검색(searchKeyword2)도 실시간으로 불러, 카탈로그 검색 결과 앞에 합친다.
+  // API 결과에도 지금 고른 권역·시군·분류·반려동물 필터를 똑같이 적용한다
+  const [tourHits, setTourHits] = useState<{ q: string; places: Place[]; total: number } | null>(null)
+  const [tourLoading, setTourLoading] = useState(false)
+  useEffect(() => {
+    if (typed.length < 2) { setTourHits(null); setTourLoading(false); return }
+    let alive = true
+    setTourLoading(true)
+    const t = window.setTimeout(() => {
+      api.searchTourPlaces(typed)
+        .then((r) => { if (alive) setTourHits({ q: typed, places: r.places, total: r.total }) })
+        .catch(() => { if (alive) setTourHits(null) })
+        .finally(() => { if (alive) setTourLoading(false) })
+    }, 400)
+    return () => { alive = false; window.clearTimeout(t) }
+  }, [typed])
+  const result = useMemo(() => {
+    const hits = tourHits && tourHits.q === typed ? tourHits.places : []
+    const kept = hits.filter((p) =>
+      (filter.regionId === 'all' || p.regionId === filter.regionId) &&
+      (filter.city === 'all' || p.city === filter.city) &&
+      (filter.category === 'all' || p.category === filter.category) &&
+      (!filter.petOnly || p.pet),
+    )
+    if (!kept.length) return filter.result
+    const seen = new Set(kept.map((p) => p.id))
+    return [...kept, ...filter.result.filter((p) => !seen.has(p.id))]
+  }, [filter.result, filter.regionId, filter.city, filter.category, filter.petOnly, tourHits, typed])
 
   /*
    * 시군 칩은 항상 보여줍니다. 권역 이름(동해안권 등)은 여행을 자주 다니지 않으면
@@ -68,8 +98,8 @@ export default function ExplorePage() {
     setLimit(PAGE_SIZE)
     if (firstRender.current) { firstRender.current = false; return }
     window.scrollTo({ top: 0 })
-  }, [filter.result])
-  const visiblePlaces = filter.result.slice(0, limit)
+  }, [result])
+  const visiblePlaces = result.slice(0, limit)
 
   /*
    * 시군 묶음 — '지역' 정렬이고 시군을 따로 좁히지 않았을 때만 씁니다.
@@ -79,9 +109,9 @@ export default function ExplorePage() {
   const cityTotals = useMemo(() => {
     if (!grouped) return new Map<string, number>()
     const m = new Map<string, number>()
-    for (const p of filter.result) m.set(p.city, (m.get(p.city) ?? 0) + 1)
+    for (const p of result) m.set(p.city, (m.get(p.city) ?? 0) + 1)
     return m
-  }, [grouped, filter.result])
+  }, [grouped, result])
   const groups = useMemo(() => {
     if (!grouped) return []
     const out: { city: string; regionId: string; places: Place[] }[] = []
@@ -149,6 +179,15 @@ export default function ExplorePage() {
             </button>
           )}
         </div>
+        {typed.length >= 2 && (
+          <p className="mt-1.5 px-1 text-[11.5px] text-ink-300" aria-live="polite">
+            {tourLoading
+              ? '실시간 검색 중…'
+              : tourHits?.q === typed
+                ? `실시간 검색 ${tourHits.total}곳 · 출처: ⓒ한국관광공사`
+                : ''}
+          </p>
+        )}
       </div>
 
       <div
@@ -210,7 +249,7 @@ export default function ExplorePage() {
       <div className="flex items-center justify-between gap-2 px-5 pb-1.5 pt-3.5">
         <p className="text-[12.5px] font-bold text-ink-700">
           <span className="text-[15px] font-extrabold text-ink-900">
-            {filter.result.length.toLocaleString()}
+            {result.length.toLocaleString()}
           </span>
           곳
           {filter.city !== 'all'
@@ -254,15 +293,10 @@ export default function ExplorePage() {
         </div>
       </div>
 
-      {/* 어떤 순서로 보여주는지 한 줄로 밝혀 둡니다 */}
-      <p className="px-5 pb-3 text-[11.5px] text-ink-300">
-        {filter.sort === 'city' && '시군별로 묶어서 보여드려요'}
-        {filter.sort === 'name' && '이름 가나다순이에요'}
-        {filter.sort === 'sns' && '영상·블로그에서 찾은 곳을 먼저 보여드려요'}
-      </p>
+      <div className="pb-3" />
 
       {/* 검색어가 있으면 결과가 있든 없든 '목록에 없는 곳' 길을 열어 둡니다 */}
-      {typed.length >= 2 && filter.result.length > 0 && (
+      {typed.length >= 2 && result.length > 0 && (
         <button
           type="button"
           onClick={() => setAddOpen(true)}
@@ -270,16 +304,16 @@ export default function ExplorePage() {
         >
           <Icon name="plus" size={15} strokeWidth={2.3} className="shrink-0 text-brand-500" />
           <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-ink-700">
-            찾는 곳이 없나요? ‘{typed}’ 카카오맵에서 찾아 담기
+            ‘{typed}’ 카카오맵에서 찾기
           </span>
           <Icon name="chevron-right" size={14} className="shrink-0 text-ink-300" />
         </button>
       )}
 
-      {mapMode && filter.result.length > 0 && (
+      {mapMode && result.length > 0 && (
         <div className="relative mx-4 mb-3 overflow-hidden rounded-[20px] shadow-card ring-1 ring-inset ring-ink-900/5">
           <TripMap
-            markers={filter.result.slice(0, 80).map((place, i) => ({
+            markers={result.slice(0, 80).map((place, i) => ({
               place,
               index: i + 1,
               color: regions.find((r) => r.id === place.regionId)?.color ?? '#1b4d3c',
@@ -287,15 +321,15 @@ export default function ExplorePage() {
             }))}
             height={340}
             showLabels
-            onSelect={(id) => setDetail(filter.result.find((p) => p.id === id) ?? null)}
+            onSelect={(id) => setDetail(result.find((p) => p.id === id) ?? null)}
           />
           <p className="absolute bottom-2 left-3 rounded-full bg-white/90 px-2 py-1 text-[10.5px] font-semibold text-ink-500 backdrop-blur">
-            {filter.result.length > 80 ? '상위 80곳만 표시 · 검색이나 분류로 좁혀 보세요' : `${filter.result.length}곳 표시 · 핀을 누르면 상세`}
+            {result.length > 80 ? '상위 80곳' : `${result.length}곳`}
           </p>
         </div>
       )}
 
-      {filter.result.length > 0 ? (
+      {result.length > 0 ? (
         <>
           {grouped ? (
             /* 시군마다 종이를 따로 두어, 수천 곳이 한 덩어리로 이어지지 않게 합니다 */
@@ -351,7 +385,7 @@ export default function ExplorePage() {
               </ul>
             </div>
           )}
-          {filter.result.length > limit && (
+          {result.length > limit && (
             <div ref={sentinelRef} className="sheet mx-4 mt-3.5">
               <PlaceRowSkeleton rows={3} />
             </div>
@@ -360,7 +394,7 @@ export default function ExplorePage() {
       ) : (
         <EmptyState
           title="찾는 장소가 없어요"
-          description="목록에 없는 가게나 숙소는 카카오맵에서 찾아 직접 담을 수 있어요."
+          description="카카오맵에서 찾아 직접 담을 수 있어요"
           action={
             <div className="flex flex-col items-center gap-2">
               <Button onClick={() => setAddOpen(true)}>
@@ -380,16 +414,7 @@ export default function ExplorePage() {
       )}
 
       {/* 목록 끝 — 홈 푸터와 같은 색 띠로 마무리해 스크롤이 어디서 끝나는지 분명히 합니다 */}
-      <div className="mt-6 border-t border-ink-200/60 bg-parchment px-6 py-7">
-        <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-400">
-          <span aria-hidden className="h-[2px] w-4 rounded-full bg-amber-300" />
-          데이터 출처
-        </p>
-        <p className="mt-2 text-[11.5px] leading-relaxed text-ink-500">
-          한국관광공사 국문 관광정보 서비스(TourAPI)에 등록된 강원도 장소예요. 매일 자정에 새로
-          받아옵니다.
-        </p>
-      </div>
+      <p className="mt-6 border-t border-ink-200/60 bg-parchment px-6 py-6 text-[11.5px] text-ink-500">출처: ⓒ한국관광공사</p>
 
       <PlaceDetailSheet place={detail} onClose={() => setDetail(null)} />
       <AddPlaceSheet open={addOpen} onClose={() => setAddOpen(false)} initialQuery={typed} />

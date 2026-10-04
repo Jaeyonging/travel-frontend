@@ -20,9 +20,6 @@ const TONE: Record<SectionTone, string> = {
 
 export interface SectionProps {
   title: string
-  /** 제목 위 작은 머리말 (예: 추천, 지금 강원도) */
-  eyebrow?: string
-  desc?: string
   action?: string
   onAction?: () => void
   /** 바탕 띠 (기본: 바탕색 그대로) */
@@ -31,11 +28,12 @@ export interface SectionProps {
   className?: string
 }
 
-/** 피드 섹션 헤더 + 본문 */
+/**
+ * 피드 섹션 헤더 + 본문.
+ * 제목 한 줄만 둔다 — 예전엔 머리말·제목·설명 3단이라 홈을 내리면 읽을 글이 끝없이 이어졌다(2026-10-04 피드백)
+ */
 export default function Section({
   title,
-  eyebrow,
-  desc,
   action,
   onAction,
   tone = 'plain',
@@ -49,9 +47,6 @@ export default function Section({
       className={cn('reveal', tone === 'plain' ? 'py-7' : 'py-8', TONE[tone], shown && 'reveal-in', className)}
     >
       <div className="mb-3.5 px-5">
-        {eyebrow && (
-          <p className="mb-1.5 text-[11.5px] font-bold tracking-[0.08em] text-brand-400">{eyebrow}</p>
-        )}
         <div className="flex items-baseline gap-3">
           <h2 className="min-w-0 flex-1 text-[20px] font-extrabold leading-tight tracking-tight text-ink-900 min-[380px]:text-[21px]">
             {title}
@@ -67,7 +62,6 @@ export default function Section({
             </button>
           )}
         </div>
-        {desc && <p className="mt-1.5 max-w-[38ch] text-[13px] leading-snug text-ink-500">{desc}</p>}
       </div>
       {children}
     </section>

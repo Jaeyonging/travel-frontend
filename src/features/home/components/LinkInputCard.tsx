@@ -1,29 +1,29 @@
 import { useEffect, useRef, useState } from 'react'
-import Icon from '@/components/icon'
+import Icon, { type IconName } from '@/components/icon'
 import Photo from '@/components/photo'
 import { Button } from '@/components/ui'
 import { sceneOfPlace } from '@/lib/scene'
 import { splitLinkInput } from '@/lib/url'
-import { cn } from '@/lib/cn'
-import type { Place, SnsContent, SnsQuota } from '@/types'
+import type { Place } from '@/types'
 
 /** 아래쪽 배너가 이 입력창으로 되돌아올 때 쓰는 id */
 export const LINK_INPUT_ID = 'home-link-input'
 
+const STEPS: { icon: IconName; label: string }[] = [
+  { icon: 'link', label: '링크 붙여넣기' },
+  { icon: 'sparkle', label: '장소 찾기' },
+  { icon: 'route', label: '일정 완성' },
+]
+
 export interface LinkInputCardProps {
   /** 배경 사진으로 쓸 대표 명소 (없으면 일러스트) */
   cover?: Place
-  samples: SnsContent[]
   /** note: 영상 속 장소 이름 등 선택 메모 */
   onAnalyze: (url: string, note?: string) => void
   onPasteFallback: () => string
   onToast: (message: string) => void
   /** 공유 진입에서 "나중에"를 고른 경우 등, 밖에서 입력창을 채워 줄 때 */
   initialUrl?: string
-  /** 오늘 남은 분석 횟수 (못 받아왔으면 null) */
-  quota?: SnsQuota | null
-  /** 이미 분석된 링크 모아보기로 */
-  onBrowse?: () => void
 }
 
 /**
@@ -35,13 +35,10 @@ export interface LinkInputCardProps {
  */
 export default function LinkInputCard({
   cover,
-  samples,
   onAnalyze,
   onPasteFallback,
   onToast,
   initialUrl,
-  quota,
-  onBrowse,
 }: LinkInputCardProps) {
   const [url, setUrl] = useState(initialUrl ? splitLinkInput(initialUrl).url : '')
   // 선택 메모 — 설명란·자막에 장소 이름이 없는 영상이면 사용자가 알려준 이름으로 찾는다
@@ -110,30 +107,29 @@ export default function LinkInputCard({
         <div className="absolute inset-0 bg-gradient-to-b from-ink-900/75 via-ink-900/70 to-ink-900/85" />
       </div>
 
-      <div className="relative px-5 pb-7 pt-4">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-bold text-white ring-1 ring-inset ring-white/25 backdrop-blur">
-          <span className="relative flex h-1.5 w-1.5">
-            <span className="absolute inline-flex h-full w-full animate-ripple rounded-full bg-white" />
-            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-white" />
-          </span>
-          강원도 18개 시군
-        </span>
-
-        <h1 className="mt-3 text-[27px] font-extrabold leading-[1.2] tracking-[-0.022em] text-white min-[380px]:text-[29px]">
+      <div className="relative px-5 pb-6 pt-6">
+        <h1 className="text-[27px] font-extrabold leading-[1.2] tracking-[-0.022em] text-white min-[380px]:text-[29px]">
           영상 속 강원도를
           <br />
           일정으로.
         </h1>
-        <p className="mt-1.5 max-w-[30ch] text-[13.5px] leading-relaxed text-white/80">
-          유튜브·블로그 링크 하나면 그 안의 장소를 찾아 실제 이동 시간까지 계산해 드려요.
-        </p>
+
+        {/* 쓰는 법은 문장 대신 세 칸으로 — 첫 화면에서 설명 문단을 읽지 않아도 흐름이 보이게 */}
+        <ol className="mt-4 flex items-center gap-1.5 text-[12px] font-bold text-white/90">
+          {STEPS.map((step, i) => (
+            <li key={step.label} className="flex items-center gap-1.5">
+              {i > 0 && <Icon name="chevron-right" size={12} strokeWidth={2.6} className="text-white/45" />}
+              <span className="flex items-center gap-1.5 rounded-full bg-white/15 py-1 pl-1 pr-2.5 ring-1 ring-inset ring-white/20 backdrop-blur">
+                <span className="grid h-5 w-5 place-items-center rounded-full bg-white text-brand-600">
+                  <Icon name={step.icon} size={11} strokeWidth={2.6} />
+                </span>
+                {step.label}
+              </span>
+            </li>
+          ))}
+        </ol>
 
         <div className="mt-4 rounded-2xl bg-white p-3.5 shadow-[0_18px_40px_-18px_rgba(0,0,0,.6)]">
-          <div className="mb-2 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 px-0.5">
-              <span className="text-[13.5px] font-extrabold text-ink-900">링크 하나면 끝</span>
-              <span className="text-[11.5px] font-semibold text-ink-500">유튜브 영상 · 블로그 글</span>
-            </div>
-
             <div className="flex items-center gap-2 rounded-xl px-3 ring-1 ring-inset ring-ink-200 transition focus-within:ring-[1.5px] focus-within:ring-brand-400">
               <Icon name="link" size={18} className="shrink-0 text-ink-300" />
               <input
@@ -203,7 +199,7 @@ export default function LinkInputCard({
                 className="pressable mt-2 flex items-center gap-1 px-0.5 text-[12px] font-semibold text-ink-500"
               >
                 <Icon name="plus" size={12} strokeWidth={2.4} />
-                영상 속 장소 이름을 알면 메모로 알려주기 (선택)
+                장소 이름 메모 (선택)
               </button>
             )}
 
@@ -212,63 +208,8 @@ export default function LinkInputCard({
               영상 속 여행지 찾기
             </Button>
 
-            {quota ? (
-              // 하루 분석 횟수 — 다 써도 이미 분석된 링크는 볼 수 있어 그쪽 길을 바로 옆에 둔다
-              <div className="mt-3 flex items-center gap-2 border-t border-ink-100 pt-2.5">
-                <span className="flex shrink-0 gap-1" aria-hidden>
-                  {Array.from({ length: quota.limit }, (_, i) => (
-                    <span
-                      key={i}
-                      className={cn('h-1.5 w-1.5 rounded-full', i < quota.remaining ? 'bg-brand-500' : 'bg-ink-200')}
-                    />
-                  ))}
-                </span>
-                <span
-                  className={cn(
-                    'min-w-0 flex-1 truncate text-[11.5px] font-semibold',
-                    quota.remaining ? 'text-ink-500' : 'text-amber-700',
-                  )}
-                >
-                  {quota.remaining ? `오늘 새 링크 분석 ${quota.remaining}번 남음` : '오늘 새 링크 분석을 다 썼어요'}
-                </span>
-                {onBrowse && (
-                  <button
-                    type="button"
-                    onClick={onBrowse}
-                    className="pressable-sm flex shrink-0 items-center gap-0.5 text-[11.5px] font-bold text-brand-600"
-                  >
-                    분석된 링크 보기
-                    <Icon name="chevron-right" size={12} strokeWidth={2.6} />
-                  </button>
-                )}
-              </div>
-            ) : (
-              <div className="mt-3 flex items-center justify-center gap-1 border-t border-ink-100 pt-2.5 text-[11.5px] font-semibold text-ink-500">
-                {['링크 붙여넣기', '장소 자동 추출', '일정 완성'].map((step, i) => (
-                  <span key={step} className="flex items-center gap-1">
-                    {i > 0 && <Icon name="chevron-right" size={11} strokeWidth={2.6} className="text-ink-300" />}
-                    {step}
-                  </span>
-                ))}
-              </div>
-            )}
         </div>
 
-        {samples.length > 0 && (
-          <div className="no-scrollbar mt-3 flex gap-1.5 overflow-x-auto">
-            {samples.map((sample) => (
-              <button
-                key={sample.id}
-                type="button"
-                onClick={() => onAnalyze(sample.url)}
-                className="pressable flex shrink-0 items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-[12px] font-semibold text-white ring-1 ring-inset ring-white/25 backdrop-blur"
-              >
-                <Icon name={sample.platform === 'youtube' ? 'play' : sample.platform === 'web' ? 'link' : 'instagram'} size={12} />
-                {sample.title.slice(0, 12)}…
-              </button>
-            ))}
-          </div>
-        )}
       </div>
     </section>
   )

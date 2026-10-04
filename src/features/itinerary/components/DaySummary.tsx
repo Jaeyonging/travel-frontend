@@ -125,7 +125,6 @@ export default function DaySummary({
           </div>
         ))}
       </div>
-      <p className="mt-2 text-[11.5px] text-ink-300">초록 칸은 장소 사이 이동, 회색 칸은 머무는 시간이에요.</p>
     </section>
   )
 }

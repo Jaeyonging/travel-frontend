@@ -13,7 +13,6 @@ const SECTIONS: { title: string; icon: IconName; accent: CardAccent; body: strin
       'Google로 로그인 시 Google이 제공하는 사용자 식별자, 이름, 프로필 사진, 이메일 주소를 받습니다. 이메일은 계정을 구분하는 데만 쓰고 광고나 마케팅에 쓰지 않습니다.',
       '게스트로 시작하면 임의의 게스트 ID만 만들어지며 24시간 뒤 자동으로 지워집니다.',
       '담은 곳, 분석한 SNS 링크, 만든 일정은 로그인한 계정에 연결해 저장합니다. 로그인하지 않으면 이 기기 브라우저에만 남습니다.',
-      '하루 링크 분석 횟수(게스트 3번, 회원 5번)를 세기 위해 새 링크 분석을 시작한 날짜와 요청 IP 주소를 기록합니다. 어떤 링크였는지는 기록하지 않고, IP 주소는 이틀 뒤 지웁니다.',
     ],
   },
   {
@@ -58,7 +57,7 @@ const SECTIONS: { title: string; icon: IconName; accent: CardAccent; body: strin
     title: '문의',
     icon: 'bell',
     accent: 'ink',
-    body: ['강원 플랜잇 운영자: wodyd1318@naver.com', '시행일: 2026년 8월 24일 / 최근 수정: 2026년 9월 17일 (하루 분석 횟수 기록, 모두가 찾은 링크 목록 추가)'],
+    body: ['강원 플랜잇 운영자: wodyd1318@naver.com', '시행일: 2026년 8월 24일 / 최근 수정: 2026년 9월 20일 (하루 분석 횟수 제한과 그 기록 삭제)'],
   },
 ]
 

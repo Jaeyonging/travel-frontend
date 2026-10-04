@@ -61,7 +61,7 @@ export default function SelectedPlacesStrip({
         </div>
 
         <p className="mt-3 text-[11.5px] text-ink-500">
-          예상 체류 {formatMinutes(totalStay)} · 이동 시간은 지금 계산해 드려요
+          예상 체류 {formatMinutes(totalStay)}
         </p>
       </CardSection>
     </div>

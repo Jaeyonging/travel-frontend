@@ -81,7 +81,7 @@ export default function TripConditionForm({ value, onChange }: TripConditionForm
         )}
       </Block>
 
-      <Block step={3} accent="forest" title="누구와 함께 가세요?" desc="가족이면 하루를 여유 있게, 반려동물이면 동반 가능한 곳부터 넣어요">
+      <Block step={3} accent="forest" title="누구와 함께 가세요?">
         <div className="flex flex-wrap gap-1.5">
           {COMPANION_OPTIONS.map((option) => (
             <Chip
@@ -95,7 +95,7 @@ export default function TripConditionForm({ value, onChange }: TripConditionForm
         </div>
       </Block>
 
-      <Block step={4} accent="coral" title="어떤 걸 더 넣을까요?" desc="고른 취향에 맞는 장소를 빈 시간에 채워드려요">
+      <Block step={4} accent="coral" title="어떤 걸 더 넣을까요?">
         <div className="flex flex-wrap gap-1.5">
           {THEME_OPTIONS.map((theme) => (
             <Chip

@@ -65,8 +65,6 @@ export default function ErrorState({
           </Button>
         )}
       </div>
-
-      <p className="mt-4 text-[11px] text-ink-300">오류 코드: {kind}</p>
     </div>
   )
 }

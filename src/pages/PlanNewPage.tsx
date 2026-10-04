@@ -128,7 +128,6 @@ export default function PlanNewPage() {
   }
 
   const hiddenCount = candidates.length - selectedIds.length
-  const usedRegionNames = regionGroups.map((g) => g.name).join(', ')
 
   return (
     <div className="pb-2">
@@ -165,11 +164,6 @@ export default function PlanNewPage() {
           <CardSection
             icon="pin"
             title="어디로 가세요?"
-            desc={
-              selectedPlaces.length === 1
-                ? '담은 1곳에 더해, 고른 시군의 명소·맛집·숙소로 일정을 채워드려요'
-                : '담은 곳이 없어도 괜찮아요. 고른 시군의 명소·맛집·숙소로 일정을 채워드려요'
-            }
             right={<span className="text-[12px] font-bold text-ink-300">{draft.cities.length}/{MAX_CITIES}</span>}
           >
             <div className="flex flex-wrap gap-1.5">
@@ -189,7 +183,7 @@ export default function PlanNewPage() {
               onClick={() => navigate(ROUTES.home)}
               className="pressable mt-3 flex items-center gap-0.5 text-[12.5px] font-bold text-brand-600"
             >
-              가고 싶은 곳이 나온 영상이 있다면 링크로 시작하기
+              영상 링크로 시작하기
               <Icon name="chevron-right" size={13} strokeWidth={2.2} />
             </button>
           </CardSection>
@@ -200,7 +194,7 @@ export default function PlanNewPage() {
         <div className="mx-5 mt-3 rounded-xl bg-amber-50 px-3 py-2.5 ring-1 ring-inset ring-amber-100">
           <p className="flex items-start gap-2 text-[12px] leading-relaxed text-amber-700">
             <Icon name="alert" size={15} className="mt-0.5 shrink-0 text-amber-600" />
-            권역이 섞여 있어 이동이 길어질 수 있어요. 한 권역만 골라 먼저 만들어 보세요.
+            권역이 섞여 이동이 길어요. 한 권역만 골라 보세요.
           </p>
           <div className="mt-2 flex flex-wrap gap-1.5 pl-6">
             {regionGroups.map((group) => (
@@ -220,14 +214,7 @@ export default function PlanNewPage() {
 
       <TripConditionForm value={draft} onChange={setDraft} />
 
-      <div className="px-5 pb-4 pt-6">
-        <p className="text-[11.5px] leading-relaxed text-ink-300">
-          {seedMode
-            ? '고른 시군에서 관광공사에 등록된 명소를 뼈대로 삼고, 실제 도로 이동 시간으로 동선을 짠 뒤 식사·숙소를 근처에서 채워 드려요.'
-            : <>지역은 고른 장소를 기준으로 자동 판별해요{usedRegionNames && ` (${usedRegionNames})`}.
-                실제 도로 이동 시간으로 동선을 짜고, 하루가 비면 고른 취향에 맞는 주변 장소로 채워 드려요.</>}
-        </p>
-      </div>
+      <div className="pb-4" />
 
       <ActionBar>
         <Button size="lg" full onClick={start} disabled={!canStart}>

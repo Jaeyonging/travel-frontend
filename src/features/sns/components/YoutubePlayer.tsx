@@ -18,8 +18,6 @@ export interface YoutubePlayerProps {
   onTime?: (sec: number | null) => void
   /** 지금 영상에 나오는 장소 */
   nowPlaying?: { sec: number; name: string } | null
-  /** 등장 시각이 있는 장소 수 (안내 문구용) */
-  timedCount?: number
 }
 
 type Mode = 'idle' | 'active' | 'blocked'
@@ -51,7 +49,7 @@ export function youtubeAt(content: SnsContent, sec?: number) {
  * 이 컴포넌트는 고정 영역과 정보 영역을 나란히 돌려주므로, 페이지 최상위 바로 아래에 둬야 끝까지 붙어 있다.
  */
 const YoutubePlayer = forwardRef<YoutubePlayerHandle, YoutubePlayerProps>(function YoutubePlayer(
-  { content, onTime, nowPlaying, timedCount = 0 },
+  { content, onTime, nowPlaying },
   ref,
 ) {
   const videoId = videoIdOf(content)
@@ -267,15 +265,9 @@ const YoutubePlayer = forwardRef<YoutubePlayerHandle, YoutubePlayerProps>(functi
         {mode === 'blocked' ? (
           <p className="mt-2 flex items-start gap-1.5 text-[12px] leading-relaxed text-amber-700">
             <Icon name="alert" size={13} className="mt-0.5 shrink-0 text-amber-600" />
-            영상 주인이 다른 곳에서 재생하는 걸 막아 두었어요. 시각을 누르면 유튜브에서 그 장면부터 열어요.
+            외부 재생이 막힌 영상이라 유튜브에서 열려요
           </p>
-        ) : (
-          timedCount > 0 && (
-            <p className="mt-2 text-[12px] leading-relaxed text-ink-500">
-              아래 장소의 <span className="font-bold text-brand-600">▶ 시각</span>을 누르면 그 장면부터 바로 볼 수 있어요.
-            </p>
-          )
-        )}
+        ) : null}
       </div>
     </>
   )

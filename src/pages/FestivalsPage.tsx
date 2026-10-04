@@ -85,7 +85,7 @@ export default function FestivalsPage() {
       )}
 
       <p className="mt-7 px-5 text-[11.5px] leading-relaxed text-ink-300">
-        한국관광공사 국문 관광정보 서비스(TourAPI)의 행사정보를 매일 갱신해 보여드려요.
+        한국관광공사 행사정보를 실시간으로 받아 보여드려요. 출처: ⓒ한국관광공사
         일정과 장소는 주최 측 사정으로 바뀔 수 있어요.
       </p>
 

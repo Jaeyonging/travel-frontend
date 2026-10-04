@@ -121,16 +121,6 @@ export interface GenerateItineraryInput {
 }
 export type GenerateItineraryResult = Itinerary
 
-/** 오늘 남은 링크 분석 횟수 — 게스트(로그인 안 함 포함) 하루 3번, 회원 5번. 한국 시간 0시 초기화 */
-export interface SnsQuota {
-  tier: 'guest' | 'member'
-  limit: number
-  used: number
-  remaining: number
-  /** 다음 초기화 시각 (ISO) */
-  resetAt: string
-}
-
 /** 모두가 분석한 링크 한 건 */
 export interface SnsLibraryItem {
   content: SnsContent

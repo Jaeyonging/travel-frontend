@@ -8,15 +8,12 @@ import {
   FestivalCarousel,
   FestivalDetailSheet,
   HomeHeader,
-  LinkCta,
   LinkInputCard,
-  LINK_INPUT_ID,
   RegionCarousel,
   SharedLinkSheet,
-  WhyLinkCard,
 } from '@/features/home'
 import { PlaceCard, PlaceDetailSheet } from '@/features/places'
-import { SnsContentRow, useSnsQuota } from '@/features/sns'
+import { SnsContentRow } from '@/features/sns'
 import { TripCard } from '@/features/itinerary'
 import { useAuth } from '@/features/auth'
 import { useCandidates, useCatalog, useNotifications, useTrip } from '@/store'
@@ -37,7 +34,6 @@ export default function HomePage() {
   const { itinerary } = useTrip()
   const { unreadCount } = useNotifications()
   const { isLoggedIn } = useAuth()
-  const quota = useSnsQuota()
 
   /*
    * 다른 앱의 공유 시트로 들어온 링크 (lib/sharedLink.ts).
@@ -89,13 +85,6 @@ export default function HomePage() {
     if (!found.length) return null
     return { content, places: found, example: snsContents.length === 0 }
   }, [snsContents, sample, places])
-
-  /** 아래쪽 배너에서 맨 위 링크 입력창으로 돌려보냅니다 */
-  const focusLinkInput = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-    // 스크롤이 끝난 뒤에 focus 해야 브라우저가 화면을 다시 튕기지 않습니다
-    window.setTimeout(() => document.getElementById(LINK_INPUT_ID)?.focus(), 420)
-  }
 
   // 이 기기에서 분석한 영상들에서 나온 장소 (최근 분석 순)
   const trending = useMemo(() => {
@@ -197,10 +186,7 @@ export default function HomePage() {
 
       <LinkInputCard
         cover={heroPlace}
-        samples={snsContents}
         initialUrl={prefillUrl}
-        quota={quota}
-        onBrowse={() => navigate(`${ROUTES.links}?tab=all`)}
         onAnalyze={analyze}
         onPasteFallback={() => ''}
         onToast={(message) => toast(message, 'default')}
@@ -226,13 +212,9 @@ export default function HomePage() {
 
       <Divider />
 
-      {candidates.length === 0 ? (
-        <WhyLinkCard onExplore={() => navigate(ROUTES.explore)} />
-      ) : (
+      {candidates.length > 0 && (
         <Section
-          eyebrow="내 후보함"
           title="담아둔 곳"
-          desc={`${candidates.length}곳을 모았어요.${candidates.length >= 2 ? ' 지금 바로 일정을 만들 수 있어요.' : ' 1곳만 더 담으면 일정을 만들 수 있어요.'}`}
           action="전체보기"
           onAction={() => navigate(ROUTES.saved)}
         >
@@ -263,9 +245,7 @@ export default function HomePage() {
       <Divider />
 
       <Section
-        eyebrow="내 기록"
-        title="내가 분석한 영상 속 장소"
-        desc="이 기기에서 분석한 영상에서 찾은 강원 여행지예요."
+        title="영상에서 찾은 곳"
         action="더보기"
         onAction={() => navigate(ROUTES.explore)}
       >
@@ -287,9 +267,7 @@ export default function HomePage() {
       {/* 맨 위 카드가 이미 최근 한 건을 크게 보여주고 있어 여기서는 그다음부터 나열합니다 */}
       {snsContents.length > 1 && (
         <Section
-          eyebrow="다시 보기"
-          title="그 전에 분석한 영상"
-          desc="다시 열면 영상 속 장소를 그대로 후보함에 담을 수 있어요."
+          title="최근 분석한 영상"
           action="전체 보기"
           onAction={() => navigate(`${ROUTES.links}?tab=mine`)}
         >
@@ -305,21 +283,9 @@ export default function HomePage() {
         </Section>
       )}
 
-      {/*
-        * 여기서부터는 링크가 없을 때 쓰는 길입니다.
-        * 앞의 안내 없이 축제·권역·추천이 이어지면 홈이 통째로 관광 카탈로그처럼 읽혔습니다.
-        * 문장을 그냥 떨어뜨렸더니 앞 카드의 꼬리말처럼 붙어 보여서, 선 위에 앉혀 경계로 만듭니다.
-        */}
-      <div className="pt-8">
-        <Divider label="링크 없이 둘러보기" />
-      </div>
-
-      {/* 바로 위 구분선이 이미 경계라 여기에 띠(tone)까지 두면 가로줄이 두 개로 겹쳐 보입니다 */}
       {closingSoonFestivals.length > 0 && (
         <Section
-          eyebrow="이번 시즌"
-          title="지금 열리는 강원도 축제"
-          desc="곧 끝나는 순으로 보여드려요. 한국관광공사 행사정보 기준이에요."
+          title="지금 열리는 축제"
           action="더보기"
           onAction={() => navigate(ROUTES.festivals)}
         >
@@ -332,9 +298,7 @@ export default function HomePage() {
 
       {hiddenGems.length > 0 && (
         <Section
-          eyebrow="숨은 명소"
-          title="강릉·속초 말고 이런 곳도"
-          desc="관광공사에 등록된 장소가 적은, 덜 알려진 시군의 명소예요. 날마다 바뀌어요."
+          title="숨은 명소"
           action="더보기"
           onAction={() => navigate(ROUTES.explore)}
         >
@@ -354,9 +318,7 @@ export default function HomePage() {
 
       <Section
         tone="forest"
-        eyebrow="어디로 갈까"
-        title="권역으로 골라보기"
-        desc="강원도는 넓어요. 같은 권역 안에서 고르면 이동이 편해요."
+        title="권역별로 보기"
       >
         <RegionCarousel
           regions={regions}
@@ -367,9 +329,7 @@ export default function HomePage() {
 
       {recommended.length > 0 && (
       <Section
-        eyebrow="추천"
         title={candidates.length ? '담은 곳 근처 장소' : '이런 곳은 어때요?'}
-        desc={candidates.length ? '담은 장소에서 10km 안에 있는 공공데이터 장소예요.' : '한국관광공사 공공데이터의 강원도 명소예요.'}
         action="더보기"
         onAction={() => navigate(ROUTES.explore)}
       >
@@ -387,20 +347,16 @@ export default function HomePage() {
       </Section>
       )}
 
-      <LinkCta onFocusInput={focusLinkInput} />
-
       {/* 페이지 끝 — 숲색 띠로 마무리해 스크롤이 어디서 끝나는지 분명히 합니다 */}
       <footer className="relative -mb-[calc(var(--tab-h)+var(--safe-b))] mt-6 overflow-hidden bg-brand-600 px-5 pb-[calc(var(--tab-h)+var(--safe-b)+2.25rem)] pt-9 text-[12px] leading-relaxed text-white/65">
         <div className="relative">
           <p className="text-[17px] font-extrabold tracking-tight text-white">강원 플랜잇</p>
-          <p className="mt-1 text-[12.5px] text-white/75">영상 속 강원도를, 일정으로.</p>
 
           <span aria-hidden className="mt-5 block h-px bg-white/15" />
 
           <p className="mt-4">
-            장소·축제 정보 출처: 한국관광공사 국문 관광정보 서비스(TourAPI) · 지도와 길찾기: 카카오
+            장소·축제 정보 출처: ⓒ한국관광공사 · 지도와 길찾기: 카카오
           </p>
-          <p className="mt-1 text-white/45">공공데이터를 매일 갱신해 보여드립니다.</p>
 
           <p className="mt-5 flex gap-4 text-[12.5px] font-semibold text-white">
             <Link to={ROUTES.insights} className="underline-offset-2 hover:underline">여행 인사이트</Link>

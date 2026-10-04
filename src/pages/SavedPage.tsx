@@ -81,22 +81,20 @@ export default function SavedPage() {
           title="아직 담은 곳이 없어요"
           description={
             <>
-              SNS에서 본 영상 링크를 붙여넣으면
-              <br />
-              장소를 자동으로 담아드려요.
+              영상 링크를 넣으면 장소가 담겨요
             </>
           }
           action={
             <div className="flex flex-col items-center gap-2">
               <Button size="lg" onClick={() => navigate(ROUTES.home)}>
-                링크 붙여넣으러 가기
+                링크 넣으러 가기
               </Button>
               <button
                 type="button"
                 onClick={() => navigate(ROUTES.planNew)}
                 className="pressable px-3 py-2 text-[13px] font-bold text-brand-600"
               >
-                링크 없이 시군만 골라 일정 추천받기
+                시군만 골라 일정 추천받기
               </button>
             </div>
           }
@@ -105,8 +103,7 @@ export default function SavedPage() {
           <section className="border-y border-ink-200/60 bg-parchment pb-7 pt-6">
             <div className="flex items-end justify-between px-5">
               <div>
-                <h2 className="text-[16px] font-bold tracking-tight">먼저 담아볼 만한 곳</h2>
-                <p className="mt-1 text-[12.5px] text-ink-500">링크 없이도 바로 담을 수 있어요</p>
+                <h2 className="text-[16px] font-bold tracking-tight">이런 곳은 어때요?</h2>
               </div>
               <button
                 type="button"
@@ -199,8 +196,7 @@ export default function SavedPage() {
       <div className="min-h-[52vh] px-5">
       {list.length === 0 && (
         <div className="surface px-4 py-8 text-center">
-          <p className="text-[13.5px] font-bold text-ink-700">이 분류로 담은 곳이 아직 없어요</p>
-          <p className="mt-1 text-[12px] text-ink-500">지도에는 담은 곳 전체를 표시하고 있어요</p>
+          <p className="text-[13.5px] font-bold text-ink-700">이 분류는 아직 없어요</p>
           <button type="button" onClick={() => setFilter('all')} className="pressable mt-3 text-[12.5px] font-semibold text-brand-600">전체 보기</button>
         </div>
       )}

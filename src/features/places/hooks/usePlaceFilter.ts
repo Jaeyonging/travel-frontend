@@ -22,10 +22,19 @@ export interface PlaceFilterState {
   result: Place[]
 }
 
+/** 이름 정렬에서는 앞의 "(주)", "(구)", "[강릉 바우길 3구간]" 같은 머리말을 떼고 봅니다 (괄호가 가나다보다 앞서는 문제) */
+const sortName = (name: string) => name.replace(/^((\([^)]*\)|\[[^\]]*\])\s*)+/, '')
+const byName = (a: Place, b: Place) => sortName(a.name).localeCompare(sortName(b.name), 'ko')
+/** 시군 안에서는 링크에 많이 나온 곳 → 관광지 → 이름순. 첫 줄에 대표 명소가 오도록 */
+const byAppeal = (a: Place, b: Place) =>
+  (b.popularity ?? 0) - (a.popularity ?? 0) ||
+  (b.category === 'attraction' ? 1 : 0) - (a.category === 'attraction' ? 1 : 0) ||
+  byName(a, b)
+
 const SORTERS: Record<SortKey, (a: Place, b: Place) => number> = {
   // 시군끼리 붙여 놓아야 목록을 시군 묶음으로 끊어 보여줄 수 있습니다
-  city: (a, b) => a.city.localeCompare(b.city, 'ko') || a.name.localeCompare(b.name, 'ko'),
-  name: (a, b) => a.name.localeCompare(b.name, 'ko'),
+  city: (a, b) => a.city.localeCompare(b.city, 'ko') || byAppeal(a, b),
+  name: byName,
   sns: (a, b) => (b.source === 'sns' ? 1 : 0) - (a.source === 'sns' ? 1 : 0),
 }
 

@@ -13,7 +13,6 @@ import type {
   GenerateItineraryResult,
   SnsAnalysisResult,
   SnsLibraryPage,
-  SnsQuota,
 } from '@/types'
 import { request } from './http'
 import type { AppleCredential } from '@/lib/native'
@@ -48,11 +47,7 @@ export const api = {
     return request('/api/sns/analyze/start', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ url, ...(note ? { note } : {}) }) })
   },
 
-  /** 오늘 남은 링크 분석 횟수 (게스트는 IP, 회원은 계정 기준) */
-  getSnsQuota: (token?: string | null): Promise<SnsQuota> =>
-    request('/api/sns/quota', { headers: token ? { Authorization: `Bearer ${token}` } : {} }),
-
-  /** 모두가 분석한 링크 — 이미 분석된 링크는 열어도 횟수가 들지 않는다 */
+  /** 모두가 분석한 링크 */
   getSnsLibrary: (params: { q?: string; city?: string; sort?: 'recent' | 'places'; page?: number }, signal?: AbortSignal): Promise<SnsLibraryPage> => {
     const qs = new URLSearchParams()
     if (params.q) qs.set('q', params.q)
@@ -68,6 +63,9 @@ export const api = {
   /** 목록에 없는 곳 직접 찾기 — 카카오맵 장소 검색(강원도 안) */
   searchKakaoPlaces: (q: string): Promise<{ places: KakaoPlaceHit[] }> =>
     request(`/api/places/search?q=${encodeURIComponent(q)}`),
+  /** 탐색 검색어를 한국관광공사 키워드 검색(searchKeyword2)으로 실시간 조회 — 카탈로그에 있는 장소만, API 순서 */
+  searchTourPlaces: (q: string): Promise<{ places: Place[]; total: number }> =>
+    request(`/api/places/tour-search?q=${encodeURIComponent(q)}`),
 
   /** 검색 결과 하나를 장소로 등록 (확인필요·직접 추가) */
   addManualPlace: (query: string, kakaoId: string): Promise<{ place: Place }> =>

@@ -3,18 +3,13 @@ import { useNavigate } from 'react-router-dom'
 import Photo from '@/components/photo'
 import Icon from '@/components/icon'
 import { TopBar } from '@/components/layout'
+import { EmptyState } from '@/components/ui'
 import { useToast } from '@/components/feedback'
 import { TripCard } from '@/features/itinerary'
-import { formatDateRange, formatKm, formatPercent } from '@/lib/format'
+import { formatDateRange, formatKm } from '@/lib/format'
 import { sceneOfPlace } from '@/lib/scene'
 import { localDateString, useCandidates, useCatalog, useTrip } from '@/store'
 import { ROUTES } from '@/app/routes'
-
-const TIPS = [
-  '같은 권역(동해안권 등) 안에서 장소를 고르면 이동 시간이 확 줄어요.',
-  '숙소를 하나 담아두면 1일차 마지막·2일차 시작이 자연스러워져요.',
-  '일정 속 장소가 마음에 안 들면 근처 다른 곳으로 바꿀 수 있어요.',
-]
 
 export default function TripsPage() {
   const navigate = useNavigate()
@@ -83,7 +78,6 @@ export default function TripsPage() {
               <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[12px] text-ink-500">
                 <span>장소 {trip.summary.totalPlaces}곳</span>
                 <span>이동 {formatKm(trip.summary.totalDistanceKm)}</span>
-                <span>SNS 반영 {formatPercent(trip.summary.snsPlaceRatio)}</span>
               </div>
               <div className="mt-3 flex -space-x-2">
                 {trip.days
@@ -122,14 +116,17 @@ export default function TripsPage() {
             <p className="font-display text-[16px] font-extrabold text-white">새 일정 만들기</p>
             <p className="mt-0.5 text-[12.5px] text-brand-100">
               {candidates.length >= 2
-                ? `담아둔 ${candidates.length}곳으로 바로 시작할 수 있어요`
-                : '담은 곳이 없어도 시군만 고르면 추천해 드려요'}
+                ? `담은 ${candidates.length}곳으로 시작`
+                : '시군만 골라도 추천해 드려요'}
             </p>
           </div>
           <Icon name="chevron-right" size={18} className="text-white/70" />
         </button>
       </div>
 
+      {savedTrips.length === 0 && <EmptyState compact icon="route" title="아직 만든 일정이 없어요" />}
+
+      {past.length > 0 && (
       <section className="mt-8 px-5">
         <div className="flex items-baseline gap-2">
           <h2 className="text-[19px] font-extrabold tracking-tight">지난 여행</h2>
@@ -137,17 +134,7 @@ export default function TripsPage() {
             <span className="text-[12.5px] font-bold text-ink-300">{past.length}개</span>
           )}
         </div>
-        {past.length === 0 ? (
-          <div className="surface mt-3 flex items-center gap-3.5 p-4">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-ink-50 text-ink-300">
-              <Icon name="route" size={20} strokeWidth={1.9} />
-            </span>
-            <div>
-              <p className="text-[13.5px] font-bold text-ink-700">아직 지난 여행이 없어요</p>
-              <p className="mt-0.5 text-[12px] text-ink-500">여행이 끝나면 다녀온 일정이 여기에 모여요</p>
-            </div>
-          </div>
-        ) : (
+        {past.length > 0 && (
           <ul className="surface mt-3 divide-y divide-ink-100 px-4">
             {past.map((trip) => {
               const places = trip.days.flatMap((d) => d.items).map((i) => getPlace(i.placeId)).filter(Boolean)
@@ -213,29 +200,7 @@ export default function TripsPage() {
           </ul>
         )}
       </section>
-
-      <section className="mt-8 px-5">
-        <h2 className="text-[19px] font-extrabold tracking-tight">일정을 더 잘 만드는 법</h2>
-        <div className="surface mt-3 p-4">
-          <ul className="space-y-2.5 text-[13px] leading-relaxed text-ink-700">
-            {TIPS.map((tip) => (
-              <li key={tip} className="flex gap-2.5">
-                <span className="mt-[3px] grid h-4 w-4 shrink-0 place-items-center rounded-full bg-brand-100 text-brand-500">
-                  <Icon name="check" size={10} strokeWidth={3} />
-                </span>
-                {tip}
-              </li>
-            ))}
-          </ul>
-          <button
-            type="button"
-            onClick={() => navigate(ROUTES.home)}
-            className="pressable mt-4 flex items-center gap-0.5 text-[13px] font-bold text-brand-500"
-          >
-            SNS 링크로 장소 더 담기 <Icon name="chevron-right" size={14} strokeWidth={2.2} />
-          </button>
-        </div>
-      </section>
+      )}
 
     </div>
   )
