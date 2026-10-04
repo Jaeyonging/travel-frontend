@@ -390,7 +390,7 @@ export default function HomePage() {
       <LinkCta onFocusInput={focusLinkInput} />
 
       {/* 페이지 끝 — 숲색 띠로 마무리해 스크롤이 어디서 끝나는지 분명히 합니다 */}
-      <footer className="relative -mb-[calc(var(--tab-h)+env(safe-area-inset-bottom,0px))] mt-6 overflow-hidden bg-brand-600 px-5 pb-[calc(var(--tab-h)+env(safe-area-inset-bottom,0px)+2.25rem)] pt-9 text-[12px] leading-relaxed text-white/65">
+      <footer className="relative -mb-[calc(var(--tab-h)+var(--safe-b))] mt-6 overflow-hidden bg-brand-600 px-5 pb-[calc(var(--tab-h)+var(--safe-b)+2.25rem)] pt-9 text-[12px] leading-relaxed text-white/65">
         <div className="relative">
           <p className="text-[17px] font-extrabold tracking-tight text-white">강원 플랜잇</p>
           <p className="mt-1 text-[12.5px] text-white/75">영상 속 강원도를, 일정으로.</p>

@@ -226,7 +226,7 @@
     overscroll-behavior-x: contain;
   }
   .pb-safe {
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-bottom: var(--safe-b);
   }
   /* 섹션 구분선 — 점선은 눈에 걸려서 실선 헤어라인으로 */
   .dashed-rule {
@@ -251,8 +251,11 @@
 
 /*
  * 하단 탭바 높이(안전영역 제외). 탭바·본문 하단 여백·ActionBar·홈 푸터가 모두 이 값을 본다.
- * iOS 홈 인디케이터(34px)와 안드로이드 제스처 바는 env(safe-area-inset-bottom)/앱 패딩으로 따로 더해진다.
+ * iOS 홈 인디케이터(34px)와 안드로이드 제스처 바는 --safe-b로 따로 더해진다.
+ * --safe-b는 기본이 env(safe-area-inset-bottom)이고, 안드로이드 앱에서는 lib/safeArea.ts가
+ * 앱이 이미 비켜 둔 내비게이션 바 높이를 빼서 다시 정한다(두 번 더해져 탭바가 뜨던 문제).
  */
 :root {
   --tab-h: 56px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
 }
