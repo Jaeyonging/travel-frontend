@@ -22,6 +22,10 @@ interface KangwonNativeBridge {
   /** Google 로그인(시스템 브라우저 시트) → Google ID 토큰. 구글 로그인이 없는 구버전 iOS 앱에는 이 메서드가 없다 */
   signInWithGoogle?: () => Promise<{ idToken: string }>
   openStoreListing: () => Promise<void>
+  /** APNs 기기 토큰(hex). 아직 권한을 안 물었거나 Apple 이 토큰을 안 줬으면 token null. 푸시 없는 구버전 앱에는 이 메서드가 없다 */
+  getPushToken?: () => Promise<{ token: string | null; env: 'sandbox' | 'production' }>
+  /** 알림 권한을 묻고(처음 한 번) 원격 알림 등록. 허용되면 토큰이 window.__onPushToken 으로 온다 */
+  requestNotificationPermission?: () => Promise<{ status: string }>
 }
 
 /**
@@ -36,6 +40,10 @@ interface AndroidAppBridge {
   openStoreListing(): void
   /** Google 계정 선택창(Credential Manager)을 띄운다. 구글 로그인이 없는 구버전 앱에는 이 메서드가 없다 */
   signInWithGoogle?: (requestId: string) => void
+  /** FCM 등록 토큰. 아직 못 받았으면 null. 푸시 없는 구버전 앱에는 이 메서드가 없다 */
+  getPushToken?: () => string | null
+  /** 안드로이드 13+ 알림 권한 요청 (한 번만 묻는다). 토큰이 새로 생기면 window.__onPushToken 으로 알려준다 */
+  requestNotificationPermission?: () => void
 }
 
 declare global {
@@ -43,6 +51,8 @@ declare global {
     KangwonNative?: KangwonNativeBridge
     AndroidApp?: AndroidAppBridge
     __onGoogleSignIn?: (requestId: string, idToken: string | null, error: string | null) => void
+    /** 앱이 새 푸시 토큰을 받았을 때 (features/push/PushRegistrar 가 서버에 다시 등록) */
+    __onPushToken?: (token: string) => void
   }
 }
 

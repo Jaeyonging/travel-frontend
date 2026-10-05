@@ -41,11 +41,24 @@ export const api = {
     return post('/api/sns/analyze', { url })
   },
 
-  /** 분석을 백그라운드 작업으로 시작. 이미 분석된 링크면 result가 바로 옴 (note가 있으면 항상 새로 분석) */
-  startSnsAnalysis: (url: string, token?: string | null, note?: string): Promise<{ result?: SnsAnalysisResult; jobId?: string; stage?: string }> => {
+  /** 분석을 백그라운드 작업으로 시작. 이미 분석된 링크면 result가 바로 옴 (note가 있으면 항상 새로 분석).
+   *  pushToken(앱 기기 토큰)을 붙이면 로그인하지 않았어도 끝났을 때 그 기기로 푸시가 간다 */
+  startSnsAnalysis: (url: string, token?: string | null, note?: string, pushToken?: string | null): Promise<{ result?: SnsAnalysisResult; jobId?: string; stage?: string }> => {
     throwIfSimulated()
-    return request('/api/sns/analyze/start', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ url, ...(note ? { note } : {}) }) })
+    return request('/api/sns/analyze/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(pushToken ? { 'X-Push-Token': pushToken } : {}) },
+      body: JSON.stringify({ url, ...(note ? { note } : {}) }),
+    })
   },
+
+  /** 앱 푸시 기기 등록 — 토큰이 있으면 그 계정 기기로, 없으면 계정 없는 기기로 (로그아웃 반영). serverPush: 서버가 이 기기에 보낼 수 있는지 */
+  registerPush: (device: { token: string; platform: 'android' | 'ios'; env?: string; appVersion?: string }, token?: string | null): Promise<{ ok: boolean; userId: number | null; serverPush: boolean }> =>
+    request('/api/push/register', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(device) }),
+
+  /** 내 기기들에 시험 푸시 (로그인 필요) */
+  testPush: (token: string): Promise<{ sent: number; failed: number; gone: number; devices: number }> =>
+    request('/api/push/test', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: '{}' }),
 
   /** 모두가 분석한 링크 */
   getSnsLibrary: (params: { q?: string; city?: string; sort?: 'recent' | 'places'; page?: number }, signal?: AbortSignal): Promise<SnsLibraryPage> => {
