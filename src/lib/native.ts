@@ -26,6 +26,10 @@ interface KangwonNativeBridge {
   getPushToken?: () => Promise<{ token: string | null; env: 'sandbox' | 'production' }>
   /** 알림 권한을 묻고(처음 한 번) 원격 알림 등록. 허용되면 토큰이 window.__onPushToken 으로 온다 */
   requestNotificationPermission?: () => Promise<{ status: string }>
+  /** 알림 권한 상태 granted / denied / notDetermined */
+  getNotificationStatus?: () => Promise<{ status: string }>
+  /** iOS 설정 앱의 이 앱 알림 화면 열기 */
+  openNotificationSettings?: () => Promise<void>
 }
 
 /**
@@ -44,6 +48,10 @@ interface AndroidAppBridge {
   getPushToken?: () => string | null
   /** 안드로이드 13+ 알림 권한 요청 (한 번만 묻는다). 토큰이 새로 생기면 window.__onPushToken 으로 알려준다 */
   requestNotificationPermission?: () => void
+  /** 알림 권한 상태 granted / denied / notDetermined */
+  getNotificationStatus?: () => string
+  /** 시스템 설정의 이 앱 알림 화면 열기 */
+  openNotificationSettings?: () => void
 }
 
 declare global {

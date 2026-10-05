@@ -94,3 +94,32 @@ export async function currentPushToken(): Promise<string | null> {
   const d = await readPushDevice()
   return d?.token ?? null
 }
+
+export type PushStatus = 'granted' | 'denied' | 'notDetermined'
+
+/** 앱의 알림 권한 상태. 브리지가 없거나(브라우저·구버전 앱) 모르면 null */
+export async function readPushStatus(): Promise<PushStatus | null> {
+  const norm = (v: unknown): PushStatus | null => (v === 'granted' || v === 'denied' || v === 'notDetermined' ? v : null)
+  try {
+    const android = window.AndroidApp
+    if (android && typeof android.getNotificationStatus === 'function') return norm(android.getNotificationStatus())
+    const ios = window.KangwonNative
+    if (ios && typeof ios.getNotificationStatus === 'function') return norm((await ios.getNotificationStatus())?.status)
+  } catch {
+    /* 무시 */
+  }
+  return null
+}
+
+/** 시스템 설정의 이 앱 알림 화면을 연다 (권한을 한 번 거절한 뒤에는 앱에서 다시 물을 수 없다) */
+export async function openPushSettings(): Promise<boolean> {
+  try {
+    const android = window.AndroidApp
+    if (android && typeof android.openNotificationSettings === 'function') { android.openNotificationSettings(); return true }
+    const ios = window.KangwonNative
+    if (ios && typeof ios.openNotificationSettings === 'function') { await ios.openNotificationSettings(); return true }
+  } catch {
+    /* 무시 */
+  }
+  return false
+}
