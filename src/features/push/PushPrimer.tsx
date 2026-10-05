@@ -1,18 +1,21 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
 import Icon, { type IconName } from '@/components/icon'
 import { Button, Sheet } from '@/components/ui'
-import { pushCapable, requestPushPermission } from '@/lib/push'
+import { openPushSettings, pushCapable, readPushStatus, requestPushPermission, type PushStatus } from '@/lib/push'
 
 /**
  * 시스템 알림 권한 창을 띄우기 전에 "알림을 어디에 쓰는지" 먼저 보여주는 시트.
  * iOS 는 권한 창을 한 번 거절하면 앱에서 다시 띄울 수 없어서, 이유를 먼저 보여주고 사용자가 '알림 받기'를 눌렀을 때만 권한을 묻는다.
  * 앱 밖(브라우저)에서는 아무것도 하지 않는다. '나중에'를 누르면 7일 뒤에 다시 보여준다.
  */
-type Reason = 'analysis' | 'trip'
+type Reason = 'analysis' | 'trip' | 'toggle'
 
 interface PushPrimerValue {
-  /** 권한이 필요한 동작 직전에 부른다. 시트를 보여주고 사용자가 고르면 끝난다 (권한을 안 줘도 reject 하지 않는다) */
-  ensurePushPermission: (reason: Reason) => Promise<void>
+  /**
+   * 권한이 필요한 동작 직전에 부른다. 시트를 보여주고 사용자가 고르면 끝난다 (권한을 안 줘도 reject 하지 않는다).
+   * force: 이미 안내를 봤어도 다시 보여준다 (알림 화면의 토글처럼 사용자가 직접 켜려고 할 때)
+   */
+  ensurePushPermission: (reason: Reason, opts?: { force?: boolean }) => Promise<void>
 }
 
 const Ctx = createContext<PushPrimerValue | null>(null)
@@ -41,6 +44,8 @@ const ROWS: { icon: IconName; text: string }[] = [
 
 export function PushPrimerProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false)
+  // 시트를 열 때의 권한 상태 — 이미 거절한 기기는 권한 창을 다시 띄울 수 없어 '설정에서 켜기'로 보낸다
+  const [status, setStatus] = useState<PushStatus | null>(null)
   const pending = useRef<(() => void) | null>(null)
 
   const finish = useCallback(() => {
@@ -51,23 +56,27 @@ export function PushPrimerProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const ensurePushPermission = useCallback(
-    (_reason: Reason) =>
+    (_reason: Reason, opts?: { force?: boolean }) =>
       new Promise<void>((resolve) => {
         if (!pushCapable()) return resolve()
-        if (!shouldAsk()) {
+        if (!opts?.force && !shouldAsk()) {
           // 이미 설명을 봤으면 시스템 권한만 (처음 한 번만 뜨고, 이미 정해졌으면 아무 일 없음)
           void requestPushPermission().finally(resolve)
           return
         }
         pending.current = resolve
-        setOpen(true)
+        void readPushStatus().then((st) => {
+          setStatus(st)
+          setOpen(true)
+        })
       }),
     [],
   )
 
   const allow = async () => {
     remember('asked')
-    await requestPushPermission().catch(() => {})
+    if (status === 'denied') await openPushSettings().catch(() => false)
+    else await requestPushPermission().catch(() => {})
     finish()
   }
   const later = () => {
@@ -95,7 +104,7 @@ export function PushPrimerProvider({ children }: { children: ReactNode }) {
             나중에
           </Button>
           <Button size="lg" className="flex-[2]" onClick={() => void allow()}>
-            알림 받기
+            {status === 'denied' ? '설정에서 켜기' : '알림 켜기'}
           </Button>
         </div>
       </Sheet>

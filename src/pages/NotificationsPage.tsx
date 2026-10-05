@@ -40,15 +40,11 @@ function PushToggle() {
       if (!opened) toast('기기 설정에서 알림을 끌 수 있어요', 'default')
       return
     }
-    if (status === 'notDetermined') {
-      await ensurePushPermission('analysis')
-      // iOS 는 권한 창이 닫힌 뒤 바로, 안드로이드는 잠시 뒤에 반영된다
-      refresh()
-      window.setTimeout(refresh, 1200)
-      return
-    }
-    const opened = await openPushSettings()
-    if (!opened) toast('기기 설정에서 알림을 켤 수 있어요', 'default')
+    // 꺼져 있으면 매번 안내 시트부터: '알림 켜기'(아직 안 물어봤으면 권한 창) 또는 '설정에서 켜기'(이미 거절했으면 기기 설정)
+    await ensurePushPermission('toggle', { force: true })
+    // iOS 는 권한 창이 닫힌 뒤 바로, 안드로이드는 잠시 뒤에 반영된다
+    refresh()
+    window.setTimeout(refresh, 1200)
   }
   return (
     <div className="mx-5 mt-3 flex items-center gap-3 rounded-[18px] bg-white px-4 py-3 ring-1 ring-inset ring-ink-100">
