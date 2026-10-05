@@ -63,7 +63,7 @@ function PushToggle() {
         onClick={() => void toggle()}
         className={cn('relative h-7 w-12 shrink-0 rounded-full transition-colors', on ? 'bg-brand-500' : 'bg-ink-200')}
       >
-        <span className={cn('absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform', on ? 'translate-x-[22px]' : 'translate-x-0.5')} />
+        <span className={cn('absolute left-0 top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform', on ? 'translate-x-[22px]' : 'translate-x-0.5')} />
       </button>
     </div>
   )
