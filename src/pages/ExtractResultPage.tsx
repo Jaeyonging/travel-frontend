@@ -200,7 +200,7 @@ export default function ExtractResultPage() {
   }
 
   return (
-    <div className="pb-2">
+    <div>
       <TopBar title="분석 결과" back />
 
       {isVideo ? (

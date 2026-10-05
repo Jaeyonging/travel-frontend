@@ -134,7 +134,7 @@ export default function PlanNewPage() {
   const hiddenCount = candidates.length - selectedIds.length
 
   return (
-    <div className="pb-2">
+    <div>
       <TopBar title="일정 만들기" back />
 
       {subsetLabel && !seedMode && (
