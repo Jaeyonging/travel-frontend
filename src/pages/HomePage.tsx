@@ -129,8 +129,10 @@ export default function HomePage() {
       toast('링크를 붙여넣어 주세요', 'default')
       return
     }
-    // 앱이면 알림 용도를 먼저 보여주고 답을 받은 뒤에 분석을 시작한다 (고민하는 동안은 분석도 로딩 화면도 시작하지 않음)
-    await ensurePushPermission('analysis')
+    // 앱이면 알림 용도를 먼저 보여주고 답을 받은 뒤에 분석을 시작한다 (고민하는 동안은 분석도 로딩 화면도 시작하지 않음).
+    // 이미 분석한 링크(예시 카드, 최근 분석 목록)는 결과만 열리므로 안내를 건너뛴다
+    const alreadyAnalyzed = snsContents.some((c) => c.url === target)
+    if (!alreadyAnalyzed) await ensurePushPermission('analysis')
     navigate(ROUTES.extractResult, { state: { url: target, note: note?.trim() || fromShare || undefined } })
   }
 
