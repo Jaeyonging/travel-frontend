@@ -6,7 +6,6 @@ import { useStore } from '@/store'
 import { useAuth } from '@/features/auth'
 import { ROUTES } from '@/app/routes'
 import { currentPushToken, pushCapable } from '@/lib/push'
-import { usePushPrimer } from '@/features/push/PushPrimer'
 import type { SnsAnalysisResult } from '@/types'
 
 export type AnalysisStage = 'fetch' | 'extract' | 'verify' | 'geocode' | 'done'
@@ -84,7 +83,6 @@ export function AnalysisJobsProvider({ children }: { children: ReactNode }) {
   const tokenRef = useRef(token)
   tokenRef.current = token
   const toast = useToast()
-  const { ensurePushPermission } = usePushPrimer()
   const polling = useRef(false)
 
   const complete = useCallback(
@@ -123,9 +121,9 @@ export function AnalysisJobsProvider({ children }: { children: ReactNode }) {
         if (!memo && cur && (cur.result || (!cur.error && cur.jobId))) return prev
         return { ...prev, [url]: { url, note: memo, stage: 'fetch', startedAt: Date.now() } }
       })
-      // 앱 안이면 알림을 어디에 쓰는지 먼저 보여주고(처음 한 번) 권한을 물은 뒤 기기 토큰을 같이 보낸다 — 분석이 끝나면 앱을 닫아도 푸시가 온다
+      // 앱 안이면 기기 토큰을 같이 보낸다 — 분석이 끝나면 앱을 닫아도 푸시가 온다 (알림 권한 안내는 홈에서 버튼을 누를 때, HomePage.analyze)
       const withPush = pushCapable()
-        ? ensurePushPermission('analysis').then(() => currentPushToken()).catch(() => null)
+        ? currentPushToken().catch(() => null)
         : Promise.resolve<string | null>(null)
       void withPush
         .then((pushToken) => api.startSnsAnalysis(url, tokenRef.current, memo, pushToken))
@@ -138,7 +136,7 @@ export function AnalysisJobsProvider({ children }: { children: ReactNode }) {
           setJobs((prev) => ({ ...prev, [url]: { ...(prev[url] ?? { url, startedAt: Date.now() }), stage: 'fetch', error: { status: err.status ?? 0, message: err.serverMessage ?? err.message, code: err.code } } }))
         })
     },
-    [complete, ensurePushPermission],
+    [complete],
   )
 
   const retry = useCallback(

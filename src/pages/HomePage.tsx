@@ -18,6 +18,7 @@ import { TripCard } from '@/features/itinerary'
 import { useAuth } from '@/features/auth'
 import { useCandidates, useCatalog, useNotifications, useTrip } from '@/store'
 import { ROUTES } from '@/app/routes'
+import { usePushPrimer } from '@/features/push/PushPrimer'
 import { approximateDistanceKm } from '@/lib/geo'
 import { sortByClosingSoon } from '@/lib/festival'
 import { extractFirstUrl, splitLinkInput } from '@/lib/url'
@@ -28,6 +29,7 @@ export default function HomePage() {
   const navigate = useNavigate()
 
   const toast = useToast()
+  const { ensurePushPermission } = usePushPrimer()
 
   const { places, regions, festivals, sample, snsContents } = useCatalog()
   const { candidates, isCandidate, toggleCandidate } = useCandidates()
@@ -121,12 +123,14 @@ export default function HomePage() {
   }, [places])
 
   // input은 링크만일 수도, 공유 글 전체일 수도 있다 — 링크만 떼고, 지도 공유 글이면 장소명·주소를 메모로
-  const analyze = (input: string, note?: string) => {
+  const analyze = async (input: string, note?: string) => {
     const { url: target, note: fromShare } = splitLinkInput(input)
     if (!target) {
       toast('링크를 붙여넣어 주세요', 'default')
       return
     }
+    // 앱이면 알림 용도를 먼저 보여주고 답을 받은 뒤에 분석을 시작한다 (고민하는 동안은 분석도 로딩 화면도 시작하지 않음)
+    await ensurePushPermission('analysis')
     navigate(ROUTES.extractResult, { state: { url: target, note: note?.trim() || fromShare || undefined } })
   }
 
