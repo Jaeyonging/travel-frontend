@@ -29,10 +29,18 @@
      * body에만 걸면 브라우저가 뷰포트로 전파하지 않는 경우가 있어 html에도 함께 둡니다.
      */
     overscroll-behavior: none;
+    /*
+     * 화면 전환(animate-page-push/pop)이 페이지를 옆으로 28px 밀어 넣는 동안 가로로 넘친 만큼을 잘라냅니다.
+     * 안 자르면 모바일 WebView(안드로이드 Chromium, iOS WKWebView)가 그 순간 레이아웃 뷰포트를 다시 재서
+     * 높이가 50px쯤 커졌다 줄어들고, 바닥에 고정된 탭바가 그만큼 내려갔다 올라와 "사라졌다 다시 뜨는" 것처럼 보였습니다.
+     * hidden 이 아니라 clip 인 이유: hidden 은 스크롤 컨테이너를 만들어 position: sticky(ActionBar·목록 머리글)를 깨뜨립니다.
+     */
+    overflow-x: clip;
   }
   body {
     @apply bg-paper font-sans text-ink-900;
     overscroll-behavior: none;
+    overflow-x: clip;
   }
   ::selection {
     @apply bg-brand-100;
