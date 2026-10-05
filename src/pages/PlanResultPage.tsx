@@ -264,7 +264,7 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
   }
 
   return (
-    <div className="pb-2">
+    <div>
       <TripHero itinerary={itinerary} onShare={copyLink} />
 
       {!isMine && (
