@@ -6,6 +6,8 @@ import BottomTabBar from './BottomTabBar'
 import PageTransition from './PageTransition'
 import { isFullscreenRoute } from './navigation'
 import AnalysisBanner from '@/features/sns/components/AnalysisBanner'
+import { useEdgeSwipeBack } from '@/hooks/useEdgeSwipeBack'
+import { isNativeApp } from '@/lib/native'
 
 /**
  * 앱 셸 — 데스크톱에서도 480px 모바일 앱 화면으로 중앙 정렬됩니다.
@@ -15,6 +17,8 @@ export default function AppShell() {
   const { pathname } = useLocation()
   const { candidateIds } = useCandidates()
   const fullscreen = isFullscreenRoute(pathname)
+  // iOS 앱: 네이티브 뒤로 제스처 대신 웹에서 가장자리 스와이프를 받아 화면 부분만 뒤로 (탭바 고정)
+  useEdgeSwipeBack(isNativeApp())
 
   return (
     <div className="flex min-h-dvh justify-center bg-ink-100">
