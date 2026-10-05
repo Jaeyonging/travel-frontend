@@ -5,6 +5,7 @@ import { ApiError, kindFromStatus, toApiError } from '@/lib/api/errors'
 import { useStore } from '@/store'
 import { useAuth } from '@/features/auth'
 import { ROUTES } from '@/app/routes'
+import { currentPushToken, pushCapable, requestPushPermission } from '@/lib/push'
 import type { SnsAnalysisResult } from '@/types'
 
 export type AnalysisStage = 'fetch' | 'extract' | 'verify' | 'geocode' | 'done'
@@ -120,8 +121,12 @@ export function AnalysisJobsProvider({ children }: { children: ReactNode }) {
         if (!memo && cur && (cur.result || (!cur.error && cur.jobId))) return prev
         return { ...prev, [url]: { url, note: memo, stage: 'fetch', startedAt: Date.now() } }
       })
-      void api
-        .startSnsAnalysis(url, tokenRef.current, memo)
+      // 앱 안이면 알림 권한을 묻고(처음 한 번) 기기 토큰을 같이 보낸다 — 분석이 끝나면 앱을 닫아도 푸시가 온다
+      const withPush = pushCapable()
+        ? requestPushPermission().then(() => currentPushToken()).catch(() => null)
+        : Promise.resolve<string | null>(null)
+      void withPush
+        .then((pushToken) => api.startSnsAnalysis(url, tokenRef.current, memo, pushToken))
         .then((r) => {
           if (r.result) return complete(url, r.result, false) // 이미 분석된 링크는 즉시
           setJobs((prev) => ({ ...prev, [url]: { ...prev[url], url, jobId: r.jobId, stage: (r.stage as AnalysisStage) || 'fetch', startedAt: prev[url]?.startedAt ?? Date.now() } }))

@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import Icon from '@/components/icon'
 import { Badge, Button, Chip } from '@/components/ui'
 import { TopBar, ActionBar } from '@/components/layout'
@@ -24,11 +24,13 @@ import type { Place, Verification } from '@/types'
 export default function ExtractResultPage() {
   const navigate = useNavigate()
   const { state } = useLocation() as { state?: { url?: string; note?: string } }
+  // 앱 푸시(분석 완료)를 누르면 /extract/result?url=… 로 들어온다 — 라우터 state 가 없으니 쿼리에서 받는다
+  const [searchParams] = useSearchParams()
   const toast = useToast()
 
   const { candidateIds, isCandidate, toggleCandidate, addCandidates } = useCandidates()
 
-  const url = state?.url ?? ''
+  const url = state?.url ?? searchParams.get('url') ?? ''
   const note = state?.note
   const analysis = useSnsAnalysis(url, note)
   const [detail, setDetail] = useState<Place | null>(null)
