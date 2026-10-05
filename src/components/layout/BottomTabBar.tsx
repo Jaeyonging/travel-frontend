@@ -16,6 +16,9 @@ export interface BottomTabBarProps {
  * 지금은 다섯 탭이 같은 규칙을 따르고, 알약이 탭 사이를 미끄러지며 위치를 알려줍니다.
  */
 export default function BottomTabBar({ hidden = false, savedCount = 0 }: BottomTabBarProps) {
+  // iOS 앱(WKWebView)은 고정 요소의 transform 전환을 그리지 못해 300ms 동안 탭바가 그대로 보이다가 툭 사라진다.
+  // 거기서는 전환 없이 바로 감추고 바로 보인다 (브라우저·안드로이드는 미끄러지는 전환 유지)
+  const instant = typeof window !== 'undefined' && Boolean(window.KangwonNative)
   return (
     /*
      * 흰 바탕은 nav 자체에 칠합니다.
@@ -24,7 +27,8 @@ export default function BottomTabBar({ hidden = false, savedCount = 0 }: BottomT
      */
     <nav
       className={cn(
-        'fixed bottom-0 z-40 w-full max-w-[480px] border-t border-ink-200/70 bg-white pb-safe shadow-[0_-8px_20px_-16px_rgba(20,21,23,.6)] will-change-transform transition-[transform,visibility] duration-300 ease-spring',
+        'fixed bottom-0 z-40 w-full max-w-[480px] border-t border-ink-200/70 bg-white pb-safe shadow-[0_-8px_20px_-16px_rgba(20,21,23,.6)] will-change-transform',
+        instant ? 'transition-none' : 'transition-[transform,visibility] duration-300 ease-spring',
         // 숨길 땐 transform 만 바꾸지 않고 visibility 도 끈다(전환이 끝난 뒤 적용). iOS WKWebView 가 fixed 요소의 transform 전환을
         // 화면에 반영하지 않아 탭바가 결과 화면 위에 그대로 남던 문제(두 번째 진입부터). visibility 변경은 레이어를 새로 그리게 한다
         hidden ? 'pointer-events-none invisible translate-y-[130%]' : 'visible translate-y-0',
