@@ -24,8 +24,10 @@ export default function BottomTabBar({ hidden = false, savedCount = 0 }: BottomT
      */
     <nav
       className={cn(
-        'fixed bottom-0 z-40 w-full max-w-[480px] border-t border-ink-200/70 bg-white pb-safe shadow-[0_-8px_20px_-16px_rgba(20,21,23,.6)] transition-transform duration-300 ease-spring',
-        hidden ? 'pointer-events-none translate-y-[130%]' : 'translate-y-0',
+        'fixed bottom-0 z-40 w-full max-w-[480px] border-t border-ink-200/70 bg-white pb-safe shadow-[0_-8px_20px_-16px_rgba(20,21,23,.6)] will-change-transform transition-[transform,visibility] duration-300 ease-spring',
+        // 숨길 땐 transform 만 바꾸지 않고 visibility 도 끈다(전환이 끝난 뒤 적용). iOS WKWebView 가 fixed 요소의 transform 전환을
+        // 화면에 반영하지 않아 탭바가 결과 화면 위에 그대로 남던 문제(두 번째 진입부터). visibility 변경은 레이어를 새로 그리게 한다
+        hidden ? 'pointer-events-none invisible translate-y-[130%]' : 'visible translate-y-0',
       )}
       aria-hidden={hidden}
     >
