@@ -11,6 +11,7 @@ import {
 } from '@/features/itinerary'
 import { bumpToToday, useCandidates, useCatalog, useTrip } from '@/store'
 import { ROUTES } from '@/app/routes'
+import { usePushPrimer } from '@/features/push/PushPrimer'
 import type { Itinerary, Place, TripCondition } from '@/types'
 
 /** 시군만 골라 추천받을 때 한 번에 고를 수 있는 시군 수 */
@@ -25,6 +26,7 @@ export default function PlanNewPage() {
   const { candidates, removeCandidates } = useCandidates()
   const { places, regions, getPlace } = useCatalog()
   const { condition, setCondition, addSavedTrip, addItinerary } = useTrip()
+  const { ensurePushPermission } = usePushPrimer()
 
   // 특정 장소만 넘겨받으면 그 장소로 시작합니다 (분석 결과·권역 나누기에서 온 경우)
   const [selectedIds, setSelectedIds] = useState<string[]>(
@@ -45,16 +47,18 @@ export default function PlanNewPage() {
   const seedMode = selectedPlaces.length < 2
 
   const handleSuccess = useCallback(
-    (itinerary: Itinerary) => {
+    async (itinerary: Itinerary) => {
       setCondition(draft)
       addItinerary(itinerary)
+      // 앱이면 여행 전날 알림 용도를 먼저 보여주고 권한을 묻는다 (저장은 권한과 무관하게 진행)
+      await ensurePushPermission('trip')
       addSavedTrip(itinerary.id)
       // 일정으로 옮겨진 장소는 담은 곳에서 정리 — 다음 일정과 섞이지 않게 (일정 화면의 '다시 만들기'는 일정 안의 장소로 시작)
       const used = itinerary.days.flatMap((d) => d.items.map((i) => i.placeId))
       removeCandidates(used)
       navigate(ROUTES.plan(itinerary.id), { replace: true })
     },
-    [draft, navigate, setCondition, addItinerary, addSavedTrip, removeCandidates],
+    [draft, navigate, setCondition, addItinerary, addSavedTrip, removeCandidates, ensurePushPermission],
   )
 
   const generation = useItineraryGeneration(handleSuccess)

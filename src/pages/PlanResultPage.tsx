@@ -33,11 +33,13 @@ import { ApiError, api } from '@/lib/api'
 import { preloadKakaoShare, shareItinerary } from '@/lib/kakaoShare'
 import { useCandidates, useCatalog, useTrip } from '@/store'
 import { ROUTES } from '@/app/routes'
+import { usePushPrimer } from '@/features/push/PushPrimer'
 import type { Festival, Itinerary, Place } from '@/types'
 
 function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
   const navigate = useNavigate()
   const toast = useToast()
+  const { ensurePushPermission } = usePushPrimer()
 
   const { places, regions, festivals, getPlace, addPlaces } = useCatalog()
   const { candidateIds } = useCandidates()
@@ -464,8 +466,9 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
             <Button
               size="lg"
               full
-              onClick={() => {
+              onClick={async () => {
                 addItinerary(itinerary)
+                await ensurePushPermission('trip')
                 addSavedTrip(itinerary.id)
                 toast('내 일정에 저장했어요', 'success')
               }}
