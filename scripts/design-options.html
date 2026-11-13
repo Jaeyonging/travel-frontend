@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>강원 플랜잇 디자인 시안</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css" />
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: 'Wanted Sans Variable', system-ui, sans-serif; background: #eceef1; color: #111; word-break: keep-all; -webkit-font-smoothing: antialiased; }
+  .intro { padding: 20px 20px 4px; max-width: 1640px; margin: 0 auto; }
+  .intro h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+  .intro p { margin-top: 6px; font-size: 13.5px; color: #555; line-height: 1.5; }
+  .wall { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 28px 20px; padding: 20px; max-width: 1640px; margin: 0 auto; }
+  .opt > h2 { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+  .opt > h2 b { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: #111; color: #fff; font-size: 14px; }
+  .opt > p { margin: 5px 0 10px; font-size: 12.5px; color: #555; }
+  .sw { display: flex; gap: 6px; margin-bottom: 10px; }
+  .sw i { width: 28px; height: 28px; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+
+  .phone { --r: 18px; background: var(--bg); color: var(--ink); border-radius: 28px; overflow: hidden; box-shadow: 0 20px 50px -24px rgba(0,0,0,.35), 0 0 0 1px rgba(0,0,0,.06); max-width: 400px; margin: 0 auto; font-size: 14px; }
+  .bar { display: flex; align-items: center; height: 54px; padding: 0 18px; gap: 8px; }
+  .logo { width: 28px; height: 28px; border-radius: 9px; background: var(--pri); display: grid; place-items: center; }
+  .logo svg { width: 18px; height: 18px; }
+  .brand { font-weight: 800; font-size: 17px; letter-spacing: -0.03em; }
+  .bar .sp { flex: 1; }
+  .ic { width: 22px; height: 22px; stroke: var(--ink); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  .hero { position: relative; margin: 4px 14px 0; height: 210px; border-radius: 24px; overflow: hidden; }
+  .hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, var(--scrim) 0%, transparent 62%); }
+  .hero .t { position: absolute; left: 18px; right: 18px; bottom: 16px; z-index: 1; color: #fff; }
+  .hero .t small { display: inline-block; padding: 4px 9px; border-radius: 99px; background: rgba(255,255,255,.22); backdrop-filter: blur(6px); font-size: 11px; font-weight: 700; }
+  .hero .t h3 { margin-top: 8px; font-size: 26px; line-height: 1.22; font-weight: 800; letter-spacing: -0.035em; }
+  .full .hero { margin: 0; border-radius: 0 0 28px 28px; height: 276px; }
+  .full .hero .t { bottom: 50px; }
+  .full .bar { position: absolute; z-index: 2; left: 0; right: 0; }
+  .full .bar .brand { color: #fff; }
+  .full .bar .ic { stroke: #fff; }
+  .full { position: relative; }
+  .full .panel { margin-top: -30px; position: relative; z-index: 3; }
+
+  .panel { margin: 14px 14px 0; padding: 12px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow); }
+  .field { display: flex; align-items: center; gap: 8px; height: 50px; padding: 0 14px; border-radius: 14px; background: var(--tint); color: var(--mute); font-size: 14px; }
+  .field span { flex: 1; }
+  .field b { color: var(--pri-text); font-size: 13px; font-weight: 800; }
+  .cta { margin-top: 8px; height: 52px; border-radius: 14px; background: var(--pri); color: var(--on-pri); display: grid; place-items: center; font-weight: 800; font-size: 15.5px; letter-spacing: -0.02em; }
+
+  .sec { padding: 26px 18px 0; }
+  .sec h4 { display: flex; align-items: baseline; font-size: 19px; font-weight: 800; letter-spacing: -0.03em; }
+  .sec h4 em { margin-left: auto; font-style: normal; font-size: 12.5px; font-weight: 700; color: var(--pri-text); }
+  .cards { display: flex; gap: 10px; margin-top: 12px; }
+  .card { flex: 1; min-width: 0; }
+  .card .ph { position: relative; border-radius: var(--r); overflow: hidden; aspect-ratio: 1 / 1.08; }
+  .card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card .plus { position: absolute; right: 8px; top: 8px; width: 32px; height: 32px; border-radius: 99px; background: #fff; display: grid; place-items: center; font-size: 19px; font-weight: 500; color: var(--ink); line-height: 1; }
+  .card .plus.on { background: var(--pri); color: var(--on-pri); font-size: 14px; }
+  .card p { margin-top: 8px; font-weight: 700; font-size: 14.5px; letter-spacing: -0.02em; }
+  .card small { color: var(--mute); font-size: 12px; }
+
+  .trip { margin: 12px 0 0; padding: 14px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow); }
+  .day { display: inline-block; padding: 4px 10px; border-radius: 99px; background: var(--tint); color: var(--pri-text); font-size: 11.5px; font-weight: 800; }
+  .stop { display: flex; gap: 12px; align-items: center; padding: 10px 0 0; }
+  .stop .n { width: 26px; height: 26px; border-radius: 99px; background: var(--pri); color: var(--on-pri); display: grid; place-items: center; font-size: 12px; font-weight: 800; flex: none; }
+  .stop .x { flex: 1; min-width: 0; }
+  .stop .x b { display: block; font-size: 15px; letter-spacing: -0.02em; }
+  .stop .x small { color: var(--mute); font-size: 12px; }
+  .stop img { width: 54px; height: 54px; border-radius: 14px; object-fit: cover; flex: none; }
+  .move { margin: 8px 0 0 12px; padding-left: 24px; border-left: 2px dotted var(--line); color: var(--mute); font-size: 11.5px; font-weight: 600; height: 22px; display: flex; align-items: center; }
+
+  .tabs { display: flex; margin-top: 22px; padding: 8px 6px 14px; background: var(--card); border-top: 1px solid var(--line); }
+  .tab { flex: 1; text-align: center; font-size: 10.5px; font-weight: 700; color: var(--mute); }
+  .tab .ic { stroke: var(--mute); display: block; margin: 0 auto 3px; }
+  .tab.on { color: var(--pri-text); }
+  .tab.on .ic { stroke: var(--pri-text); stroke-width: 2.2; }
+
+  /* A 동해 블루 */
+  .a { --bg: #ffffff; --card: #ffffff; --ink: #0e1a2b; --mute: #7a8799; --pri: #1b6bff; --pri-text: #1b6bff; --on-pri: #fff; --tint: #eef4ff; --line: #e3e9f2; --scrim: rgba(8,28,64,.72); --shadow: 0 10px 30px -14px rgba(20,60,140,.28), 0 0 0 1px rgba(20,60,140,.06); }
+  /* B 솔숲 민트 */
+  .b { --bg: #f4faf8; --card: #ffffff; --ink: #0f2b27; --mute: #6f8985; --pri: #00a388; --pri-text: #008a73; --on-pri: #fff; --tint: #e3f5f0; --line: #d9ebe6; --scrim: rgba(4,40,34,.7); --shadow: 0 10px 30px -14px rgba(0,110,90,.25), 0 0 0 1px rgba(0,110,90,.06); }
+  /* C 밤바다 네이비 */
+  .c { --bg: #f5f7fa; --card: #ffffff; --ink: #14213d; --mute: #7c869a; --pri: #14213d; --pri-text: #2456d6; --on-pri: #fff; --tint: #edf0f6; --line: #e2e6ee; --scrim: rgba(12,20,40,.78); --shadow: 0 10px 28px -16px rgba(20,33,61,.3), 0 0 0 1px rgba(20,33,61,.06); --r: 14px; }
+  .c .cta { background: #ffc94a; color: #14213d; }
+  .c .stop .n { background: #ffc94a; color: #14213d; }
+  .c .card .plus.on { background: #ffc94a; color: #14213d; }
+  /* D 노을 코랄 */
+  .d { --bg: #fffaf6; --card: #ffffff; --ink: #2a211d; --mute: #94857c; --pri: #ff6a55; --pri-text: #e8503b; --on-pri: #fff; --tint: #fff0ea; --line: #f3e6de; --scrim: rgba(60,22,10,.66); --shadow: 0 10px 30px -14px rgba(200,80,50,.28), 0 0 0 1px rgba(200,80,50,.06); --r: 22px; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>강원 플랜잇 디자인 시안 4가지</h1>
+  <p>홈 첫 화면과 일정 카드만 간단히 그린 방향 시안입니다. 마음에 드는 번호(또는 "A 색에 B 배치"처럼 섞어서)를 알려주시면 그 방향으로 앱 전체를 다시 입힙니다.</p>
+</div>
+<div class="wall" id="wall"></div>
+
+<script>
+const img = (u, w = 480) => `/img?u=${encodeURIComponent(u)}&w=${w}`
+const P = {
+  hero: img('https://tong.visitkorea.or.kr/cms/resource/91/3494891_image2_1.jpg', 800),
+  sea: img('https://tong.visitkorea.or.kr/cms/resource/25/4075925_image2_1.jpg', 800),
+  temple: img('https://tong.visitkorea.or.kr/cms/resource/41/4064941_image2_1.jpg'),
+  market: img('https://tong.visitkorea.or.kr/cms/resource/67/4041467_image2_1.jpg'),
+  beach: img('https://tong.visitkorea.or.kr/cms/resource/85/2921985_image2_1.jpg'),
+  house: img('https://tong.visitkorea.or.kr/cms/resource/68/3493168_image2_1.jpg'),
+}
+const I = {
+  search: '<svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  bell: '<svg class="ic" viewBox="0 0 24 24"><path d="M6 9a6 6 0 1 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
+  link: '<svg class="ic" viewBox="0 0 24 24" style="width:18px;height:18px;stroke:currentColor"><path d="M9 17H7a5 5 0 0 1 0-10h2M15 7h2a5 5 0 0 1 0 10h-2M8 12h8"/></svg>',
+  compass: '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>',
+  mark: '<svg class="ic" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z"/></svg>',
+  home: '<svg class="ic" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>',
+  route: '<svg class="ic" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></svg>',
+  user: '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+  logo: '<svg viewBox="0 0 24 24" fill="#fff"><circle cx="17" cy="7" r="2.6"/><path d="M2 19 9 8l4 6 2.5-3L22 19z"/></svg>',
+}
+const OPTIONS = [
+  { k: 'a', name: '동해 블루', desc: '맑은 바다색 하나로 시원하게. 흰 바탕, 둥근 사진, 굵은 고딕 제목.', sw: ['#1b6bff', '#eef4ff', '#0e1a2b', '#ffffff'], full: false, hero: P.sea },
+  { k: 'b', name: '솔숲 민트', desc: '기존 숲색보다 훨씬 밝고 산뜻한 청록. 사진이 화면 위를 꽉 채우고 입력창이 걸쳐 앉음.', sw: ['#00a388', '#e3f5f0', '#0f2b27', '#f4faf8'], full: true, hero: P.hero },
+  { k: 'c', name: '밤바다 네이비', desc: '짙은 남색 + 등대 불빛 같은 노랑 버튼. 차분하고 또렷한 인상.', sw: ['#14213d', '#ffc94a', '#2456d6', '#f5f7fa'], full: true, hero: P.sea },
+  { k: 'd', name: '노을 코랄', desc: '따뜻한 크림 바탕에 부드러운 코랄. 가장 둥글고 포근한 느낌.', sw: ['#ff6a55', '#fff0ea', '#2a211d', '#fffaf6'], full: false, hero: P.hero },
+]
+const phone = (o) => `
+  <div class="phone ${o.k} ${o.full ? 'full' : ''}">
+    <div class="bar"><span class="logo">${I.logo}</span><span class="brand">강원 플랜잇</span><span class="sp"></span>${I.search}${I.bell}</div>
+    <div class="hero"><img src="${o.hero}" alt="" /><div class="t"><small>유튜브 · 블로그 링크로</small><h3>영상 속 강원도를<br />일정으로</h3></div></div>
+    <div class="panel">
+      <div class="field">${I.link}<span>링크 붙여넣기</span><b>붙여넣기</b></div>
+      <div class="cta">여행지 찾기</div>
+    </div>
+    <div class="sec">
+      <h4>숨은 명소<em>더보기</em></h4>
+      <div class="cards">
+        <div class="card"><div class="ph"><img src="${P.temple}" alt="" /><span class="plus">+</span></div><p>낙산사</p><small>양양 · 관광지</small></div>
+        <div class="card"><div class="ph"><img src="${P.market}" alt="" /><span class="plus on">✓</span></div><p>속초관광수산시장</p><small>속초 · 시장</small></div>
+      </div>
+    </div>
+    <div class="sec">
+      <h4>내 일정</h4>
+      <div class="trip">
+        <span class="day">DAY 1 · 강릉</span>
+        <div class="stop"><span class="n">1</span><div class="x"><b>강문해변</b><small>09:30 – 11:00 · 관광지</small></div><img src="${P.beach}" alt="" /></div>
+        <div class="move">자차 3.4km · 6분</div>
+        <div class="stop"><span class="n">2</span><div class="x"><b>강릉 선교장</b><small>11:10 – 12:40 · 문화</small></div><img src="${P.house}" alt="" /></div>
+      </div>
+    </div>
+    <div class="tabs">
+      <div class="tab">${I.compass}탐색</div><div class="tab">${I.mark}담은 곳</div><div class="tab on">${I.home}홈</div><div class="tab">${I.route}내 일정</div><div class="tab">${I.user}MY</div>
+    </div>
+  </div>`
+document.getElementById('wall').innerHTML = OPTIONS.map((o, i) => `
+  <section class="opt">
+    <h2><b>${'ABCD'[i]}</b>${o.name}</h2>
+    <p>${o.desc}</p>
+    <div class="sw">${o.sw.map((c) => `<i style="background:${c}"></i>`).join('')}</div>
+    ${phone(o)}
+  </section>`).join('')
+</script>
+</body>
+</html>
