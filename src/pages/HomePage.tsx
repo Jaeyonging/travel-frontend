@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams, Link } from 'react-router-dom'
-import { Button, Divider, HScroll, Section } from '@/components/ui'
+import { Button, HScroll, Section } from '@/components/ui'
 import { useToast } from '@/components/feedback'
-import Icon from '@/components/icon'
+import Icon, { type IconName } from '@/components/icon'
+import Photo from '@/components/photo'
 import {
   AnalysisResultCard,
   FestivalCarousel,
@@ -13,17 +14,25 @@ import {
   SharedLinkSheet,
 } from '@/features/home'
 import { PlaceCard, PlaceDetailSheet } from '@/features/places'
-import { SnsContentRow } from '@/features/sns'
 import { TripCard } from '@/features/itinerary'
 import { useAuth } from '@/features/auth'
-import { useCandidates, useCatalog, useNotifications, useTrip } from '@/store'
+import { localDateString, useCandidates, useCatalog, useNotifications, useTrip } from '@/store'
 import { ROUTES } from '@/app/routes'
 import { usePushPrimer } from '@/features/push/PushPrimer'
 import { approximateDistanceKm } from '@/lib/geo'
+import { sceneOfPlace } from '@/lib/scene'
 import { sortByClosingSoon } from '@/lib/festival'
 import { extractFirstUrl, splitLinkInput } from '@/lib/url'
 import { SHARED_LINK_PARAM, savePendingSharedLink, takePendingSharedLink } from '@/lib/sharedLink'
 import type { Festival, Place } from '@/types'
+
+/** 홈 바로가기 — 축제·일정 추천·모두가 찾은 링크·반려동물 동반 탐색 */
+const SHORTCUTS: { icon: IconName; label: string; to: string; state?: Record<string, unknown> }[] = [
+  { icon: 'star', label: '축제', to: ROUTES.festivals },
+  { icon: 'route', label: '일정 추천', to: ROUTES.planNew },
+  { icon: 'link', label: '모두의 링크', to: `${ROUTES.links}?tab=all` },
+  { icon: 'paw', label: '반려동물', to: ROUTES.explore, state: { petOnly: true } },
+]
 
 export default function HomePage() {
   const navigate = useNavigate()
@@ -33,7 +42,15 @@ export default function HomePage() {
 
   const { places, regions, festivals, sample, snsContents } = useCatalog()
   const { candidates, isCandidate, toggleCandidate } = useCandidates()
-  const { itinerary } = useTrip()
+  const { getItinerary, savedTripIds } = useTrip()
+  // 다가오는 여행 중 가장 가까운 것 (종료일이 오늘 이후)
+  const nextTrip = useMemo(() => {
+    const today = localDateString(new Date())
+    return savedTripIds
+      .map((id) => getItinerary(id))
+      .filter((t): t is NonNullable<typeof t> => Boolean(t && (t.endDate || t.startDate) >= today))
+      .sort((a, b) => a.startDate.localeCompare(b.startDate))[0]
+  }, [savedTripIds, getItinerary])
   const { unreadCount } = useNotifications()
   const { isLoggedIn } = useAuth()
 
@@ -88,16 +105,6 @@ export default function HomePage() {
     return { content, places: found, example: snsContents.length === 0 }
   }, [snsContents, sample, places])
 
-  // 이 기기에서 분석한 영상들에서 나온 장소 (최근 분석 순)
-  const trending = useMemo(() => {
-    const seen = new Set<string>()
-    return snsContents
-      .flatMap((c) => c.extractedPlaceIds)
-      .filter((id) => (seen.has(id) ? false : seen.add(id)))
-      .map((id) => places.find((p) => p.id === id))
-      .filter((p): p is Place => Boolean(p))
-      .slice(0, 10)
-  }, [snsContents, places])
   // 담은 장소가 있으면 그 주변(10km) 장소를, 없으면 실사진 있는 인기 장소를 추천
   const recommended = useMemo(() => {
     if (candidates.length === 0) return places.slice(0, 8)
@@ -198,6 +205,65 @@ export default function HomePage() {
         onToast={(message) => toast(message, 'default')}
       />
 
+      {/* 다음 할 일 — 지금 상태에서 바로 이어갈 한 가지만 크게 */}
+      {nextTrip ? (
+        <section className="px-4 pt-7">
+          <h2 className="px-1 text-[20px] leading-tight text-ink-900">다가오는 여행</h2>
+          <div className="mt-3">
+            <TripCard itinerary={nextTrip} onOpen={() => navigate(ROUTES.plan(nextTrip.id))} />
+          </div>
+        </section>
+      ) : candidates.length > 0 ? (
+        <section className="px-4 pt-7">
+          <h2 className="px-1 text-[20px] leading-tight text-ink-900">다음 할 일</h2>
+          <div className="surface mt-3 p-4">
+            <button type="button" onClick={() => navigate(ROUTES.saved)} className="pressable flex w-full items-center gap-3 text-left">
+              <span className="flex shrink-0 -space-x-3">
+                {candidates.slice(0, 4).map((place) => (
+                  <Photo
+                    key={place.id} seed={place.id} src={place.image} width={160} alt="" kind={sceneOfPlace(place)}
+                    className="h-12 w-12 overflow-hidden rounded-full ring-[3px] ring-white"
+                  />
+                ))}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[16px] font-extrabold tracking-[-0.03em] text-ink-900">담은 곳 {candidates.length}곳</span>
+                <span className="mt-0.5 block truncate text-[12.5px] text-ink-500">
+                  {Array.from(new Set(candidates.map((c) => c.city))).slice(0, 3).join(' · ')}
+                </span>
+              </span>
+              <Icon name="chevron-right" size={18} className="shrink-0 text-ink-300" />
+            </button>
+            {candidates.length >= 2 ? (
+              <Button size="lg" full className="mt-3.5" onClick={() => navigate(ROUTES.planNew)}>
+                {candidates.length}곳으로 일정 만들기
+              </Button>
+            ) : (
+              <Button variant="soft" size="lg" full className="mt-3.5" onClick={() => navigate(ROUTES.explore)}>
+                한 곳 더 담고 일정 만들기
+              </Button>
+            )}
+          </div>
+        </section>
+      ) : null}
+
+      {/* 바로가기 — 흩어져 있던 입구를 한 줄로 */}
+      <nav className="grid grid-cols-4 gap-2 px-4 pt-6" aria-label="바로가기">
+        {SHORTCUTS.map((item) => (
+          <button
+            key={item.label}
+            type="button"
+            onClick={() => navigate(item.to, item.state ? { state: item.state } : undefined)}
+            className="pressable flex flex-col items-center gap-2 rounded-2xl bg-white py-3.5 shadow-card"
+          >
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-brand-50 text-brand-600">
+              <Icon name={item.icon} size={19} strokeWidth={2} />
+            </span>
+            <span className="text-[12px] font-bold text-ink-900">{item.label}</span>
+          </button>
+        ))}
+      </nav>
+
       {featured && (
         <AnalysisResultCard
           content={featured.content}
@@ -205,88 +271,9 @@ export default function HomePage() {
           example={featured.example}
           onOpenContent={() => analyze(featured.content.url)}
           onOpenPlace={setDetail}
-          onPrimary={() => analyze(featured.content.url)}
-          primaryLabel={featured.example ? '지금 이 영상으로 해보기' : '이 영상 다시 열기'}
+          onPrimary={() => (featured.example ? analyze(featured.content.url) : navigate(ROUTES.links))}
+          primaryLabel={featured.example ? '지금 이 영상으로 해보기' : '분석한 링크 모두 보기'}
         />
-      )}
-
-      {itinerary && (
-        <section className="px-5 py-5">
-          <TripCard itinerary={itinerary} onOpen={() => navigate(ROUTES.plan(itinerary.id))} />
-        </section>
-      )}
-
-      <Divider />
-
-      {candidates.length > 0 && (
-        <Section
-          title="담아둔 곳"
-          action="전체보기"
-          onAction={() => navigate(ROUTES.saved)}
-        >
-          <HScroll>
-            {candidates.slice(0, 8).map((place) => (
-              <PlaceCard
-                key={place.id}
-                place={place}
-                saved
-                onToggle={() => handleToggle(place)}
-                onOpen={() => setDetail(place)}
-              />
-            ))}
-          </HScroll>
-          {candidates.length >= 2 && (
-            <div className="mt-3 px-5">
-              <Button size="lg" full onClick={() => navigate(ROUTES.planNew)}>
-                <Icon name="sparkle" size={16} strokeWidth={2.2} />
-                {candidates.length}곳으로 일정 만들기
-              </Button>
-            </div>
-          )}
-        </Section>
-      )}
-
-      {trending.length > 0 && (
-      <>
-      <Divider />
-
-      <Section
-        title="영상에서 찾은 곳"
-        action="더보기"
-        onAction={() => navigate(ROUTES.explore)}
-      >
-        <HScroll>
-          {trending.map((place) => (
-            <PlaceCard
-              key={place.id}
-              place={place}
-              saved={isCandidate(place.id)}
-              onToggle={() => handleToggle(place)}
-              onOpen={() => setDetail(place)}
-            />
-          ))}
-        </HScroll>
-      </Section>
-      </>
-      )}
-
-      {/* 맨 위 카드가 이미 최근 한 건을 크게 보여주고 있어 여기서는 그다음부터 나열합니다 */}
-      {snsContents.length > 1 && (
-        <Section
-          title="최근 분석한 영상"
-          action="전체 보기"
-          onAction={() => navigate(`${ROUTES.links}?tab=mine`)}
-        >
-          <div className="space-y-2.5 px-5">
-            {snsContents.slice(1, 6).map((content) => (
-              <SnsContentRow
-                key={content.id}
-                content={content}
-                onClick={() => analyze(content.url)}
-              />
-            ))}
-          </div>
-        </Section>
       )}
 
       {closingSoonFestivals.length > 0 && (
@@ -353,18 +340,16 @@ export default function HomePage() {
       </Section>
       )}
 
-      {/* 페이지 끝 — 숲색 띠로 마무리해 스크롤이 어디서 끝나는지 분명히 합니다 */}
-      <footer className="relative -mb-[calc(var(--tab-h)+var(--safe-b))] mt-6 overflow-hidden bg-brand-600 px-5 pb-[calc(var(--tab-h)+var(--safe-b)+2.25rem)] pt-9 text-[12px] leading-relaxed text-white/65">
+      {/* 페이지 끝 — 굵은 윗선 하나로 마무리합니다 */}
+      <footer className="relative -mb-[calc(var(--tab-h)+var(--safe-b))] mt-6 overflow-hidden bg-parchment px-5 pb-[calc(var(--tab-h)+var(--safe-b)+2.25rem)] pt-7 text-[12px] leading-relaxed text-ink-500">
         <div className="relative">
-          <p className="text-[17px] font-extrabold tracking-tight text-white">강원 플랜잇</p>
+          <p className="text-[16px] font-extrabold tracking-[-0.03em] text-ink-900">강원 플랜잇</p>
 
-          <span aria-hidden className="mt-5 block h-px bg-white/15" />
-
-          <p className="mt-4">
+          <p className="mt-2">
             장소·축제 정보 출처: ⓒ한국관광공사 · 지도와 길찾기: 카카오
           </p>
 
-          <p className="mt-5 flex gap-4 text-[12.5px] font-semibold text-white">
+          <p className="mt-4 flex gap-4 text-[12.5px] font-semibold text-ink-900">
             <Link to={ROUTES.insights} className="underline-offset-2 hover:underline">여행 인사이트</Link>
             <Link to={ROUTES.privacy} className="underline-offset-2 hover:underline">개인정보 처리방침</Link>
             <a href="mailto:wodyd1318@naver.com" className="underline-offset-2 hover:underline">문의</a>

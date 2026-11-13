@@ -59,15 +59,15 @@ export default function CardSection({
         ) : icon ? (
           <span
             className={cn(
-              'grid h-[26px] w-[26px] shrink-0 place-items-center rounded-lg',
-              muted ? 'bg-ink-100 text-ink-500' : 'bg-brand-50 text-brand-500',
+              'grid h-[28px] w-[28px] shrink-0 place-items-center rounded-[10px]',
+              muted ? 'bg-ink-100 text-ink-500' : 'bg-brand-50 text-brand-600',
             )}
           >
             <Icon name={icon} size={15} strokeWidth={2.2} />
           </span>
         ) : null}
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-[14.5px] font-extrabold tracking-tight text-ink-900">{title}</h2>
+          <h2 className="truncate text-[15px] text-ink-900">{title}</h2>
           {desc && <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-snug text-ink-500">{desc}</p>}
         </div>
         {right && <div className="shrink-0">{right}</div>}

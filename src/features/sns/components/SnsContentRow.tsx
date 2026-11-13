@@ -16,16 +16,16 @@ export default function SnsContentRow({ content, onClick, subline }: SnsContentR
     <button
       type="button"
       onClick={onClick}
-      className="pressable flex w-full gap-3 rounded-2xl border border-ink-100 p-2.5 text-left active:bg-ink-50"
+      className="pressable flex w-full gap-3 border-b border-ink-100 pb-2.5 text-left last:border-0"
     >
-      <SnsThumbnail content={content} className="h-[68px] w-[100px] shrink-0 rounded-xl" />
+      <SnsThumbnail content={content} className="h-[68px] w-[104px] shrink-0 overflow-hidden rounded-lg" />
 
       <div className="min-w-0 flex-1">
         <p className="line-clamp-2 text-[13.5px] font-bold leading-snug">{content.title}</p>
         <p className="mt-1 text-[11.5px] text-ink-500">
           {content.channel}{content.views > 0 && ` · 조회 ${formatViews(content.views)}`}
         </p>
-        <p className="mt-1 text-[11.5px] font-bold text-brand-500">
+        <p className="mt-1 text-[11.5px] font-bold text-brand-600">
           {subline ?? `장소 ${content.extractedPlaceIds.length}곳 발견`}
         </p>
       </div>

@@ -52,8 +52,7 @@ export default function SharedLinkSheet({ url, isLoggedIn, onClose, onAnalyze, o
                 영상·글에 나온 장소를 뽑아 담아 두면, 실제 이동 시간으로 일정을 만들 수 있어요.
               </p>
               <div className="mt-4 flex flex-col gap-2">
-                <Button size="lg" full onClick={() => onAnalyze(url)}>
-                  <Icon name="sparkle" size={18} strokeWidth={2.2} />
+                <Button variant="accent" size="lg" full onClick={() => onAnalyze(url)}>
                   바로 찾기
                 </Button>
                 <Button size="lg" full variant="outline" onClick={onClose}>

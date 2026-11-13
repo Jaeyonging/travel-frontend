@@ -25,17 +25,17 @@ export default function MapBackground({ project, width, height, gradientId }: Pr
           <path d="M40 0 L0 0 0 40" fill="none" stroke="rgba(20,23,28,.05)" strokeWidth="1" />
         </pattern>
         <linearGradient id={`${gradientId}-sea`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#cfe6ff" />
-          <stop offset="100%" stopColor="#a7d0f7" />
+          <stop offset="0%" stopColor="#d5ecf7" />
+          <stop offset="100%" stopColor="#bfe0f2" />
         </linearGradient>
       </defs>
 
-      <rect width={width} height={height} fill="#eef2ec" />
+      <rect width={width} height={height} fill="#eaf5f1" />
       <rect width={width} height={height} fill={`url(#${gradientId}-grid)`} />
       <path d={seaPath} fill={`url(#${gradientId}-sea)`} />
-      <path d={coastPath} fill="none" stroke="#7fb6e6" strokeWidth="2.5" />
+      <path d={coastPath} fill="none" stroke="#8fc3de" strokeWidth="1.5" />
 
-      <g opacity="0.35" fill="#c9d8c4">
+      <g opacity="0.5" fill="#cfe6de">
         <path d="M40 220 l60 -80 l55 80 z" />
         <path d="M110 240 l75 -105 l70 105 z" />
         <path d="M60 420 l50 -66 l46 66 z" />

@@ -18,7 +18,7 @@ export default function TopBar({ title, back, right, transparent = false }: TopB
     <header
       className={cn(
         'sticky top-0 z-30 flex h-14 items-center gap-2 px-4',
-        transparent ? 'bg-transparent' : 'glass-bar border-b border-ink-200/60',
+        transparent ? 'bg-transparent' : 'glass-bar border-b border-ink-200',
       )}
     >
       {back && (
@@ -31,7 +31,7 @@ export default function TopBar({ title, back, right, transparent = false }: TopB
           <Icon name="chevron-left" size={22} strokeWidth={2} />
         </button>
       )}
-      {title && <h1 className="truncate text-[18px] font-extrabold tracking-tight">{title}</h1>}
+      {title && <h1 className="truncate text-[18px]">{title}</h1>}
       <div className="ml-auto flex items-center gap-1">{right}</div>
     </header>
   )

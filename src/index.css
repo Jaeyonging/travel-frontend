@@ -1,20 +1,6 @@
 /* Wanted Sans (OFL) — 필요한 글자만 나눠 받는 split 버전 */
 @import url('https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css');
 
-/* Paperlogy (OFL) — 제목 전용 서체. 본문은 Wanted Sans 그대로 */
-@font-face {
-  font-family: 'Paperlogy';
-  font-weight: 700;
-  font-display: swap;
-  src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Paperlogy';
-  font-weight: 800;
-  font-display: swap;
-  src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2') format('woff2');
-}
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -59,7 +45,12 @@
   }
   h1, h2 {
     @apply font-display;
-    letter-spacing: -0.015em;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  /* 작은 머리표 — 옅은 민트 알약 */
+  .eyebrow {
+    @apply inline-block rounded-full bg-brand-50 px-2.5 py-1 text-[11.5px] font-extrabold text-brand-600;
   }
   /* 키보드 포커스 — 마우스 클릭엔 안 뜨고 Tab 이동에만 */
   :focus-visible {
@@ -103,48 +94,21 @@
   .pressable-sm:active {
     transform: scale(0.94);
   }
-  /* 종이 위에 올려진 흰 카드 — 사용자가 보고 누르는 덩어리에만 쓴다.
-     바탕이 거의 흰색(#f7f7f5)이라 그림자를 세게 줄 필요가 없다.
-     대신 1px 테두리를 또렷하게 남겨 카드가 연달아 쌓여도 경계가 읽히게 한다. */
+  /*
+   * 흰 카드 — 민트 바탕 위에 청록빛 그림자로 살짝 뜬다. 사용자가 보고 누르는 덩어리에만 쓴다.
+   * (.sheet 는 목록 종이, .sheet-open 은 안쪽 머리글이 스크롤에 붙어야 할 때 — overflow-hidden 이 sticky 를 죽인다)
+   */
   .surface {
-    @apply rounded-2xl bg-white;
-    box-shadow:
-      0 0 0 1px rgba(20, 21, 23, 0.08),
-      0 1px 2px rgba(20, 21, 23, 0.04),
-      0 8px 18px -12px rgba(20, 21, 23, 0.18);
+    @apply rounded-2xl bg-white shadow-card;
   }
-  /* 누를 수 있는 카드 — 살짝 더 떠 있고, 누르면 내려앉는다 */
   .surface-press {
     @apply surface pressable;
-    box-shadow:
-      0 0 0 1px rgba(20, 21, 23, 0.08),
-      0 1px 3px rgba(20, 21, 23, 0.05),
-      0 12px 24px -14px rgba(20, 21, 23, 0.22);
   }
-  .surface-press:active {
-    box-shadow:
-      0 0 0 1px rgba(20, 21, 23, 0.1),
-      0 1px 2px rgba(20, 21, 23, 0.05);
-  }
-  /* 목록을 담는 흰 종이 — 행은 평평하게 두고 종이만 띄운다 */
   .sheet {
-    @apply overflow-hidden rounded-2xl bg-white;
-    box-shadow:
-      0 0 0 1px rgba(20, 21, 23, 0.08),
-      0 1px 2px rgba(20, 21, 23, 0.04),
-      0 8px 18px -12px rgba(20, 21, 23, 0.18);
+    @apply overflow-hidden rounded-2xl bg-white shadow-card;
   }
-  /*
-   * 목록 종이인데 안쪽 머리글이 스크롤에 붙어야 하는 경우.
-   * .sheet의 overflow-hidden이 position:sticky를 죽이기 때문에
-   * 모서리는 머리글과 목록이 각각 깎는다.
-   */
   .sheet-open {
-    @apply rounded-2xl bg-white;
-    box-shadow:
-      0 0 0 1px rgba(20, 21, 23, 0.08),
-      0 1px 2px rgba(20, 21, 23, 0.04),
-      0 8px 18px -12px rgba(20, 21, 23, 0.18);
+    @apply rounded-2xl bg-white shadow-card;
   }
   /*
    * 카드 머리글 — 색 띠를 깔지 않는다.
@@ -156,7 +120,7 @@
   }
   /* 스크롤에 붙는 상단 바 — 종이 위에 얹힌 유리 */
   .glass-bar {
-    background: rgba(247, 247, 245, 0.88);
+    background: rgba(244, 250, 248, 0.96);
     backdrop-filter: saturate(180%) blur(14px);
     -webkit-backdrop-filter: saturate(180%) blur(14px);
   }
@@ -194,9 +158,9 @@
   .shimmer {
     background-image: linear-gradient(
       100deg,
-      rgba(237, 237, 234, 0.9) 30%,
-      rgba(252, 252, 251, 1) 46%,
-      rgba(237, 237, 234, 0.9) 62%
+      rgba(230, 242, 238, 0.9) 30%,
+      rgba(248, 252, 251, 1) 46%,
+      rgba(230, 242, 238, 0.9) 62%
     );
     background-size: 220% 100%;
     animation: shimmer 1.6s linear infinite;

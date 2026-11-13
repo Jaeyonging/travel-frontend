@@ -50,10 +50,8 @@ export default function DaySummary({
     <section className="px-5 pt-5">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11.5px] font-bold text-ink-300">
-            {multiDay ? `DAY ${day.day} · 이 날 하루만` : '일정 요약'}
-          </p>
-          <h2 className="mt-0.5 truncate text-[18px] font-extrabold tracking-tight">
+          <p className="eyebrow">{multiDay ? `DAY ${day.day}` : '일정 요약'}</p>
+          <h2 className="mt-1.5 truncate text-[21px] leading-tight">
             {day.label}
           </h2>
         </div>
@@ -62,8 +60,8 @@ export default function DaySummary({
             type="button"
             onClick={onToggleReorder}
             className={cn(
-              'pressable flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2.5 text-[12.5px] font-extrabold transition',
-              reordering ? 'bg-brand-500 text-white' : 'bg-ink-50 text-ink-700',
+              'pressable flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-[12.5px] font-extrabold transition',
+              reordering ? 'bg-brand-500 text-white' : 'bg-white text-ink-700 ring-1 ring-inset ring-ink-200',
             )}
           >
             <Icon name={reordering ? 'check' : 'grip'} size={15} strokeWidth={2.3} />
@@ -82,7 +80,7 @@ export default function DaySummary({
                 value={START_OPTIONS.includes(startTime) ? startTime : ''}
                 onChange={(e) => onChangeStart(e.target.value || null)}
                 aria-label="시작 시각"
-                className="appearance-none rounded-[10px] bg-paper py-1.5 pl-3 pr-7 text-[13px] font-bold text-ink-900 ring-1 ring-inset ring-ink-200"
+                className="appearance-none rounded-lg bg-paper py-1.5 pl-3 pr-7 text-[13px] font-bold tabular-nums text-ink-900 ring-1 ring-inset ring-ink-200"
               >
                 {!START_OPTIONS.includes(startTime) && <option value="">{startTime}</option>}
                 {START_OPTIONS.map((t) => (
@@ -95,31 +93,18 @@ export default function DaySummary({
             <span className="text-[13px] font-bold">{startTime}</span>
           )}
           {startChanged && onChangeStart && (
-            <button type="button" onClick={() => onChangeStart(null)} className="pressable text-[12px] font-semibold text-brand-600">
+            <button type="button" onClick={() => onChangeStart(null)} className="pressable text-[12px] font-bold text-brand-600">
               원래대로
             </button>
           )}
         </div>
       )}
 
-      <div className="surface mt-4 grid grid-cols-4 divide-x divide-ink-100 py-3.5">
+      <div className="surface mt-4 grid grid-cols-4 divide-x divide-ink-100 px-3 py-3.5">
         {cells.map((cell) => (
-          <div key={cell.label} className="px-2 text-center first:pl-0 last:pr-0">
-            <p
-              className={cn(
-                'flex items-center justify-center gap-1 text-[11px] font-semibold',
-                cell.tone === 'move' ? 'text-brand-600' : 'text-ink-500',
-              )}
-            >
-              <Icon name={cell.icon} size={12} strokeWidth={2} />
-              {cell.label}
-            </p>
-            <p
-              className={cn(
-                'mt-1.5 whitespace-nowrap text-[15.5px] font-extrabold leading-none tracking-tight',
-                cell.tone === 'move' ? 'text-brand-700' : 'text-ink-900',
-              )}
-            >
+          <div key={cell.label} className="px-2.5 first:pl-0 last:pr-0">
+            <p className="whitespace-nowrap text-[10.5px] font-semibold text-ink-500">{cell.label}</p>
+            <p className="mt-1.5 whitespace-nowrap text-[15px] font-extrabold leading-none tracking-tight text-ink-900">
               {cell.value}
             </p>
           </div>

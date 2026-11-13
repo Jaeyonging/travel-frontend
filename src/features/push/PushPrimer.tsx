@@ -38,7 +38,7 @@ function remember(v: 'asked' | 'later') {
 }
 
 const ROWS: { icon: IconName; text: string }[] = [
-  { icon: 'sparkle', text: '링크 분석이 끝나면 앱을 닫아도 알려드려요' },
+  { icon: 'bell', text: '링크 분석이 끝나면 앱을 닫아도 알려드려요' },
   { icon: 'clock', text: '여행 전날 아침에 일정을 다시 알려드려요' },
 ]
 

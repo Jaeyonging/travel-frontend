@@ -52,8 +52,8 @@ export const VERIFICATION_META: Record<
 > = {
   confirmed: {
     label: '확인됨',
-    className: 'bg-brand-50 text-brand-600',
-    dot: 'bg-brand-500',
+    className: 'bg-forest-50 text-forest-600',
+    dot: 'bg-forest-500',
     help: '한국관광공사 공공데이터에서 같은 장소를 찾았어요. 주소와 위치까지 확인된 곳이에요.',
   },
   likely: {

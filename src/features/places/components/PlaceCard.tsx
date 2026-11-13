@@ -11,16 +11,17 @@ export interface PlaceCardProps {
   saved: boolean
   onToggle: () => void
   onOpen: () => void
-  width?: number
+  /** 가로 캐러셀에서는 고정 폭(px), 격자에서는 'full' */
+  width?: number | 'full'
 }
 
-/** 가로 캐러셀용 장소 카드 */
+/** 사진이 주인공인 장소 카드 — 홈 캐러셀과 탐색 격자가 같이 쓴다 */
 export default function PlaceCard({
   place,
   saved,
   onToggle,
   onOpen,
-  width = 172,
+  width = 152,
 }: PlaceCardProps) {
   const { label, name } = splitPlaceName(place.name)
 
@@ -31,44 +32,43 @@ export default function PlaceCard({
       tabIndex={0}
       onClick={onOpen}
       onKeyDown={(e) => e.key === 'Enter' && onOpen()}
-      style={{ width }}
-      className="surface-press group shrink-0 cursor-pointer overflow-hidden text-left"
+      style={width === 'full' ? undefined : { width }}
+      className={`pressable group cursor-pointer text-left ${width === 'full' ? 'w-full min-w-0' : 'shrink-0'}`}
     >
-      <div className="relative">
+      <div className="relative overflow-hidden rounded-2xl">
         <Photo
           seed={place.id} src={place.image} alt={place.name} kind={sceneOfPlace(place)}
-          className="h-[124px] w-full transition-transform duration-500 ease-spring group-hover:scale-[1.04]"
-        >
-          <span aria-hidden className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-ink-900/45 to-transparent" />
-        </Photo>
+          className="aspect-[1/1.08] w-full transition-transform duration-500 ease-spring group-hover:scale-[1.04]"
+        />
         <div className="absolute right-2 top-2">
           <SaveButton saved={saved} onToggle={onToggle} tone="dark" />
         </div>
-        {label && (
-          <span className="absolute left-2 top-2 max-w-[62%] truncate rounded-md bg-white/85 px-1.5 py-0.5 text-[10px] font-bold text-brand-600 backdrop-blur">
-            {label}
+        {place.pet && (
+          <span className="absolute bottom-2 right-2 grid h-6 w-6 place-items-center rounded-full bg-white/90 text-brand-600" title="반려동물 동반">
+            <Icon name="paw" size={12} strokeWidth={2.4} />
           </span>
         )}
         {place.source === 'sns' && (
-          <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-md bg-ink-900/60 px-1.5 py-0.5 text-[10px] font-bold text-white backdrop-blur">
+          <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-md bg-ink-900/70 px-1.5 py-0.5 text-[10px] font-bold text-white">
             <Icon name="play" size={10} strokeWidth={2.5} /> SNS
           </span>
         )}
       </div>
 
-      <div className="px-3 pb-3 pt-2.5">
-        <p className="line-clamp-1 text-[14px] font-bold tracking-tight">{name}</p>
-        <p className="mt-0.5 line-clamp-1 text-[12px] text-ink-500">
-          {place.city} · {CATEGORY_META[place.category].label}
+      <div className="pt-2.5">
+        <p className="flex items-center gap-1.5 text-[11.5px] font-semibold text-ink-500">
+          <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: CATEGORY_META[place.category].dot }} />
+          <span className="truncate">
+            {place.city} · {label ?? CATEGORY_META[place.category].label}
+          </span>
         </p>
-        <div className="mt-1.5 flex items-center gap-1.5">
-          {place.rating > 0 && (
-            <span className="flex items-center gap-0.5 text-[12px] font-bold text-ink-900">
-              <Icon name="star" size={12} filled className="text-amber-500" />
-              {place.rating.toFixed(1)}
-            </span>
-          )}
-        </div>
+        <p className="mt-0.5 line-clamp-1 text-[14.5px] font-bold tracking-tight text-ink-900">{name}</p>
+        {place.rating > 0 && (
+          <p className="mt-0.5 flex items-center gap-0.5 text-[12px] font-bold text-ink-900">
+            <Icon name="star" size={12} filled className="text-amber-500" />
+            {place.rating.toFixed(1)}
+          </p>
+        )}
       </div>
     </div>
   )

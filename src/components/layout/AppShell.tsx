@@ -21,7 +21,7 @@ export default function AppShell() {
   useEdgeSwipeBack(isNativeApp())
 
   return (
-    <div className="flex min-h-dvh justify-center bg-ink-100">
+    <div className="flex min-h-dvh justify-center bg-parchment">
       <div className="relative flex w-full max-w-[480px] flex-col bg-paper lg:shadow-app">
         <OfflineBanner />
         <AnalysisBanner />

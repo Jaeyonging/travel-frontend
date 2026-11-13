@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import Icon from '@/components/icon'
 import TripMap from '@/components/map'
 import { Button, Chip, EmptyState, StatRow } from '@/components/ui'
-import { ActionBar, TopBar } from '@/components/layout'
+import { ActionBar, TripHubTabs } from '@/components/layout'
 import { useToast } from '@/components/feedback'
 import { AddPlaceSheet, PlaceDetailSheet, PlaceRow } from '@/features/places'
 import { CATEGORY_META } from '@/lib/constants'
@@ -74,7 +74,7 @@ export default function SavedPage() {
   if (candidates.length === 0) {
     return (
       <div>
-        <TopBar title="담은 곳" />
+        <TripHubTabs />
         <EmptyState
           compact={starters.length > 0}
           icon="bookmark"
@@ -137,22 +137,21 @@ export default function SavedPage() {
 
   return (
     <div>
-      <TopBar
-        title="담은 곳"
-        right={
-          <button
-            type="button"
-            onClick={() => setShowMap((v) => !v)}
-            className="pressable flex items-center gap-1 rounded-lg px-2 py-1.5 text-[12.5px] font-bold text-ink-700"
-          >
-            <Icon name="pin" size={15} />
-            {showMap ? '지도 접기' : '지도 보기'}
-          </button>
-        }
-      />
+      <TripHubTabs />
+
+      <div className="flex justify-end px-5 pb-2">
+        <button
+          type="button"
+          onClick={() => setShowMap((v) => !v)}
+          className="pressable flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[12px] font-bold text-ink-700 shadow-card"
+        >
+          <Icon name="pin" size={14} />
+          {showMap ? '지도 접기' : '지도 보기'}
+        </button>
+      </div>
 
       {showMap && (
-        <div className="relative">
+        <div className="relative mx-4 overflow-hidden rounded-2xl">
           <TripMap
             markers={markers}
             height={300}
@@ -247,12 +246,12 @@ export default function SavedPage() {
           더 찾기
         </Button>
         <Button
+          variant="accent"
           size="lg"
           full
           onClick={() => navigate(ROUTES.planNew)}
           disabled={candidates.length < 1}
         >
-          <Icon name="sparkle" size={18} strokeWidth={2.2} />
           {candidates.length}곳으로 일정 만들기
         </Button>
       </ActionBar>

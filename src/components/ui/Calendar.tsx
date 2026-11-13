@@ -115,7 +115,7 @@ export default function Calendar({
                   <span
                     className={cn(
                       'relative mx-auto grid h-9 w-9 place-items-center rounded-full text-[13.5px] transition-colors',
-                      isEdge && 'bg-brand-500 font-extrabold text-white shadow-sm',
+                      isEdge && 'bg-brand-500 font-extrabold text-white',
                       !isEdge && inRange && 'font-bold text-brand-600',
                       !isEdge && !inRange && !disabled && 'font-semibold text-ink-700',
                       disabled && 'font-medium text-ink-200',

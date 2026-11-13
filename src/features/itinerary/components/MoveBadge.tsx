@@ -20,7 +20,7 @@ function LegRow({ leg }: { leg: TransitLeg }) {
   return (
     <div className="rounded-xl bg-white px-3 py-2.5">
       <div className="flex items-start gap-2">
-        <span className="mt-px shrink-0 rounded-md bg-brand-50 px-1.5 py-0.5 text-[10.5px] font-extrabold text-brand-600">
+        <span className="mt-px shrink-0 rounded-md bg-brand-600 px-1.5 py-0.5 text-[10.5px] font-extrabold text-white">
           {label}
         </span>
         <div className="min-w-0 flex-1">
@@ -73,10 +73,10 @@ export default function MoveBadge({ move, from, to }: MoveBadgeProps) {
   const legs = move.transit?.legs ?? []
 
   return (
-    <div className="py-1.5 pl-[25px]">
-      <div className="flex items-center gap-2">
-        <span className="h-8 w-px shrink-0 border-l-2 border-dashed border-brand-200" />
-        <span className="flex min-w-0 flex-wrap items-center gap-x-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-ink-500 ring-1 ring-inset ring-ink-200/80">
+    <div className="py-1">
+      {/* 번호 원(24) + 간격(12) 만큼 비워 점선 오른쪽에 붙인다 */}
+      <div className="flex items-center gap-2.5 pl-9">
+        <span className="flex min-w-0 flex-wrap items-center gap-x-1 text-[11.5px] font-semibold tabular-nums text-ink-500">
           <Icon name={move.mode === 'walk' ? 'walk' : 'car'} size={12} className="shrink-0" />
           {move.fromPrevDay && <span className="text-ink-300">전날 마지막 장소 →</span>}
           <span className="whitespace-nowrap">
@@ -90,16 +90,15 @@ export default function MoveBadge({ move, from, to }: MoveBadgeProps) {
               e.stopPropagation()
               openKakaoRoute(from!, to!, transit ? 'PUBLICTRANSIT' : 'CAR')
             }}
-            className="pressable flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-brand-200 bg-white px-2.5 py-1 text-[11px] font-bold text-brand-600"
+            className="pressable flex shrink-0 items-center gap-0.5 whitespace-nowrap text-[11.5px] font-extrabold text-brand-600"
           >
-            <Icon name="route" size={12} />
             {transit ? '대중교통 길찾기' : '카카오내비'}
           </button>
         )}
       </div>
 
       {transit && legs.length > 0 && (
-        <div className="ml-4 mt-1.5 space-y-1.5 rounded-2xl bg-ink-50 p-2">
+        <div className="relative z-[1] ml-9 mt-1.5 space-y-1.5 rounded-xl bg-ink-50 p-2">
           {legs.map((leg) => (
             <LegRow key={`${leg.type}-${leg.from}`} leg={leg} />
           ))}

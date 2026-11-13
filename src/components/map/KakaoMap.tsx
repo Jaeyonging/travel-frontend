@@ -6,7 +6,7 @@ import { placeTitle } from '@/lib/placeName'
 import MockMap, { type MockMapProps } from './MockMap'
 import { KAKAO_MAP_KEY, loadKakaoMaps } from './kakaoLoader'
 
-const DEFAULT_COLOR = '#1f5f4a'
+const DEFAULT_COLOR = '#00a388'
 const CONNECTOR_FIT_KM = 40 // 전날 마지막 장소가 이 거리 안이면 범위에 함께 넣는다
 const LABEL_MAX_LEVEL = 9 // 이 레벨(숫자가 클수록 축소)보다 넓게 보면 이름 라벨 숨김
 

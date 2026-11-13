@@ -34,7 +34,7 @@ export default function AnalysisBanner() {
     <div className="pointer-events-none fixed inset-x-0 top-[62px] z-40 flex justify-center px-4">
       <div
         role="status"
-        className="pointer-events-auto flex max-w-[440px] items-center gap-2 rounded-full bg-brand-500 py-2 pl-3 pr-1.5 text-white shadow-[0_8px_22px_-10px_rgba(20,21,23,.5)] animate-fade-up"
+        className="pointer-events-auto flex max-w-[440px] items-center gap-2 rounded-full bg-brand-600 py-2 pl-3 pr-1.5 text-white shadow-[0_8px_22px_-10px_rgba(20,21,23,.5)] animate-fade-up"
       >
         {finished ? (
           <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/20 text-white">

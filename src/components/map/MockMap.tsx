@@ -39,7 +39,7 @@ export interface MockMapProps {
   onSelect?: (placeId: string) => void
 }
 
-const DEFAULT_COLOR = '#1f5f4a'
+const DEFAULT_COLOR = '#00a388'
 
 /**
  * 카카오지도 API 연동 전 단계의 목업 지도.
@@ -68,7 +68,7 @@ export default function MockMap({
   const routePath = route && points.length > 1 ? smoothPath(points) : null
 
   return (
-    <div ref={ref} className="relative overflow-hidden bg-[#eef2ec]" style={{ height }}>
+    <div ref={ref} className="relative overflow-hidden bg-[#eaf5f1]" style={{ height }}>
       <svg
         viewBox={`0 0 ${width} ${height}`}
         className="h-full w-full"
@@ -86,17 +86,17 @@ export default function MockMap({
             <path
               d={routePath}
               fill="none"
-              stroke="rgba(14,124,134,.22)"
-              strokeWidth="12"
+              stroke="rgba(255,255,255,.7)"
+              strokeWidth="7"
               strokeLinecap="round"
             />
             <path
               d={routePath}
               fill="none"
               stroke={DEFAULT_COLOR}
-              strokeWidth="3.5"
+              strokeWidth="2"
               strokeLinecap="round"
-              strokeDasharray="9 8"
+              strokeDasharray="2 6"
               className="animate-draw-line"
             />
           </>
@@ -116,7 +116,7 @@ export default function MockMap({
         ))}
       </svg>
 
-      <div className="pointer-events-none absolute left-3 top-3 rounded-full bg-white/85 px-2.5 py-1 text-[10.5px] font-bold text-ink-500 backdrop-blur">
+      <div className="pointer-events-none absolute left-3 top-3 rounded-md bg-white px-2 py-1 text-[10.5px] font-bold text-ink-500">
         간단 위치도
       </div>
       <div className="pointer-events-none absolute bottom-3 right-3 flex flex-col overflow-hidden rounded-lg bg-white/95 text-ink-500 shadow-sm">

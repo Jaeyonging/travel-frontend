@@ -11,16 +11,19 @@ export default function VerificationSummary({
   levelOf?: (place: Place) => Verification
 }) {
   return (
-    <div className="mx-5 rounded-2xl bg-brand-600 px-4 py-3.5 text-white">
-      <p className="text-[15px] font-extrabold">강원도 여행지 {places.length}곳을 찾았어요</p>
-      <div className="mt-2 flex gap-1.5">
+    <div className="surface mx-5 p-4">
+      <p className="flex items-baseline gap-1.5">
+        <span className="text-[32px] font-extrabold leading-none tracking-[-0.03em] text-brand-600">{places.length}</span>
+        <span className="text-[15px] font-extrabold text-ink-900">곳의 강원도 여행지를 찾았어요</span>
+      </p>
+      <div className="mt-3 flex gap-1.5">
         {VERIFICATION_ORDER.map((level) => {
           const count = places.filter((p) => levelOf(p) === level).length
           if (!count) return null
           return (
             <span
               key={level}
-              className="rounded-md bg-white/15 px-2 py-1 text-[11.5px] font-bold backdrop-blur"
+              className="rounded-full bg-brand-50 px-2.5 py-1 text-[11.5px] font-bold text-ink-700"
             >
               {VERIFICATION_META[level].label} {count}
             </span>
@@ -28,7 +31,7 @@ export default function VerificationSummary({
         })}
       </div>
       {places.some((p) => levelOf(p) !== 'confirmed') && (
-        <p className="mt-2 text-[11.5px] text-white/70">확인됨이 아닌 곳은 주소가 맞는지 봐 주세요</p>
+        <p className="mt-2 text-[11.5px] text-ink-500">확인됨이 아닌 곳은 주소가 맞는지 봐 주세요</p>
       )}
     </div>
   )

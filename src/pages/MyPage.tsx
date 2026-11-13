@@ -5,23 +5,20 @@ import { Badge, Button, CardSection, Chip, Divider } from '@/components/ui'
 import { TopBar } from '@/components/layout'
 import { useToast } from '@/components/feedback'
 import { useAuth } from '@/features/auth'
-import { SnsContentRow } from '@/features/sns'
 import DevErrorSimulator from '@/features/settings/DevErrorSimulator'
 import { usePwaInstall } from '@/hooks'
 import { isAndroidApp, isIosGoogleApp, isNativeCancel } from '@/lib/native'
 import { renderGoogleButton } from '@/lib/google'
-import { formatDateRange, formatDday } from '@/lib/format'
 import { COMPANION_OPTIONS, PACE_OPTIONS, TRANSPORT_OPTIONS, CATEGORY_META } from '@/lib/constants'
-import { localDateString } from '@/store'
 import type { Place } from '@/types'
 import { useCandidates, useCatalog, useTrip } from '@/store'
 import { ROUTES } from '@/app/routes'
 import { hasPendingSharedLink } from '@/lib/sharedLink'
 
-type MenuAction = 'notifications' | 'links' | 'install' | 'share' | 'privacy' | 'insights'
+type MenuAction = 'notifications' | 'guide' | 'install' | 'share' | 'privacy' | 'insights'
 const MENU: { icon: IconName; label: string; action: MenuAction }[] = [
   { icon: 'bell', label: '알림', action: 'notifications' },
-  { icon: 'link', label: '분석한 링크', action: 'links' },
+  { icon: 'search', label: '사용법', action: 'guide' },
   { icon: 'chart', label: '강원 여행 인사이트', action: 'insights' },
   { icon: 'pin', label: '홈 화면에 앱으로 추가', action: 'install' },
   { icon: 'share', label: '친구에게 앱 공유하기', action: 'share' },
@@ -129,12 +126,11 @@ function LoginCard() {
 
   return (
     <div className="surface mx-5 my-4 overflow-hidden">
-      {/* 숲색 표지 — 흰 카드만 쌓이지 않도록 여권 표지처럼 한 겹 얹습니다 */}
-      <div className="relative bg-brand-500 px-5 pb-5 pt-5">
-        <p className="font-display text-[20px] font-extrabold leading-tight text-white">
+      <div className="px-5 pt-5">
+        <p className="text-[21px] font-extrabold leading-tight tracking-[-0.03em] text-ink-900">
           {expired ? '다시 로그인해 주세요' : '로그인하고 여행을 저장하세요'}
         </p>
-        <p className="mt-1.5 text-[12.5px] leading-relaxed text-brand-100">
+        <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-500">
           어느 기기에서든 이어서 볼 수 있어요.
         </p>
       </div>
@@ -197,8 +193,8 @@ export default function MyPage() {
   const toast = useToast()
   const { user, isLoggedIn, logout, withdraw } = useAuth()
   const { candidates } = useCandidates()
-  const { snsContents, places } = useCatalog()
-  const { getItinerary, savedTripIds, condition, setCondition } = useTrip()
+  const { places } = useCatalog()
+  const { condition, setCondition } = useTrip()
   const { canInstall, installed, install } = usePwaInstall()
   const [confirmWithdraw, setConfirmWithdraw] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -207,13 +203,6 @@ export default function MyPage() {
   useEffect(() => {
     if (isLoggedIn && hasPendingSharedLink()) navigate(ROUTES.home, { replace: true })
   }, [isLoggedIn, navigate])
-
-  // 일정: 다가오는 것 중 가장 가까운 것, 다녀온 것 수
-  const today = localDateString(new Date())
-  const trips = savedTripIds.map((id) => getItinerary(id)).filter((t): t is NonNullable<typeof t> => Boolean(t))
-  const upcoming = trips.filter((t) => (t.endDate || t.startDate) >= today).sort((a, b) => a.startDate.localeCompare(b.startDate))
-  const pastCount = trips.length - upcoming.length
-  const next = upcoming[0]
 
   // 담은 곳으로 본 내 취향: 많이 담은 도시, 분류 비율
   const cityCounts = Object.entries(
@@ -231,7 +220,7 @@ export default function MyPage() {
   }
   const handleMenu = async (action: MenuAction) => {
     if (action === 'notifications') return navigate(ROUTES.notifications)
-    if (action === 'links') return navigate(ROUTES.links)
+    if (action === 'guide') return navigate(ROUTES.guide)
     if (action === 'privacy') return navigate(ROUTES.privacy)
     if (action === 'insights') return navigate(ROUTES.insights)
     if (action === 'install') return handleInstall()
@@ -281,59 +270,7 @@ export default function MyPage() {
         <LoginCard />
       )}
 
-      {/* 다음 여행 */}
-      <section className="px-5 pb-1 pt-3">
-        {next ? (
-          <button
-            type="button"
-            onClick={() => navigate(ROUTES.plan(next.id))}
-            className="pressable flex w-full items-center gap-3 rounded-2xl bg-brand-500 p-4 text-left text-paper"
-          >
-            <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-bold text-paper/70">다음 여행 · {formatDday(next.startDate)}</p>
-              <p className="mt-0.5 truncate text-[16px] font-extrabold">{next.title}</p>
-              <p className="mt-0.5 text-[12px] text-paper/80">
-                {formatDateRange(next.startDate, next.endDate)} · {next.summary.totalPlaces}곳
-              </p>
-            </div>
-            <Icon name="chevron-right" size={20} className="shrink-0 text-paper/70" />
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={() => navigate(candidates.length >= 2 ? ROUTES.planNew : ROUTES.home)}
-            className="pressable flex w-full items-center gap-3 rounded-2xl bg-brand-50 p-4 text-left ring-1 ring-inset ring-brand-100"
-          >
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-500 text-paper">
-              <Icon name="sparkle" size={18} strokeWidth={2.1} />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-[14px] font-extrabold text-brand-600">다음 여행이 아직 없어요</p>
-              <p className="mt-0.5 text-[12px] text-ink-500">
-                {candidates.length >= 2 ? `담은 ${candidates.length}곳으로 일정 만들기` : '링크로 장소부터 담아 보세요'}
-              </p>
-            </div>
-            <Icon name="chevron-right" size={18} className="text-brand-400" />
-          </button>
-        )}
-      </section>
-
-      {/* 현황 */}
-      <section className="px-5 py-4">
-        <div className="surface grid grid-cols-4 divide-x divide-ink-100 py-4">
-          {[
-            { label: '담은 곳', value: candidates.length, to: ROUTES.saved },
-            { label: '분석한 링크', value: snsContents.length, to: `${ROUTES.links}?tab=mine` },
-            { label: '다가오는 여행', value: upcoming.length, to: ROUTES.trips },
-            { label: '다녀온 여행', value: pastCount, to: ROUTES.trips },
-          ].map((s) => (
-            <button key={s.label} type="button" onClick={() => navigate(s.to)} className="pressable px-1 text-center">
-              <p className="font-display text-[20px] font-extrabold leading-none text-ink-900">{s.value}</p>
-              <p className="mt-1.5 text-[10.5px] font-semibold text-ink-500">{s.label}</p>
-            </button>
-          ))}
-        </div>
-      </section>
+      <div className="h-4" />
 
       {/* 내 취향 (담은 곳이 있을 때만) */}
       {candidates.length > 0 && (
@@ -401,37 +338,6 @@ export default function MyPage() {
         </div>
         </CardSection>
       </section>
-
-      {/* 최근 분석한 링크 */}
-      {snsContents.length > 0 && (
-        <section className="px-5 pb-4">
-          <CardSection
-            icon="link"
-            title="최근 분석한 링크"
-            right={
-              <button
-                type="button"
-                onClick={() => navigate(`${ROUTES.links}?tab=mine`)}
-                className="pressable rounded-lg bg-white px-2.5 py-1 text-[11.5px] font-bold text-brand-600 ring-1 ring-inset ring-ink-200"
-              >
-                전체 보기
-              </button>
-            }
-          >
-          <div className="space-y-2">
-            {snsContents.slice(0, 3).map((content) => (
-              <SnsContentRow
-                key={content.id}
-                content={content}
-                subline={`장소 ${content.extractedPlaceIds.length}곳`}
-                onClick={() => navigate(ROUTES.extractResult, { state: { url: content.url } })}
-              />
-            ))}
-          </div>
-
-          </CardSection>
-        </section>
-      )}
 
       {/* 설정 */}
       <CardSection icon="shield" accent="ink" title="설정" className="mx-5" bare>

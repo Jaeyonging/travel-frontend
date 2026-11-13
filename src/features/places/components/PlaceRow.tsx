@@ -33,10 +33,10 @@ export default function PlaceRow({ place, saved, onToggle, onOpen, rank }: Place
         <Photo
           seed={place.id} src={place.image} alt={place.name} width={320}
           kind={sceneOfPlace(place)}
-          className="h-[76px] w-[76px] rounded-xl ring-1 ring-inset ring-ink-900/5 transition-transform duration-300 ease-spring group-hover:scale-[1.03]"
+          className="h-[76px] w-[76px] overflow-hidden rounded-xl"
         />
         {rank !== undefined && (
-          <span className="absolute -left-1 -top-1 grid h-[22px] min-w-[22px] place-items-center rounded-full bg-brand-500 px-1 text-[11px] font-extrabold tabular-nums text-white ring-2 ring-white">
+          <span className="absolute -left-1 -top-1 grid h-[22px] min-w-[22px] place-items-center rounded-full bg-brand-600 px-1 text-[11px] font-extrabold tabular-nums text-white ring-2 ring-white">
             {rank}
           </span>
         )}
@@ -44,10 +44,10 @@ export default function PlaceRow({ place, saved, onToggle, onOpen, rank }: Place
 
       <div className="min-w-0 flex-1">
         {label && (
-          <p className="line-clamp-1 text-[10.5px] font-bold text-brand-400">{label}</p>
+          <p className="line-clamp-1 text-[10.5px] font-bold text-ink-500">{label}</p>
         )}
         <div className="flex items-center gap-1.5">
-          <p className="line-clamp-1 text-[15px] font-bold tracking-tight">{name}</p>
+          <p className="line-clamp-1 text-[15.5px] font-bold tracking-tight">{name}</p>
         </div>
         <p className="mt-1 flex items-center gap-1.5 text-[12px] text-ink-500">
           {/* 분류는 여기 점 하나로만 알려줍니다 (예전엔 색기둥·사진배지·칩점 세 번 반복했습니다) */}
@@ -75,7 +75,7 @@ export default function PlaceRow({ place, saved, onToggle, onOpen, rank }: Place
             </Badge>
           )}
           {place.pet && (
-            <Badge className="bg-brand-50 text-brand-600">
+            <Badge className="bg-forest-50 text-forest-600">
               <Icon name="paw" size={10} strokeWidth={2.4} />
               반려동물
             </Badge>

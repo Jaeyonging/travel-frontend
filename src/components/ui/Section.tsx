@@ -13,9 +13,9 @@ export type SectionTone = 'plain' | 'parchment' | 'sand' | 'forest'
 
 const TONE: Record<SectionTone, string> = {
   plain: '',
-  parchment: 'bg-parchment border-y border-ink-200',
-  sand: 'bg-parchment border-y border-ink-200',
-  forest: 'bg-parchment border-y border-ink-200',
+  parchment: 'bg-parchment',
+  sand: 'bg-parchment',
+  forest: 'bg-parchment',
 }
 
 export interface SectionProps {
@@ -44,21 +44,21 @@ export default function Section({
   return (
     <section
       ref={ref}
-      className={cn('reveal', tone === 'plain' ? 'py-7' : 'py-8', TONE[tone], shown && 'reveal-in', className)}
+      className={cn('reveal', tone === 'plain' ? 'pb-6 pt-8' : 'pb-7 pt-8', TONE[tone], shown && 'reveal-in', className)}
     >
-      <div className="mb-3.5 px-5">
+      <div className="mb-4 px-5">
         <div className="flex items-baseline gap-3">
-          <h2 className="min-w-0 flex-1 text-[20px] font-extrabold leading-tight tracking-tight text-ink-900 min-[380px]:text-[21px]">
+          <h2 className="min-w-0 flex-1 text-[20px] leading-tight text-ink-900">
             {title}
           </h2>
           {action && (
             <button
               type="button"
               onClick={onAction}
-              className="pressable -mr-1 flex shrink-0 items-center gap-0.5 self-center rounded-lg px-1 py-1 text-[13px] font-bold text-brand-500 active:bg-brand-50"
+              className="pressable -mr-1 flex shrink-0 items-center gap-0.5 self-center rounded-lg px-1 py-1 text-[12.5px] font-bold text-brand-600 active:bg-brand-50"
             >
               {action}
-              <Icon name="chevron-right" size={13} strokeWidth={2.4} />
+              <Icon name="chevron-right" size={12} strokeWidth={2.2} />
             </button>
           )}
         </div>

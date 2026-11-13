@@ -11,8 +11,7 @@ export interface ChipProps {
 }
 
 /**
- * 필터 칩. 안 눌린 칩은 흰 종이, 눌린 칩은 숲색 알약으로 확실히 갈라집니다.
- * (예전엔 배경과 같은 종이색이라 목록 위에서 칩이 보이지 않았습니다)
+ * 필터 칩. 안 눌린 칩은 흰 알약 + 옅은 테두리, 눌린 칩은 민트로 채운다.
  */
 export default function Chip({ children, active, size = 'md', dot, onClick }: ChipProps) {
   return (
@@ -21,7 +20,7 @@ export default function Chip({ children, active, size = 'md', dot, onClick }: Ch
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        'pressable inline-flex shrink-0 items-center gap-1.5 rounded-full font-semibold transition-all duration-200',
+        'pressable inline-flex shrink-0 items-center gap-1.5 rounded-full font-semibold transition-colors duration-200',
         size === 'sm' ? 'px-3 py-[7px] text-[12.5px]' : 'px-3.5 py-[9px] text-[13.5px]',
         active
           ? 'bg-brand-500 text-white'

@@ -33,8 +33,8 @@ export default function MapMarker({
           <animate attributeName="r" values="16;26;16" dur="2s" repeatCount="indefinite" />
         </circle>
       )}
-      <circle r="14" fill="white" stroke={color} strokeWidth="3" />
-      <text textAnchor="middle" dy="4.5" fontSize="13" fontWeight="700" fill={color}>
+      <circle r="12.5" fill={color} stroke="white" strokeWidth="2.5" />
+      <text textAnchor="middle" dy="4.2" fontSize="12" fontWeight="800" fill="white">
         {index}
       </text>
       {showLabel && (
@@ -44,7 +44,7 @@ export default function MapMarker({
             y={-13}
             width={labelWidth}
             height={22}
-            rx={11}
+            rx={4}
             fill="white"
             opacity="0.92"
           />

@@ -43,12 +43,12 @@ export default function ExtractedPlaceRow({
       <Photo
         seed={place.id} src={place.image} alt={place.name} width={320}
         kind={sceneOfPlace(place)}
-        className="h-[76px] w-[76px] shrink-0 rounded-xl ring-1 ring-inset ring-ink-900/5 transition-transform duration-300 ease-spring group-hover:scale-[1.03]"
+        className="h-[76px] w-[76px] shrink-0 overflow-hidden rounded-xl"
       />
 
       <div className="min-w-0 flex-1">
         {label && (
-          <p className="line-clamp-1 text-[10.5px] font-bold text-brand-400">{label}</p>
+          <p className="line-clamp-1 text-[10.5px] font-bold text-ink-500">{label}</p>
         )}
         <div className="flex items-center gap-1.5">
           <p className="line-clamp-1 text-[15px] font-bold tracking-tight">{name}</p>
@@ -73,10 +73,10 @@ export default function ExtractedPlaceRow({
             aria-pressed={mention.active}
             aria-label={`영상 ${formatClock(mention.sec)}부터 보기`}
             className={cn(
-              'pressable-sm mt-2 inline-flex h-8 items-center gap-1 rounded-full px-3 text-[12px] font-bold transition-colors duration-200',
+              'pressable-sm mt-2 inline-flex h-8 items-center gap-1 rounded-full px-3 text-[12px] font-bold tabular-nums transition-colors duration-200',
               mention.active
-                ? 'bg-brand-500 text-white'
-                : 'bg-white text-brand-600 ring-1 ring-inset ring-brand-200 active:bg-brand-50',
+                ? 'bg-brand-600 text-white'
+                : 'bg-white text-ink-900 ring-1 ring-inset ring-ink-200 active:bg-ink-50',
             )}
           >
             <Icon name="play" size={12} strokeWidth={2.4} />
@@ -103,10 +103,8 @@ export default function ExtractedPlaceRow({
           onToggle()
         }}
         className={cn(
-          'pressable h-8 shrink-0 self-center rounded-full px-3.5 text-[12.5px] font-bold transition-all duration-200',
-          saved
-            ? 'bg-ink-50 text-ink-500 ring-1 ring-inset ring-ink-200'
-            : 'bg-brand-500 text-white shadow-glow',
+          'pressable h-9 shrink-0 self-center rounded-full px-4 text-[12.5px] font-extrabold transition-colors duration-200',
+          saved ? 'bg-brand-50 text-brand-600' : 'bg-brand-500 text-white',
         )}
       >
         {saved ? '담김' : '담기'}

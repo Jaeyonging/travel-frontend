@@ -221,8 +221,7 @@ export default function PlanNewPage() {
       <div className="pb-4" />
 
       <ActionBar>
-        <Button size="lg" full onClick={start} disabled={!canStart}>
-          <Icon name="sparkle" size={18} strokeWidth={2.2} />
+        <Button variant="accent" size="lg" full onClick={start} disabled={!canStart}>
           {seedMode
             ? draft.cities.length
               ? `${draft.cities.join('·')} 일정 추천받기`

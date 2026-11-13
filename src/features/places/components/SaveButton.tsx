@@ -22,12 +22,12 @@ export default function SaveButton({ saved, onToggle, tone = 'light' }: SaveButt
       aria-label={saved ? '담기 취소' : '담기'}
       aria-pressed={saved}
       className={cn(
-        'pressable-sm grid h-9 w-9 place-items-center rounded-full transition-all duration-200',
+        'pressable-sm grid h-9 w-9 place-items-center rounded-full transition-colors duration-200',
         saved
-          ? 'bg-brand-500 text-white shadow-glow'
+          ? 'bg-brand-500 text-white'
           : tone === 'dark'
-            ? 'bg-ink-900/45 text-white backdrop-blur active:bg-ink-900/65'
-            : 'bg-white text-ink-500 ring-1 ring-inset ring-ink-200 hover:text-brand-500 hover:ring-brand-300 active:bg-brand-50',
+            ? 'bg-white text-ink-900 active:bg-ink-100'
+            : 'bg-white text-ink-900 ring-1 ring-inset ring-ink-200 hover:ring-brand-300 active:bg-ink-50',
       )}
     >
       <Icon name={saved ? 'check' : 'plus'} size={17} strokeWidth={2.4} />

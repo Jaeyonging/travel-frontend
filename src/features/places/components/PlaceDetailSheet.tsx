@@ -198,8 +198,8 @@ export default function PlaceDetailSheet({ place, onClose }: PlaceDetailSheetPro
         )}
 
         {shown.pet && (
-          <div className="mt-4 rounded-2xl bg-brand-50 p-4 ring-1 ring-inset ring-brand-100">
-            <p className="flex items-center gap-1.5 text-[13px] font-extrabold text-brand-700">
+          <div className="mt-4 rounded-xl bg-forest-50 p-4">
+            <p className="flex items-center gap-1.5 text-[13px] font-extrabold text-forest-600">
               <Icon name="paw" size={15} strokeWidth={2.2} />
               반려동물과 함께 갈 수 있어요
             </p>
@@ -234,7 +234,7 @@ export default function PlaceDetailSheet({ place, onClose }: PlaceDetailSheetPro
           </div>
         )}
 
-        <div className={`mt-4 grid divide-x divide-ink-100 rounded-2xl bg-paper ring-1 ring-inset ring-ink-100 ${stats.length === 1 ? 'grid-cols-1' : 'grid-cols-3'}`}>
+        <div className={`mt-4 grid divide-x divide-ink-200 border-y border-ink-200 ${stats.length === 1 ? 'grid-cols-1' : 'grid-cols-3'}`}>
           {stats.map(([label, value]) => (
             <div key={label} className="py-3 text-center">
               <p className="text-[11px] text-ink-300">{label}</p>
@@ -244,12 +244,12 @@ export default function PlaceDetailSheet({ place, onClose }: PlaceDetailSheetPro
         </div>
 
         {from && (
-          <div className="mt-4 flex items-center gap-2.5 rounded-2xl bg-ink-900 p-3 text-white">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white/10">
+          <div className="mt-4 flex items-center gap-2.5 rounded-xl bg-ink-50 p-3 text-ink-900">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white text-brand-600">
               <Icon name={from.platform === 'youtube' ? 'play' : from.platform === 'web' ? 'link' : 'instagram'} size={17} />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-semibold text-white/60">이 콘텐츠에서 발견했어요</p>
+              <p className="text-[11px] font-semibold text-ink-500">이 콘텐츠에서 발견했어요</p>
               <p className="line-clamp-1 text-[13px] font-bold">{from.title}</p>
             </div>
           </div>

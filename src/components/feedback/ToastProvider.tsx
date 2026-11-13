@@ -19,8 +19,8 @@ interface ToastItem {
 }
 
 const TONE: Record<ToastTone, { icon: IconName; className: string; iconClass: string }> = {
-  default: { icon: 'sparkle', className: 'bg-ink-900', iconClass: 'text-brand-300' },
-  success: { icon: 'check', className: 'bg-brand-500', iconClass: 'text-white' },
+  default: { icon: 'bell', className: 'bg-ink-900', iconClass: 'text-ink-300' },
+  success: { icon: 'check', className: 'bg-brand-600', iconClass: 'text-white' },
   remove: { icon: 'trash', className: 'bg-ink-900', iconClass: 'text-ink-300' },
   warn: { icon: 'alert', className: 'bg-coral-500', iconClass: 'text-white' },
 }

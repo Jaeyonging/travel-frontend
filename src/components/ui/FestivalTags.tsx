@@ -34,7 +34,7 @@ export default function FestivalTags({
         {status.stateLabel}
       </span>
       {status.state !== 'closed' && (
-        <span className={cn(base, status.urgent ? 'bg-coral-500 text-white' : 'bg-brand-500 text-white')}>
+        <span className={cn(base, status.urgent ? 'bg-coral-500 text-white' : 'bg-brand-600 text-white')}>
           {status.badge}
         </span>
       )}

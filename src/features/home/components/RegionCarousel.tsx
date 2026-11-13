@@ -63,11 +63,11 @@ export default function RegionCarousel({
             key={region.id}
             type="button"
             onClick={() => onSelect(region.id)}
-            className="pressable group w-[204px] shrink-0 text-left"
+            className="pressable group w-[216px] shrink-0 text-left"
           >
-            <div className="relative h-[136px] w-full overflow-hidden rounded-[20px] bg-ink-100 shadow-card ring-1 ring-inset ring-ink-900/5">
+            <div className="relative h-[148px] w-full overflow-hidden rounded-2xl bg-ink-100">
               {photos.length >= 4 ? (
-                <div className="grid h-full w-full grid-cols-3 grid-rows-2 gap-[2px]">
+                <div className="grid h-full w-full grid-cols-3 grid-rows-2 gap-px">
                   {photos.slice(0, MOSAIC_COUNT).map((p) => (
                     <img key={p.id} src={thumb(p.image, 160) ?? p.image} alt={p.name} loading="lazy" className="h-full w-full object-cover" />
                   ))}
@@ -81,7 +81,7 @@ export default function RegionCarousel({
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-ink-900/75 via-ink-900/10 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-3">
-                <p className="font-display text-[16px] font-extrabold text-white drop-shadow-[0_1px_6px_rgba(0,0,0,.4)]">{region.name}</p>
+                <p className="text-[17px] font-extrabold tracking-[-0.03em] text-white">{region.name}</p>
                 <p className="line-clamp-1 text-[11.5px] text-white/75">
                   {region.cities.join(' · ')} · {count.toLocaleString()}곳
                 </p>

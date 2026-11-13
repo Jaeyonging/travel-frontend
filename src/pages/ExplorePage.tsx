@@ -4,7 +4,7 @@ import Icon from '@/components/icon'
 import TripMap from '@/components/map'
 import { Button, Chip, EmptyState } from '@/components/ui'
 import { useToast } from '@/components/feedback'
-import { AddPlaceSheet, PlaceDetailSheet, PlaceRow, PlaceRowSkeleton, usePlaceFilter, type CategoryFilter } from '@/features/places'
+import { AddPlaceSheet, PlaceCard, PlaceDetailSheet, PlaceRowSkeleton, usePlaceFilter, type CategoryFilter } from '@/features/places'
 import { CATEGORY_META, CATEGORY_ORDER } from '@/lib/constants'
 import { cn } from '@/lib/cn'
 import { api } from '@/lib/api'
@@ -25,13 +25,18 @@ const SORTS = [
 
 export default function ExplorePage() {
   const navigate = useNavigate()
-  const { state } = useLocation() as { state?: { regionId?: string } }
+  const { state } = useLocation() as { state?: { regionId?: string; petOnly?: boolean } }
   const toast = useToast()
 
   const { places, regions } = useCatalog()
   const { isCandidate, toggleCandidate } = useCandidates()
   // 홈의 권역 카드로 들어오면 그 권역, 탭으로 그냥 들어오면 강원도 전체
   const filter = usePlaceFilter(places, state?.regionId ?? 'all')
+  // 홈 바로가기 '반려동물 동반'으로 들어오면 그 조건을 켠 채 시작
+  useEffect(() => {
+    if (state?.petOnly) filter.setPetOnly(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const [detail, setDetail] = useState<Place | null>(null)
   const [mapMode, setMapMode] = useState(false)
   // 목록에 없는 곳 직접 찾아 담기 (카카오맵 검색)
@@ -163,15 +168,16 @@ export default function ExplorePage() {
   return (
     <div>
       {/* 검색은 같이 스크롤되고, 필터 칩만 위에 붙어 따라옵니다 */}
-      <div className="px-5 pb-3 pt-3">
-        <div className="flex items-center gap-2.5 rounded-xl bg-white px-3.5 ring-1 ring-inset ring-ink-200 transition focus-within:ring-[1.5px] focus-within:ring-brand-400">
-          <Icon name="search" size={17} className="shrink-0 text-ink-300" />
+      <div className="px-5 pb-3 pt-6">
+        <h1 className="text-[26px] leading-tight text-ink-900">어디로 떠날까요?</h1>
+        <div className="mt-4 flex items-center gap-2.5 rounded-2xl bg-white px-4 shadow-card transition focus-within:ring-2 focus-within:ring-brand-300">
+          <Icon name="search" size={19} className="shrink-0 text-brand-600" />
           <input
             value={filter.query}
             onChange={(e) => filter.setQuery(e.target.value)}
             placeholder="장소, 시군, 키워드 검색"
             aria-label="장소 검색"
-            className="h-11 w-full bg-transparent text-[15.5px] outline-none placeholder:text-[14.5px] placeholder:text-ink-300"
+            className="h-[52px] w-full bg-transparent text-[16px] outline-none placeholder:text-[14.5px] placeholder:text-ink-500"
           />
           {filter.query && (
             <button type="button" onClick={() => filter.setQuery('')} aria-label="지우기" className="pressable-sm shrink-0 rounded-full bg-ink-50 p-1 text-ink-500">
@@ -192,7 +198,7 @@ export default function ExplorePage() {
 
       <div
         ref={barRef}
-        className="glass-bar sticky top-0 z-30 border-b border-ink-200 pt-2.5 shadow-[0_8px_16px_-14px_rgba(20,21,23,.5)]"
+        className="glass-bar sticky top-0 z-30 pt-2.5"
       >
         {cities.length > 1 && (
           <div className="no-scrollbar edge-fade flex gap-2 overflow-x-auto px-5">
@@ -332,32 +338,28 @@ export default function ExplorePage() {
       {result.length > 0 ? (
         <>
           {grouped ? (
-            /* 시군마다 종이를 따로 두어, 수천 곳이 한 덩어리로 이어지지 않게 합니다 */
-            <div className="space-y-3.5 px-4">
+            /* 시군마다 제목을 붙이고 사진 격자로 — 제목은 스크롤에 붙어 지금 어느 시군인지 알려준다 */
+            <div className="space-y-7 px-4">
               {groups.map((group) => (
-                <div key={group.city} className="sheet-open">
-                  <div
-                    className="sticky z-20 flex items-center gap-2 rounded-t-2xl border-b border-ink-200 bg-parchment px-4 py-2.5"
-                    style={{ top: barHeight }}
-                  >
-                    <h3 className="text-[14.5px] font-extrabold tracking-tight text-ink-900">
-                      {group.city}
-                    </h3>
-                    <span className="text-[12px] font-bold text-ink-300">
+                <section key={group.city}>
+                  <div className="glass-bar sticky z-20 -mx-4 flex items-center gap-2 px-5 py-2.5" style={{ top: barHeight }}>
+                    <h3 className="text-[18px] font-extrabold tracking-[-0.03em] text-ink-900">{group.city}</h3>
+                    <span className="text-[12.5px] font-bold text-ink-300">
                       {(cityTotals.get(group.city) ?? group.places.length).toLocaleString()}곳
                     </span>
                     <button
                       type="button"
                       onClick={() => filter.setCity(group.city)}
-                      className="pressable ml-auto shrink-0 rounded-lg bg-white px-2.5 py-1 text-[11.5px] font-bold text-brand-600 ring-1 ring-inset ring-ink-200"
+                      className="pressable ml-auto shrink-0 rounded-full bg-brand-50 px-3 py-1.5 text-[11.5px] font-extrabold text-brand-600"
                     >
                       이 시군만
                     </button>
                   </div>
-                  <ul className="divide-y divide-ink-100 overflow-hidden rounded-b-2xl">
+                  <ul className="mt-1 grid grid-cols-2 gap-x-3 gap-y-5">
                     {group.places.map((place) => (
-                      <li key={place.id}>
-                        <PlaceRow
+                      <li key={place.id} className="min-w-0">
+                        <PlaceCard
+                          width="full"
                           place={place}
                           saved={isCandidate(place.id)}
                           onToggle={() => handleToggle(place)}
@@ -366,24 +368,23 @@ export default function ExplorePage() {
                       </li>
                     ))}
                   </ul>
-                </div>
+                </section>
               ))}
             </div>
           ) : (
-            <div className="sheet mx-4">
-              <ul className="stagger divide-y divide-ink-100">
-                {visiblePlaces.map((place) => (
-                  <li key={place.id}>
-                    <PlaceRow
-                      place={place}
-                      saved={isCandidate(place.id)}
-                      onToggle={() => handleToggle(place)}
-                      onOpen={() => setDetail(place)}
-                    />
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <ul className="stagger grid grid-cols-2 gap-x-3 gap-y-5 px-4">
+              {visiblePlaces.map((place) => (
+                <li key={place.id} className="min-w-0">
+                  <PlaceCard
+                    width="full"
+                    place={place}
+                    saved={isCandidate(place.id)}
+                    onToggle={() => handleToggle(place)}
+                    onOpen={() => setDetail(place)}
+                  />
+                </li>
+              ))}
+            </ul>
           )}
           {result.length > limit && (
             <div ref={sentinelRef} className="sheet mx-4 mt-3.5">

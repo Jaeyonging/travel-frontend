@@ -46,9 +46,9 @@ export const THEME_OPTIONS = [
 
 export const SLOT_META: Record<SlotType, { label: string; className: string }> = {
   meal: { label: '식사', className: 'bg-coral-50 text-coral-600' },
-  activity: { label: '일정', className: 'bg-brand-50 text-brand-600' },
+  activity: { label: '일정', className: 'bg-ink-50 text-ink-700' },
   stay: { label: '숙박', className: 'bg-ink-900 text-white' },
 }
 
 /** 지도 마커 색 (Day 구분) */
-export const DAY_COLORS = ['#1f5f4a', '#d97706', '#2563eb', '#7c3aed']
+export const DAY_COLORS = ['#00a388', '#ff8a4c', '#3b82f6', '#8b5cf6']

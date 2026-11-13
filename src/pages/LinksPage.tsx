@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import Icon from '@/components/icon'
 import { Button, Chip, EmptyState } from '@/components/ui'
-import { TopBar } from '@/components/layout'
+import { TripHubTabs } from '@/components/layout'
 import { ErrorState } from '@/components/feedback'
 import { LinkLibraryRow } from '@/features/sns'
 import { useCatalog } from '@/store'
@@ -167,10 +167,10 @@ export default function LinksPage() {
 
   return (
     <div className="pb-8">
-      <TopBar title="분석한 링크" back />
+      <TripHubTabs />
 
       {/* 탭 */}
-      <div className="mx-4 mt-4 flex gap-1.5" role="tablist" aria-label="링크 목록">
+      <div className="mx-4 mt-1 flex gap-1.5" role="tablist" aria-label="링크 목록">
         <Chip active={tab === 'mine'} onClick={() => setParam({ tab: 'mine', city: '' })}>
           내가 분석한 {snsContents.length > 0 && snsContents.length}
         </Chip>

@@ -192,7 +192,7 @@ export default function InsightsPage() {
       </ChartCard>
 
       <ChartCard
-        icon="sparkle"
+        icon="compass"
         title="권역별 인기 취향"
         desc="일정 만들 때 고른 취향(바다·카페 등)"
         table={
@@ -370,7 +370,7 @@ function BarList({ rows, empty, compact = false }: { rows: BarRow[]; empty: stri
  * (dataviz validate_palette: chroma 0.073 < 0.1) 같은 초록 계열에서 기준을 넘는 가장 가까운 단계를 쓴다.
  * #2e8560 — 밝기 대역·채도·흰 바탕 대비 3:1 모두 통과
  */
-const BAR_COLOR = '#2e8560'
+const BAR_COLOR = '#00a388'
 
 function Bar({ value, max }: { value: number; max: number }) {
   return (

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Photo from '@/components/photo'
 import Icon from '@/components/icon'
-import { TopBar } from '@/components/layout'
+import { TripHubTabs } from '@/components/layout'
 import { EmptyState } from '@/components/ui'
 import { useToast } from '@/components/feedback'
 import { TripCard } from '@/features/itinerary'
@@ -31,9 +31,30 @@ export default function TripsPage() {
 
   return (
     <div className="pb-8">
-      <TopBar title="내 일정" />
+      <TripHubTabs />
 
-      <div className="space-y-3 px-5 pt-4">
+      <div className="px-5 pt-1">
+        <button
+          type="button"
+          onClick={() => navigate(ROUTES.planNew)}
+          className="surface-press flex w-full items-center gap-3.5 p-4 text-left"
+        >
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-500 text-white">
+            <Icon name="plus" size={20} strokeWidth={2.2} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[16px] font-extrabold tracking-[-0.03em] text-ink-900">새 일정 만들기</p>
+            <p className="mt-0.5 text-[12.5px] text-ink-500">
+              {candidates.length >= 2
+                ? `담은 ${candidates.length}곳으로 시작`
+                : '시군만 골라도 추천해 드려요'}
+            </p>
+          </div>
+          <Icon name="chevron-right" size={18} className="text-ink-300" />
+        </button>
+      </div>
+
+      <div className="space-y-3 px-5 pt-3">
         {upcoming.map((trip) => (
           <div key={trip.id} className="surface overflow-hidden">
             <TripCard itinerary={trip} onOpen={() => navigate(ROUTES.plan(trip.id))} />
@@ -100,28 +121,6 @@ export default function TripsPage() {
             </div>
           </div>
         ))}
-      </div>
-
-      <div className="px-5 pt-4">
-        <button
-          type="button"
-          onClick={() => navigate(ROUTES.planNew)}
-          className="pressable relative flex w-full items-center gap-3.5 overflow-hidden rounded-2xl bg-brand-500 p-4 text-left"
-        >
-          <span className="relative grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/15 text-white ring-1 ring-inset ring-white/25">
-            <span aria-hidden className="absolute inset-0 animate-ripple rounded-2xl bg-white/25" />
-            <Icon name="sparkle" size={21} strokeWidth={2.1} />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="font-display text-[16px] font-extrabold text-white">새 일정 만들기</p>
-            <p className="mt-0.5 text-[12.5px] text-brand-100">
-              {candidates.length >= 2
-                ? `담은 ${candidates.length}곳으로 시작`
-                : '시군만 골라도 추천해 드려요'}
-            </p>
-          </div>
-          <Icon name="chevron-right" size={18} className="text-white/70" />
-        </button>
       </div>
 
       {savedTrips.length === 0 && <EmptyState compact icon="route" title="아직 만든 일정이 없어요" />}

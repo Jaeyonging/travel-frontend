@@ -20,25 +20,23 @@ export default function ItineraryWarnings({
           key={warning.title}
           className={cn(
             // 흰 카드로 두면 본문과 섞여 그냥 지나칩니다. 색면으로 깔아 눈에 먼저 걸리게 합니다
-            'flex gap-2.5 rounded-[18px] px-4 py-3.5 ring-1 ring-inset',
-            warning.level === 'warn'
-              ? 'bg-amber-50 ring-amber-100'
-              : 'bg-brand-50 ring-brand-100',
+            'flex gap-2.5 rounded-2xl px-4 py-3.5',
+            warning.level === 'warn' ? 'bg-amber-50' : 'bg-brand-50',
           )}
         >
           <span
             className={cn(
-              'mt-px grid h-6 w-6 shrink-0 place-items-center rounded-lg text-white',
-              warning.level === 'warn' ? 'bg-amber-500' : 'bg-brand-500',
+              'mt-px shrink-0',
+              warning.level === 'warn' ? 'text-amber-600' : 'text-ink-900',
             )}
           >
-            <Icon name={warning.level === 'warn' ? 'alert' : 'sparkle'} size={14} strokeWidth={2.2} />
+            <Icon name={warning.level === 'warn' ? 'alert' : 'check'} size={16} strokeWidth={2.2} />
           </span>
           <div className="min-w-0">
             <p
               className={cn(
-                'text-[12.5px] font-extrabold',
-                warning.level === 'warn' ? 'text-amber-700' : 'text-brand-700',
+                'text-[13px] font-extrabold',
+                warning.level === 'warn' ? 'text-amber-700' : 'text-ink-900',
               )}
             >
               {warning.title}
@@ -50,7 +48,7 @@ export default function ItineraryWarnings({
                 <button
                   type="button"
                   onClick={action.run}
-                  className="pressable mt-2 rounded-lg bg-white px-2.5 py-1.5 text-[11.5px] font-bold text-ink-900 ring-1 ring-inset ring-ink-200"
+                  className="pressable mt-2 rounded-full bg-white px-3 py-1.5 text-[11.5px] font-bold text-ink-900 shadow-card"
                 >
                   {action.label}
                 </button>

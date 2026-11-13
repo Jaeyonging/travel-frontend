@@ -40,7 +40,7 @@ export default function TripFestivals({ festivals, onOpen }: TripFestivalsProps)
   return (
     <section className="px-5 pt-4">
       <CardSection
-        icon="sparkle"
+        icon="star"
         title="여행 기간에 열리는 축제"
         right={<span className="text-[12px] font-bold text-ink-300">{festivals.length}</span>}
         bare

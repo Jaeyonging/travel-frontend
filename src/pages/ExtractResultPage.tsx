@@ -321,7 +321,7 @@ export default function ExtractResultPage() {
           <Button variant="outline" size="lg" className="shrink-0" onClick={handleSaveOnly}>
             {notAdded.length ? '담기만' : '담은 곳'}
           </Button>
-          <Button size="lg" full onClick={handlePrimary}>
+          <Button variant="accent" size="lg" full onClick={handlePrimary}>
             이 {places.length}곳으로 일정 만들기
           </Button>
         </ActionBar>

@@ -138,11 +138,11 @@ export default function Sheet({ open, onClose, title, children }: SheetProps) {
           onPointerCancel={handleUp}
           className="group flex w-full cursor-grab touch-none justify-center px-5 pb-2 pt-3.5 active:cursor-grabbing"
         >
-          <span className="h-[5px] w-11 rounded-full bg-ink-200 transition-colors duration-200 group-active:bg-ink-300" />
+          <span className="h-1 w-9 rounded-full bg-ink-200 transition-colors duration-200 group-active:bg-ink-300" />
         </button>
         {title && (
           <div className="flex items-center justify-between px-5 pb-2">
-            <h3 className="text-[17px] font-extrabold tracking-tight">{title}</h3>
+            <h3 className="text-[18px] font-extrabold tracking-[-0.03em]">{title}</h3>
             <button
               type="button"
               onClick={onClose}

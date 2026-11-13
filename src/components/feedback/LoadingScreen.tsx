@@ -7,7 +7,7 @@ export interface LoadingScreenProps {
   steps: string[]
   /** 현재 진행 중인 단계 index */
   current: number
-  icon?: 'sparkle' | 'search'
+  icon?: 'sparkle' | 'search' | 'route'
   /** 단계 목록 아래에 붙는 추가 요소 (둘러보기 버튼 등) */
   extra?: ReactNode
 }
@@ -17,7 +17,7 @@ export default function LoadingScreen({
   title,
   steps,
   current,
-  icon = 'sparkle',
+  icon = 'route',
   extra,
 }: LoadingScreenProps) {
   return (
@@ -41,7 +41,7 @@ export default function LoadingScreen({
                 className={cn(
                   'grid h-5 w-5 shrink-0 place-items-center rounded-full',
                   done && 'bg-brand-500 text-white',
-                  active && 'animate-spin border-2 border-brand-300 border-t-brand-500',
+                  active && 'animate-spin border-2 border-brand-100 border-t-sun-600',
                   !done && !active && 'bg-ink-100',
                 )}
               >
