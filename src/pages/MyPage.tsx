@@ -73,7 +73,10 @@ function LoginCard() {
       const user = await loginGoogle(idToken)
       toast(`${user.nickname}님, 반가워요!`, 'success')
     } catch (e) {
-      if (!isNativeCancel(e)) toast('Google 로그인에 실패했어요. 잠시 후 다시 시도해 주세요.', 'warn')
+      // 실패하면 항상 알린다. 안드로이드 앱은 계정 선택창이 뜨지도 않고 '취소'로 끝나는 경우가 있어(서명 키·계정 설정 문제) 취소도 실패로 보여준다
+      const raw = (e as { serverMessage?: string; message?: string })?.serverMessage || (e as Error)?.message || ''
+      const reason = isNativeCancel(e) ? '취소됨' : raw === 'no_response' ? '앱에서 응답이 없어요' : raw === 'failed' ? '' : raw.slice(0, 80)
+      toast(`Google 로그인에 실패했어요.${reason ? ` (${reason})` : ''}`, 'warn')
     } finally {
       setBusy(false)
     }
@@ -97,7 +100,7 @@ function LoginCard() {
       const user = await loginApple()
       toast(`${user.nickname}님, 반가워요!`, 'success')
     } catch (e) {
-      if (!isNativeCancel(e)) toast('Apple 로그인에 실패했어요. 잠시 후 다시 시도해 주세요.', 'warn')
+      toast(isNativeCancel(e) ? 'Apple 로그인에 실패했어요. (취소됨)' : 'Apple 로그인에 실패했어요. 잠시 후 다시 시도해 주세요.', 'warn')
     } finally {
       setBusy(false)
     }

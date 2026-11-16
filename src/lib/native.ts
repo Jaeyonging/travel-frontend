@@ -125,6 +125,11 @@ export function androidGoogleSignIn(): Promise<string> {
   const requestId = Math.random().toString(36).slice(2)
   return new Promise((resolve, reject) => {
     googlePending.set(requestId, { resolve, reject })
+    // 앱이 끝내 답을 주지 않으면 로그인 버튼들이 계속 잠겨 있으므로 45초 뒤에는 실패로 끝낸다
+    window.setTimeout(() => {
+      if (!googlePending.delete(requestId)) return
+      reject(Object.assign(new Error('no_response'), { code: 'no_response' }))
+    }, 45_000)
     bridge.signInWithGoogle!(requestId)
   })
 }
