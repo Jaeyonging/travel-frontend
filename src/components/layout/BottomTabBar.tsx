@@ -33,11 +33,33 @@ export default function BottomTabBar({ hidden = false, savedCount = 0 }: BottomT
       aria-hidden={hidden}
     >
       <div className="flex h-[var(--tab-h)] items-stretch">
-        {TABS.map((tab) => (
+        {/* 가운데에 AI챗봇 — 탭이 아니라 대화 화면(/chat)을 여는 버튼이라 테두리에 빛이 돈다 */}
+        {TABS.slice(0, 2).map((tab) => (
+          <Tab key={tab.to} tab={tab} badge={0} />
+        ))}
+        <ChatButton />
+        {TABS.slice(2).map((tab) => (
           <Tab key={tab.to} tab={tab} badge={tab.to === '/trips' ? savedCount : 0} />
         ))}
       </div>
     </nav>
+  )
+}
+
+/** AI챗봇 버튼 — 알약 테두리를 따라 빛이 반시계 방향으로 돈다 (.ai-ring, index.css) */
+function ChatButton() {
+  return (
+    <NavLink
+      to="/chat"
+      className="pressable-sm flex flex-1 flex-col items-center justify-center gap-[3px] text-brand-700"
+    >
+      <span className="ai-ring">
+        <span className="ai-ring-core">
+          <Icon name="chat" size={18} strokeWidth={2.1} />
+        </span>
+      </span>
+      <span className="text-[10.5px] font-extrabold leading-none">AI챗봇</span>
+    </NavLink>
   )
 }
 

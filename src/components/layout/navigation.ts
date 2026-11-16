@@ -29,7 +29,7 @@ export function isTabActive(tab: TabItem, pathname: string) {
 }
 
 /** 하단 탭이 숨겨지는 몰입형 화면 */
-const FULLSCREEN_PREFIXES = ['/plan/new', '/extract/result']
+const FULLSCREEN_PREFIXES = ['/plan/new', '/extract/result', '/chat']
 
 export function isFullscreenRoute(pathname: string) {
   return FULLSCREEN_PREFIXES.some((p) => pathname.startsWith(p))

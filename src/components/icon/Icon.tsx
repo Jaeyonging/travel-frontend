@@ -1,5 +1,7 @@
 import {
   AlertCircle,
+  ArrowUp,
+  MessageCircle,
   BarChart3,
   Bell,
   CloudRain,
@@ -65,6 +67,8 @@ const ICONS: Record<IconName, LucideIcon> = {
   paw: PawPrint,
   rain: CloudRain,
   chart: BarChart3,
+  chat: MessageCircle,
+  send: ArrowUp,
 }
 
 export interface IconProps {

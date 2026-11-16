@@ -30,12 +30,16 @@ export type IconName =
   | 'paw'
   | 'rain'
   | 'chart'
+  | 'chat'
+  | 'send'
 
 export const ICON_PATHS: Record<IconName, { d: string; fill?: boolean }[]> = {
   // 실제 그림은 lucide(Icon.tsx). 여기 path는 타입을 맞추기 위한 단순 대체 모양
   paw: [{ d: 'M12 20c-3 0-5-2-5-4s2.5-4 5-4 5 2 5 4-2 4-5 4ZM6 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM18 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM9.5 7a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM14.5 7a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z' }],
   rain: [{ d: 'M7 15a4 4 0 1 1 1-7.9A5 5 0 0 1 17.5 9 3 3 0 0 1 17 15H7ZM9 18l-1 2M13 18l-1 2M17 18l-1 2' }],
   chart: [{ d: 'M4 20h16M7 16v-5M12 16V7M17 16v-8' }],
+  chat: [{ d: 'M4 5h16v11H9l-5 4V5Z' }],
+  send: [{ d: 'M12 19V5M6 11l6-6 6 6' }],
   home: [{ d: 'M3 10.5 12 3l9 7.5M5.5 9.5V20h13V9.5' }],
   compass: [{ d: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z' }, { d: 'm15.5 8.5-2 5-5 2 2-5 5-2Z' }],
   bookmark: [{ d: 'M6.5 3.5h11v17l-5.5-4-5.5 4v-17Z' }],

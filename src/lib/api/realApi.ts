@@ -13,6 +13,9 @@ import type {
   GenerateItineraryResult,
   SnsAnalysisResult,
   SnsLibraryPage,
+  ChatReply,
+  ChatTurn,
+  TasteProfile,
 } from '@/types'
 import { request } from './http'
 import type { AppleCredential } from '@/lib/native'
@@ -167,6 +170,19 @@ export const api = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: JSON.stringify(state),
+    }),
+
+  /** 내 취향 — 담은 곳·일정·분석한 링크 집계 (로그인 필요) */
+  getMyTaste: (token: string): Promise<TasteProfile> =>
+    request('/api/me/taste', { headers: { Authorization: `Bearer ${token}` } }),
+
+  /** AI챗봇에게 묻기 — messages 의 마지막이 이번 질문. candidateIds 는 기기의 현재 담은 곳 (답이 오래 걸려 제한 시간을 늘린다) */
+  askChat: (token: string, messages: ChatTurn[], candidateIds: string[]): Promise<ChatReply> =>
+    request('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ messages, candidateIds }),
+      timeoutMs: 70_000,
     }),
 
   /** 세션 유효성 확인 (토큰 만료 시 401) */

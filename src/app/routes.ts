@@ -14,6 +14,8 @@ export const ROUTES = {
   extractResult: '/extract/result',
   /** 분석한 링크 모아보기 (?tab=mine|all&q=&city=) */
   links: '/links',
+  /** AI챗봇 대화 화면 */
+  chat: '/chat',
   planNew: '/plan/new',
   plan: (id: string) => `/plan/${id}`,
   planPattern: '/plan/:id',

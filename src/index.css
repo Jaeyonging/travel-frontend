@@ -167,6 +167,59 @@
   }
 }
 
+/*
+ * AI챗봇 버튼 테두리 — 알약 가장자리를 따라 빛 한 줄기가 반시계 방향으로 돈다.
+ * 진한 머리가 앞서고 꼬리가 뒤따르도록 그라데이션은 머리(진한 민트)를 낮은 각도에 둔다.
+ * 알약(.ai-ring)이 넘치는 부분을 자르고, 그 뒤에서 원뿔 그라데이션 판(::before)이 돌아간다.
+ * 안쪽 흰 알약(.ai-ring-core)이 가운데를 덮어 2px 테두리만 보인다. 돌리는 건 transform 뿐이라 가볍다.
+ * 모션 최소화 설정에서는 아래 공통 규칙으로 멈춘다.
+ */
+.ai-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 30px;
+  padding: 2px;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: theme('colors.brand.100');
+  box-shadow: 0 4px 12px -4px rgba(0, 163, 136, 0.55);
+  isolation: isolate;
+}
+.ai-ring::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  width: 180%;
+  aspect-ratio: 1;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    theme('colors.brand.700') 6deg,
+    theme('colors.brand.500') 45deg,
+    theme('colors.brand.300') 110deg,
+    transparent 170deg 360deg
+  );
+  transform: translate(-50%, -50%) rotate(0deg);
+  animation: ai-ring-spin 2.4s linear infinite;
+}
+.ai-ring-core {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  background: #ffffff;
+}
+@keyframes ai-ring-spin {
+  to {
+    transform: translate(-50%, -50%) rotate(-360deg);
+  }
+}
+
 @layer utilities {
   /*
    * 전환 중 텍스트 깜빡임 방지.

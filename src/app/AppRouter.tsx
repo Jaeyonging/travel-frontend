@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AppShell } from '@/components/layout'
 import {
+  ChatPage,
   ExplorePage,
   ExtractResultPage,
   FestivalsPage,
@@ -48,6 +49,7 @@ export default function AppRouter() {
           <Route path={ROUTES.privacy} element={<PrivacyPage />} />
           <Route path={ROUTES.extractResult} element={<ExtractResultPage />} />
           <Route path={ROUTES.links} element={<LinksPage />} />
+          <Route path={ROUTES.chat} element={<ChatPage />} />
           <Route path={ROUTES.planNew} element={<PlanNewPage />} />
           <Route path={ROUTES.planPattern} element={<PlanResultPage />} />
           <Route path="/404" element={<NotFoundPage />} />
