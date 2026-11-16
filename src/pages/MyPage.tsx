@@ -10,7 +10,8 @@ import { usePwaInstall } from '@/hooks'
 import { isAndroidApp, isIosGoogleApp, isNativeCancel } from '@/lib/native'
 import { renderGoogleButton } from '@/lib/google'
 import { COMPANION_OPTIONS, PACE_OPTIONS, TRANSPORT_OPTIONS, CATEGORY_META } from '@/lib/constants'
-import type { Place } from '@/types'
+import type { Place, TasteProfile } from '@/types'
+import { api } from '@/lib/api'
 import { useCandidates, useCatalog, useTrip } from '@/store'
 import { ROUTES } from '@/app/routes'
 import { hasPendingSharedLink } from '@/lib/sharedLink'
@@ -194,7 +195,7 @@ function LoginCard() {
 export default function MyPage() {
   const navigate = useNavigate()
   const toast = useToast()
-  const { user, isLoggedIn, logout, withdraw } = useAuth()
+  const { user, token, isLoggedIn, logout, withdraw } = useAuth()
   const { candidates } = useCandidates()
   const { places } = useCatalog()
   const { condition, setCondition } = useTrip()
@@ -215,6 +216,24 @@ export default function MyPage() {
     candidates.reduce<Record<string, number>>((m, p) => ((m[p.category] = (m[p.category] || 0) + 1), m), {}),
   ).sort((a, b) => b[1] - a[1])
   const regionOfCity = (city: string) => places.find((p) => p.city === city)?.regionId
+
+  // 로그인했으면 서버가 담은 곳·일정·분석한 링크를 함께 읽어 집계한 취향을 쓴다 (AI챗봇과 같은 집계).
+  // 못 받았거나 아직 데이터가 적으면 위의 기기 집계(담은 곳만)로 보여준다
+  const [taste, setTaste] = useState<TasteProfile | null>(null)
+  const savedCount = candidates.length
+  useEffect(() => {
+    if (!token) return setTaste(null)
+    let alive = true
+    // 담은 곳이 계정에 올라간 뒤에 읽도록 조금 늦춘다
+    const timer = window.setTimeout(() => {
+      api.getMyTaste(token).then((t) => alive && setTaste(t)).catch(() => alive && setTaste(null))
+    }, 600)
+    return () => {
+      alive = false
+      window.clearTimeout(timer)
+    }
+  }, [token, savedCount])
+  const tasteReady = Boolean(taste?.ready)
 
   const handleInstall = async () => {
     if (installed) return toast('이미 앱으로 설치돼 있어요', 'default')
@@ -275,8 +294,40 @@ export default function MyPage() {
 
       <div className="h-4" />
 
-      {/* 내 취향 (담은 곳이 있을 때만) */}
-      {candidates.length > 0 && (
+      {/* 내 취향 — 서버 집계가 있으면 그것, 없으면 담은 곳만으로 */}
+      {tasteReady && taste ? (
+        <section className="px-5 pb-4">
+          <CardSection icon="sparkle" title="내 취향">
+            {taste.summary && <p className="text-[15px] font-extrabold leading-snug tracking-[-0.02em] text-ink-900">{taste.summary}</p>}
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {taste.themes.map((t) => (
+                <span key={t.id} className="rounded-[10px] bg-brand-50 px-3 py-1.5 text-[12.5px] font-bold text-brand-700">
+                  {t.label} {Math.round(t.share * 100)}%
+                </span>
+              ))}
+              {taste.cities.map((c) => (
+                <button
+                  key={c.city}
+                  type="button"
+                  onClick={() => navigate(ROUTES.explore, { state: { regionId: regionOfCity(c.city) } })}
+                  className="pressable rounded-[10px] bg-white px-3 py-1.5 text-[12.5px] font-semibold text-ink-700 ring-1 ring-inset ring-ink-200"
+                >
+                  {c.city} {c.count}곳
+                </button>
+              ))}
+              {taste.traits.map((t) => (
+                <span key={t} className="rounded-[10px] bg-ink-50 px-3 py-1.5 text-[12.5px] font-semibold text-ink-500">
+                  {t}
+                </span>
+              ))}
+            </div>
+            <Button variant="soft" size="md" full className="mt-3.5" onClick={() => navigate(ROUTES.chat)}>
+              <Icon name="chat" size={16} strokeWidth={2.1} />
+              AI챗봇에게 추천받기
+            </Button>
+          </CardSection>
+        </section>
+      ) : candidates.length > 0 && (
         <section className="px-5 pb-4">
           <CardSection icon="bookmark" title="내 취향">
           <div className="flex flex-wrap gap-1.5">
