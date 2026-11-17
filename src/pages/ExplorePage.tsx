@@ -97,13 +97,16 @@ export default function ExplorePage() {
   // 목록 끝 감지(IntersectionObserver)로 스크롤에 따라 이어서 렌더링
   const PAGE_SIZE = 40
   const [limit, setLimit] = useState(PAGE_SIZE)
-  // 필터·정렬·검색이 바뀌면 첫 결과부터 보이도록 맨 위로 (페이지가 줄어 어중간하게 튀는 대신 일관되게)
+  // 필터·정렬·검색이 바뀌면 첫 결과부터 보이도록 맨 위로 (페이지가 줄어 어중간하게 튀는 대신 일관되게).
+  // 결과 배열(result)이 아니라 조건 값으로 본다 — 장소 상세를 열면 '근처 가볼 만한 곳'이 카탈로그에 더해져
+  // 조건은 그대로인데 배열만 새로 만들어지고, 그때마다 뒤 화면이 맨 위로 올라갔다
+  const filterKey = [typed, filter.regionId, filter.city, filter.category, filter.petOnly, filter.sort].join('|')
   const firstRender = useRef(true)
   useEffect(() => {
     setLimit(PAGE_SIZE)
     if (firstRender.current) { firstRender.current = false; return }
     window.scrollTo({ top: 0 })
-  }, [result])
+  }, [filterKey])
   const visiblePlaces = result.slice(0, limit)
 
   /*
