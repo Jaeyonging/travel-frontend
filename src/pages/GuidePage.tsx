@@ -9,49 +9,16 @@ import { ROUTES } from '@/app/routes'
 interface Step {
   icon: IconName
   title: string
-  body: string
-  /** 화면 안에서 실제로 보게 될 문구를 그대로 보여줍니다 */
-  sample?: { label: string; lines: string[] }
+  /** 한 줄 보충 — 제목만으로 모자란 것만 */
+  note?: string
 }
 
 const STEPS: Step[] = [
-  {
-    icon: 'link',
-    title: '마음에 든 영상의 링크를 복사해요',
-    body: '유튜브에서 여행 영상을 보다가 공유 → 링크 복사를 누르세요. 블로그 글 주소도 됩니다. (인스타그램은 아직 읽을 수 없어요)',
-  },
-  {
-    icon: 'search',
-    title: '홈에서 붙여넣고 누르면 끝',
-    body: '홈 맨 위 입력칸에 붙여넣기를 누르면 복사한 주소가 들어갑니다. 영상 제목이 같이 복사돼도 알아서 주소만 골라내요.',
-    sample: {
-      label: '홈에서 이렇게 보여요',
-      lines: ['유튜브, 블로그 링크 붙여넣기   [붙여넣기]', '[ 영상 속 여행지 찾기 ]'],
-    },
-  },
-  {
-    icon: 'shield',
-    title: '찾아낸 장소를 확인해요',
-    body: '영상 제목·설명은 물론 자동 생성 자막까지 읽어 장소 이름을 뽑고, 한국관광공사 공공데이터와 대조합니다.',
-    sample: {
-      label: '장소마다 붙는 표시',
-      lines: [
-        '확인됨 — 공공데이터에서 같은 곳을 찾았어요',
-        '이름 비슷 — 맞는 곳인지 주소를 한 번 봐 주세요',
-        '위치 확인 — 카카오맵에서 찾은 곳이에요. 주소를 봐 주세요',
-      ],
-    },
-  },
-  {
-    icon: 'bookmark',
-    title: '갈 곳만 골라 담아요',
-    body: '마음에 드는 곳만 담은 곳에 넣으세요. 링크가 없어도 탐색 탭에서 강원도 3,000여 곳을 직접 담을 수 있어요.',
-  },
-  {
-    icon: 'route',
-    title: '날짜만 고르면 동선이 나와요',
-    body: '언제 가는지, 자차인지 대중교통인지, 누구와 가는지만 고르면 됩니다. 이동 시간은 카카오 실제 도로 길찾기 기준이에요.',
-  },
+  { icon: 'link', title: '영상 링크를 복사해요', note: '유튜브·블로그 (인스타그램은 아직 안 돼요)' },
+  { icon: 'search', title: '홈에 붙여넣어요' },
+  { icon: 'shield', title: '찾아낸 장소를 확인해요', note: '한국관광공사 데이터와 맞춰 봐요' },
+  { icon: 'bookmark', title: '갈 곳만 담아요', note: '링크 없이 탐색에서 담아도 돼요' },
+  { icon: 'route', title: '날짜를 고르면 동선이 나와요' },
 ]
 
 /** 처음 온 사람에게 쓰는 법을 한 번에 알려주는 화면 */
@@ -76,33 +43,17 @@ export default function GuidePage() {
         </h1>
       </section>
 
-      <ol className="space-y-3 px-5 pt-3">
+      <ol className="surface mx-5 mt-3 divide-y divide-ink-100">
         {STEPS.map((step, i) => (
-          <li key={step.title} className="surface overflow-hidden">
-            <div className="card-head">
-              <span className="grid h-[26px] w-[26px] shrink-0 place-items-center rounded-full bg-brand-500 text-[12.5px] font-extrabold tabular-nums text-white">
-                {i + 1}
-              </span>
-              <h2 className="min-w-0 flex-1 text-[14.5px] font-extrabold tracking-tight text-ink-900">
-                {step.title}
-              </h2>
-              <Icon name={step.icon} size={16} className="shrink-0 text-ink-300" />
+          <li key={step.title} className="flex items-center gap-3 px-4 py-3.5">
+            <span className="grid h-[26px] w-[26px] shrink-0 place-items-center rounded-full bg-brand-500 text-[12.5px] font-extrabold tabular-nums text-white">
+              {i + 1}
+            </span>
+            <div className="min-w-0 flex-1">
+              <h2 className="text-[14.5px] font-extrabold tracking-tight text-ink-900">{step.title}</h2>
+              {step.note && <p className="mt-0.5 text-[12.5px] text-ink-500">{step.note}</p>}
             </div>
-            <div className="p-4">
-              <p className="text-[13px] leading-relaxed text-ink-700">{step.body}</p>
-              {step.sample && (
-                <div className="mt-3 rounded-xl bg-parchment p-3 ring-1 ring-inset ring-ink-100">
-                  <p className="text-[11px] font-bold text-ink-500">{step.sample.label}</p>
-                  <ul className="mt-1.5 space-y-1">
-                    {step.sample.lines.map((line) => (
-                      <li key={line} className="text-[12.5px] leading-snug text-ink-700">
-                        {line}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
+            <Icon name={step.icon} size={18} className="shrink-0 text-brand-600" />
           </li>
         ))}
       </ol>
@@ -119,10 +70,8 @@ export default function GuidePage() {
           <p className="mt-2 text-[14px] font-extrabold tracking-tight text-ink-900">
             유튜브에서 곧바로 넘기기
           </p>
-          <p className="mt-1 text-[12.5px] leading-relaxed text-ink-500">
-            유튜브·블로그를 보다가 <span className="font-bold text-ink-700">공유하기 → 강원 플랜잇</span>을 고르면
-            앱이 열리면서 바로 장소를 찾아 드리는 기능을 준비하고 있어요. 그때까지는 링크를 복사해서 붙여넣어
-            주세요.
+          <p className="mt-1 text-[12.5px] text-ink-500">
+            공유하기 → 강원 플랜잇으로 바로 열기
           </p>
         </div>
       </section>
