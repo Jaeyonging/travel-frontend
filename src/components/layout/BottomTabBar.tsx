@@ -58,7 +58,7 @@ function ChatButton() {
           <Icon name="chat" size={18} strokeWidth={2.1} />
         </span>
       </span>
-      <span className="text-[10.5px] font-extrabold leading-none">AI챗봇</span>
+      <span className="text-[11px] font-extrabold leading-none">AI챗봇</span>
     </NavLink>
   )
 }
@@ -74,7 +74,7 @@ function Tab({ tab, badge }: { tab: TabItem; badge: number }) {
       aria-current={isActive ? 'page' : undefined}
       className={cn(
         'pressable-sm relative flex flex-1 flex-col items-center justify-center gap-[3px] transition-colors duration-200',
-        isActive ? 'text-brand-600' : 'text-ink-300',
+        isActive ? 'text-brand-600' : 'text-ink-500',
       )}
     >
       {(
@@ -92,7 +92,7 @@ function Tab({ tab, badge }: { tab: TabItem; badge: number }) {
               </span>
             )}
           </span>
-          <span className={cn('text-[10.5px] leading-none', isActive ? 'font-extrabold' : 'font-semibold')}>
+          <span className={cn('text-[11px] leading-none', isActive ? 'font-extrabold' : 'font-semibold')}>
             {tab.label}
           </span>
         </>
