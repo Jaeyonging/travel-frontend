@@ -21,7 +21,7 @@ import { ROUTES } from '@/app/routes'
 import { usePushPrimer } from '@/features/push/PushPrimer'
 import { approximateDistanceKm } from '@/lib/geo'
 import { sceneOfPlace } from '@/lib/scene'
-import { sortByClosingSoon } from '@/lib/festival'
+import { festivalStatus, sortByClosingSoon } from '@/lib/festival'
 import { extractFirstUrl, splitLinkInput } from '@/lib/url'
 import { SHARED_LINK_PARAM, savePendingSharedLink, takePendingSharedLink } from '@/lib/sharedLink'
 import type { Festival, Place } from '@/types'
@@ -89,6 +89,8 @@ export default function HomePage() {
    * 이번 주말에 갈 수 있는 축제가 캐러셀 끝으로 밀렸습니다.
    */
   const closingSoonFestivals = useMemo(() => sortByClosingSoon(festivals).slice(0, 10), [festivals])
+  // 전부 아직 안 열린 축제면 '지금 열리는'이라고 쓰지 않는다
+  const hasOpenFestival = useMemo(() => closingSoonFestivals.some((f) => festivalStatus(f)?.state === 'open'), [closingSoonFestivals])
 
   /*
    * 홈에서 크게 보여줄 분석 결과.
@@ -278,7 +280,7 @@ export default function HomePage() {
 
       {closingSoonFestivals.length > 0 && (
         <Section
-          title="지금 열리는 축제"
+          title={hasOpenFestival ? '지금 열리는 축제' : '다가오는 축제'}
           action="더보기"
           onAction={() => navigate(ROUTES.festivals)}
         >
