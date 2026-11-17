@@ -1,19 +1,22 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Icon from '@/components/icon'
 import Photo from '@/components/photo'
-import { Button } from '@/components/ui'
+import { Button, FestivalTags } from '@/components/ui'
 import { TopBar } from '@/components/layout'
 import { useAuth } from '@/features/auth'
 import { PlaceDetailSheet, SaveButton } from '@/features/places'
+import { FestivalDetailSheet, FESTIVAL_SCENES } from '@/features/home'
+import { festivalStatus, formatFestivalPeriod } from '@/lib/festival'
 import { loadChat, saveChat, type ChatMessage } from '@/features/chat/chatSession'
 import { api, ApiError } from '@/lib/api'
 import { CATEGORY_META } from '@/lib/constants'
 import { sceneOfPlace } from '@/lib/scene'
 import { cn } from '@/lib/cn'
+import { isAndroidApp } from '@/lib/native'
 import { useCandidates, useCatalog } from '@/store'
 import { ROUTES } from '@/app/routes'
-import type { ChatTurn, Place } from '@/types'
+import type { ChatTurn, Festival, Place } from '@/types'
 
 const STARTERS = ['내 취향대로 추천해줘', '담은 곳으로 1박 2일 짜줘', '이번 달 축제 알려줘', '비 오는 날 갈 만한 곳']
 
@@ -26,20 +29,37 @@ function useVisibleHeight() {
   const [height, setHeight] = useState(() => window.visualViewport?.height ?? window.innerHeight)
   useEffect(() => {
     const vv = window.visualViewport
-    if (!vv) return
-    const sync = () => {
-      setHeight(vv.height)
-      if (vv.offsetTop > 0 || window.scrollY > 0) window.scrollTo(0, 0)
+    // 안드로이드 앱은 페이지가 맨 위(scrollY 0)면 아래로 끄는 손짓을 '당겨서 새로고침'으로 가져간다.
+    // 이 화면은 페이지가 아니라 대화 목록만 스크롤돼 scrollY 가 늘 0 이라, 지난 대화를 보려고 끌면 새로고침이 걸렸다.
+    // 그래서 여기 있는 동안만 페이지를 1px 내려 둔다 (화면은 fixed 라 움직이지 않는다).
+    const rest = PIN_PAGE ? 1 : 0
+    const spacer = PIN_PAGE ? document.createElement('div') : null
+    if (spacer) {
+      spacer.style.cssText = 'height:calc(100vh + 2px);pointer-events:none'
+      spacer.setAttribute('aria-hidden', 'true')
+      document.body.appendChild(spacer)
     }
-    vv.addEventListener('resize', sync)
-    vv.addEventListener('scroll', sync)
+    const sync = () => {
+      if (vv) setHeight(vv.height)
+      if ((vv?.offsetTop ?? 0) > 0 || window.scrollY !== rest) window.scrollTo(0, rest)
+    }
+    sync()
+    vv?.addEventListener('resize', sync)
+    vv?.addEventListener('scroll', sync)
+    if (PIN_PAGE) window.addEventListener('scroll', sync, { passive: true })
     return () => {
-      vv.removeEventListener('resize', sync)
-      vv.removeEventListener('scroll', sync)
+      vv?.removeEventListener('resize', sync)
+      vv?.removeEventListener('scroll', sync)
+      window.removeEventListener('scroll', sync)
+      spacer?.remove()
+      if (PIN_PAGE) window.scrollTo(0, 0)
     }
   }, [])
   return height
 }
+
+/** 안드로이드 앱에서만 — 당겨서 새로고침이 걸리지 않게 페이지를 1px 내려 둔다 (useVisibleHeight) */
+const PIN_PAGE = isAndroidApp()
 
 const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
 
@@ -55,6 +75,7 @@ export default function ChatPage() {
   const [text, setText] = useState('')
   const [waiting, setWaiting] = useState(false)
   const [detail, setDetail] = useState<Place | null>(null)
+  const [festival, setFestival] = useState<{ item: Festival; index: number } | null>(null)
   const height = useVisibleHeight()
   // 대화 목록만 따로 스크롤된다 (페이지는 스크롤되지 않는다)
   const listRef = useRef<HTMLDivElement>(null)
@@ -89,13 +110,23 @@ export default function ChatPage() {
       const turns: ChatTurn[] = next
         .filter((m) => !m.failed)
         .slice(-10)
-        .map((m) => ({ role: m.role, content: m.content, ...(m.places?.length ? { placeIds: m.places.map((p) => p.id) } : {}) }))
+        .map((m) => ({
+          role: m.role,
+          content: m.content,
+          ...(m.places?.length ? { placeIds: m.places.map((p) => p.id) } : {}),
+          ...(m.festivals?.length ? { festivalIds: m.festivals.map((f) => f.id) } : {}),
+        }))
       const res = await api.askChat(token, turns, candidateIds)
       // 카탈로그에 없던 장소도 담기·상세가 되도록 넣어 둔다
       if (res.places.length) addPlaces(res.places)
       setMessages((cur) => [
         ...cur,
-        { id: newId(), role: 'assistant', content: res.reply, places: res.places, ...(res.taste ? { tasteLabels: res.taste.labels } : {}) },
+        {
+          id: newId(), role: 'assistant', content: res.reply, places: res.places,
+          ...(res.festivals?.length ? { festivals: res.festivals } : {}),
+          ...(res.intros ? { intros: res.intros } : {}),
+          ...(res.taste ? { tasteLabels: res.taste.labels } : {}),
+        },
       ])
     } catch (e) {
       const reason = e instanceof ApiError && e.serverMessage ? e.serverMessage : '답을 받지 못했어요. 잠시 후 다시 물어봐 주세요.'
@@ -111,7 +142,7 @@ export default function ChatPage() {
   }
 
   return (
-    <div className="flex flex-col overflow-hidden" style={{ height }}>
+    <div className={cn('flex flex-col overflow-hidden', PIN_PAGE && 'fixed inset-x-0 top-0 z-10 bg-paper')} style={{ height }}>
       <TopBar
         back
         title="AI챗봇"
@@ -167,36 +198,73 @@ export default function ChatPage() {
                 <Bubble role={m.role} failed={m.failed}>
                   {m.content}
                 </Bubble>
-                {m.places && m.places.length > 0 && (
-                  <ul className="sheet mt-2 divide-y divide-ink-100">
-                    {m.places.map((p) => (
-                      <li key={p.id}>
-                        <div
-                          role="button"
-                          tabIndex={0}
-                          onClick={() => setDetail(p)}
-                          onKeyDown={(e) => e.key === 'Enter' && setDetail(p)}
-                          className="flex cursor-pointer items-center gap-3 px-3 py-2.5 active:bg-ink-50"
+                {m.festivals && m.festivals.length > 0 && (
+                  <CardRow>
+                    {m.festivals.map((f, fi) => {
+                      const status = festivalStatus(f)
+                      return (
+                        <button
+                          key={f.id}
+                          type="button"
+                          onClick={() => setFestival({ item: f, index: fi })}
+                          className="pressable w-[212px] shrink-0 overflow-hidden rounded-2xl bg-white text-left shadow-card"
                         >
                           <Photo
-                            seed={p.id} src={p.image} alt={p.name} width={160}
-                            kind={sceneOfPlace(p)}
-                            className="h-12 w-12 shrink-0 overflow-hidden rounded-xl"
-                          />
-                          <div className="min-w-0 flex-1">
-                            <p className="line-clamp-1 text-[14.5px] font-bold tracking-tight">{p.name}</p>
-                            <p className="mt-0.5 flex items-center gap-1.5 text-[12px] text-ink-500">
-                              <span aria-hidden className="h-[6px] w-[6px] shrink-0 rounded-full" style={{ background: CATEGORY_META[p.category].dot }} />
-                              {CATEGORY_META[p.category].label}
-                              <span className="text-ink-200">·</span>
-                              {p.city}
+                            seed={f.id} src={f.image} alt={f.title} width={480}
+                            kind={FESTIVAL_SCENES[fi % FESTIVAL_SCENES.length]}
+                            className="h-[124px] w-full"
+                          >
+                            {status && <FestivalTags status={status} onPhoto className="absolute left-2 top-2" />}
+                          </Photo>
+                          <div className="px-3 pb-3 pt-2.5">
+                            <p className="text-[11.5px] font-extrabold tabular-nums text-brand-600">{formatFestivalPeriod(f)}</p>
+                            <p className="mt-0.5 line-clamp-1 text-[14.5px] font-bold tracking-tight text-ink-900">{f.title}</p>
+                            <p className="mt-0.5 line-clamp-1 text-[12px] text-ink-500">
+                              {f.city}
+                              {f.place && ` · ${f.place}`}
                             </p>
+                            {m.intros?.[f.id] && <p className="mt-1.5 line-clamp-2 text-[12.5px] leading-snug text-ink-700">{m.intros[f.id]}</p>}
                           </div>
-                          <SaveButton saved={isCandidate(p.id)} onToggle={() => toggleCandidate(p.id)} />
+                        </button>
+                      )
+                    })}
+                  </CardRow>
+                )}
+                {m.places && m.places.length > 0 && (
+                  <CardRow>
+                    {m.places.map((p) => (
+                      // 안에 담기 버튼이 있어 button 중첩을 피한다
+                      <div
+                        key={p.id}
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => setDetail(p)}
+                        onKeyDown={(e) => e.key === 'Enter' && setDetail(p)}
+                        className="pressable w-[212px] shrink-0 cursor-pointer overflow-hidden rounded-2xl bg-white text-left shadow-card"
+                      >
+                        <div className="relative">
+                          <Photo
+                            seed={p.id} src={p.image} alt={p.name} width={480}
+                            kind={sceneOfPlace(p)}
+                            className="h-[124px] w-full"
+                          />
+                          <div className="absolute right-2 top-2">
+                            <SaveButton saved={isCandidate(p.id)} onToggle={() => toggleCandidate(p.id)} tone="dark" />
+                          </div>
                         </div>
-                      </li>
+                        <div className="px-3 pb-3 pt-2.5">
+                          <p className="flex items-center gap-1.5 text-[11.5px] font-semibold text-ink-500">
+                            <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: CATEGORY_META[p.category].dot }} />
+                            <span className="truncate">
+                              {p.city} · {CATEGORY_META[p.category].label}
+                            </span>
+                          </p>
+                          <p className="mt-0.5 line-clamp-1 text-[14.5px] font-bold tracking-tight text-ink-900">{p.name}</p>
+                          {m.intros?.[p.id] && <p className="mt-1.5 line-clamp-2 text-[12.5px] leading-snug text-ink-700">{m.intros[p.id]}</p>}
+                        </div>
+                      </div>
                     ))}
-                  </ul>
+                  </CardRow>
                 )}
               </div>
             ))}
@@ -237,8 +305,14 @@ export default function ChatPage() {
       )}
 
       <PlaceDetailSheet place={detail} onClose={() => setDetail(null)} />
+      <FestivalDetailSheet festival={festival?.item ?? null} sceneIndex={festival?.index} onClose={() => setFestival(null)} />
     </div>
   )
+}
+
+/** 답 아래 사진 카드 줄 — 옆으로 넘겨 본다 (대화 좌우 여백 밖까지 흐른다) */
+function CardRow({ children }: { children: ReactNode }) {
+  return <div className="no-scrollbar -mx-4 mt-2 flex gap-2.5 overflow-x-auto px-4 pb-2">{children}</div>
 }
 
 function Bubble({ role, failed, children }: { role: 'user' | 'assistant'; failed?: boolean; children: string }) {

@@ -1,4 +1,4 @@
-import type { Place } from './domain'
+import type { Festival, Place } from './domain'
 
 /** GET /api/me/taste — 담은 곳·일정·분석한 링크로 집계한 내 취향 */
 export interface TasteProfile {
@@ -21,6 +21,8 @@ export interface ChatTurn {
   content: string
   /** 그 답에서 카드로 보여준 장소 (이어 묻기용) */
   placeIds?: string[]
+  /** 그 답에서 카드로 보여준 축제 */
+  festivalIds?: string[]
 }
 
 /** POST /api/chat 응답 */
@@ -28,6 +30,10 @@ export interface ChatReply {
   reply: string
   /** 답에서 언급한 장소 (우리 DB 에 있는 것만) */
   places: Place[]
+  /** 답에서 알려준 축제 */
+  festivals?: Festival[]
+  /** 카드에 쓰는 한 줄 소개 (장소·축제 id → 글) */
+  intros?: Record<string, string>
   /** 내 취향 위주로 찾았을 때만 — 어떤 취향을 썼는지 */
   taste: { labels: string[] } | null
   /** 오늘 남은 질문 수 */

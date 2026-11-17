@@ -1,4 +1,4 @@
-import type { Place } from '@/types'
+import type { Festival, Place } from '@/types'
 
 /** 화면에 보이는 대화 한 줄 */
 export interface ChatMessage {
@@ -7,6 +7,10 @@ export interface ChatMessage {
   content: string
   /** 답에 딸린 장소 카드 */
   places?: Place[]
+  /** 답에 딸린 축제 카드 */
+  festivals?: Festival[]
+  /** 카드의 한 줄 소개 (장소·축제 id → 글) */
+  intros?: Record<string, string>
   /** 내 취향 위주로 찾았을 때 — 어떤 취향인지 */
   tasteLabels?: string[]
   /** 답을 못 받은 안내 줄 (다음 질문에 서버로 보내지 않는다) */
