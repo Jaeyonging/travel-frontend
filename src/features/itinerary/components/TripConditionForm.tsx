@@ -9,10 +9,12 @@ import type { TripCondition } from '@/types'
 export interface TripConditionFormProps {
   value: TripCondition
   onChange: (next: TripCondition) => void
+  /** 이 폼 앞에 다른 단계가 있으면 그 수만큼 번호를 민다 (시군 고르기가 1번일 때 1) */
+  stepOffset?: number
 }
 
 /** 일정 생성 조건 입력 폼 (한 화면에 모두 노출) */
-export default function TripConditionForm({ value, onChange }: TripConditionFormProps) {
+export default function TripConditionForm({ value, onChange, stepOffset = 0 }: TripConditionFormProps) {
   const [calendarOpen, setCalendarOpen] = useState(false)
   const patch = (partial: Partial<TripCondition>) => onChange({ ...value, ...partial })
   const nights = nightsBetween(value.startDate, value.endDate)
@@ -26,7 +28,7 @@ export default function TripConditionForm({ value, onChange }: TripConditionForm
 
   return (
     <>
-      <Block step={1} accent="amber" title="언제 가시나요?">
+      <Block step={stepOffset + 1} accent="amber" title="언제 가시나요?">
         <button
           type="button"
           onClick={() => setCalendarOpen(true)}
@@ -55,7 +57,7 @@ export default function TripConditionForm({ value, onChange }: TripConditionForm
         onApply={(startDate, endDate) => patch({ startDate, endDate })}
       />
 
-      <Block step={2} accent="sea" title="어떻게 이동하세요?">
+      <Block step={stepOffset + 2} accent="sea" title="어떻게 이동하세요?">
         <div className="flex gap-2">
           {TRANSPORT_OPTIONS.map((option) => (
             <button
@@ -81,7 +83,7 @@ export default function TripConditionForm({ value, onChange }: TripConditionForm
         )}
       </Block>
 
-      <Block step={3} accent="forest" title="누구와 함께 가세요?">
+      <Block step={stepOffset + 3} accent="forest" title="누구와 함께 가세요?">
         <div className="flex flex-wrap gap-1.5">
           {COMPANION_OPTIONS.map((option) => (
             <Chip
@@ -95,7 +97,7 @@ export default function TripConditionForm({ value, onChange }: TripConditionForm
         </div>
       </Block>
 
-      <Block step={4} accent="coral" title="어떤 걸 더 넣을까요?">
+      <Block step={stepOffset + 4} accent="coral" title="어떤 걸 더 넣을까요?">
         <div className="flex flex-wrap gap-1.5">
           {THEME_OPTIONS.map((theme) => (
             <Chip
@@ -110,7 +112,7 @@ export default function TripConditionForm({ value, onChange }: TripConditionForm
         </div>
       </Block>
 
-      <Block step={5} accent="night" title="하루 일정은 얼마나 빡빡하게?">
+      <Block step={stepOffset + 5} accent="night" title="하루 일정은 얼마나 빡빡하게?">
         <div className="flex gap-2">
           {PACE_OPTIONS.map((option) => (
             <button

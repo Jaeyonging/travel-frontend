@@ -166,9 +166,9 @@ export default function PlanNewPage() {
       {seedMode && (
         <section className="px-5 pt-4">
           <CardSection
-            icon="pin"
+            step={1}
             title="어디로 가세요?"
-            right={<span className="text-[12px] font-bold text-ink-300">{draft.cities.length}/{MAX_CITIES}</span>}
+            right={<span className="text-[12px] font-bold text-ink-500">최대 {MAX_CITIES}곳</span>}
           >
             <div className="flex flex-wrap gap-1.5">
               {cityOptions.map((city) => (
@@ -216,7 +216,7 @@ export default function PlanNewPage() {
         </div>
       )}
 
-      <TripConditionForm value={draft} onChange={setDraft} />
+      <TripConditionForm value={draft} onChange={setDraft} stepOffset={seedMode ? 1 : 0} />
 
       <div className="pb-4" />
 
