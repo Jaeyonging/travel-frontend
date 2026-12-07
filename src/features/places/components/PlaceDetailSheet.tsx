@@ -10,7 +10,7 @@ import { approximateDistanceKm } from '@/lib/geo'
 import { sceneOfPlace } from '@/lib/scene'
 import { placeTitle, splitPlaceName } from '@/lib/placeName'
 import { useCandidates, useCatalog } from '@/store'
-import type { Place, PlaceDetail, PlaceForecast, WeatherKind } from '@/types'
+import type { CrowdDay, CrowdLevel, Place, PlaceDetail, PlaceForecast, WeatherKind } from '@/types'
 import PlaceVerificationCard from './PlaceVerificationCard'
 
 export interface PlaceDetailSheetProps {
@@ -25,6 +25,8 @@ const nearbyCache = new Map<string, Place[]>()
 const weatherCache = new Map<string, { at: number; value: PlaceForecast }>()
 const WEATHER_ICON: Record<WeatherKind, IconName> = { sun: 'sun', partly: 'cloud-sun', cloud: 'cloud', fog: 'fog', rain: 'rain', snow: 'snow', storm: 'storm' }
 const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토']
+const crowdCache = new Map<string, { at: number; value: CrowdDay[] }>()
+const CROWD_TONE: Record<CrowdLevel, string> = { busy: 'text-amber-700', normal: 'text-ink-500', calm: 'text-brand-600' }
 
 /** 장소 상세 바텀시트 */
 export default function PlaceDetailSheet({ place, onClose }: PlaceDetailSheetProps) {
@@ -44,6 +46,7 @@ export default function PlaceDetailSheet({ place, onClose }: PlaceDetailSheetPro
   const [detail, setDetail] = useState<PlaceDetail | null | undefined>(undefined)
   const [nearby, setNearby] = useState<Place[]>([])
   const [forecast, setForecast] = useState<PlaceForecast | null>(null)
+  const [crowd, setCrowd] = useState<CrowdDay[]>([])
   const [expanded, setExpanded] = useState(false)
 
   const open = Boolean(place)
@@ -74,6 +77,19 @@ export default function PlaceDetailSheet({ place, onClose }: PlaceDetailSheetPro
         .then((r) => {
           weatherCache.set(shownId, { at: Date.now(), value: r })
           if (alive) setForecast(r)
+        })
+        .catch(() => {})
+    }
+
+    const cachedCrowd = crowdCache.get(shownId)
+    if (cachedCrowd && Date.now() - cachedCrowd.at < 30 * 60000) setCrowd(cachedCrowd.value)
+    else {
+      setCrowd([])
+      api
+        .getPlaceCrowd(shownId)
+        .then((r) => {
+          crowdCache.set(shownId, { at: Date.now(), value: r.days })
+          if (alive) setCrowd(r.days)
         })
         .catch(() => {})
     }
@@ -210,7 +226,7 @@ export default function PlaceDetailSheet({ place, onClose }: PlaceDetailSheetPro
         {forecast?.available && (
           <section className="mt-4">
             <p className="flex items-baseline justify-between text-[13px] font-extrabold text-ink-900">
-              날씨
+              {crowd.length > 0 ? '날씨 · 붐비는 정도' : '날씨'}
               <span className="text-[11px] font-medium text-ink-300">{forecast.source}</span>
             </p>
             <div className="mt-2 grid grid-cols-5 rounded-2xl py-3 ring-1 ring-inset ring-ink-100">
@@ -224,9 +240,14 @@ export default function PlaceDetailSheet({ place, onClose }: PlaceDetailSheetPro
                     {Math.round(d.tmin)}° / {Math.round(d.tmax)}°
                   </span>
                   <span className="text-[11px] font-semibold tabular-nums text-ink-500">{d.pop !== null ? `${d.pop}%` : ''}</span>
+                  {(() => {
+                    const c = crowd.find((x) => x.date === d.date)
+                    return c ? <span className={`text-[11.5px] font-extrabold ${CROWD_TONE[c.level]}`}>{c.label}</span> : null
+                  })()}
                 </div>
               ))}
             </div>
+            {crowd.length > 0 && <p className="mt-1.5 text-right text-[10.5px] text-ink-300">붐비는 정도 출처: ⓒ한국관광공사</p>}
             {forecast.alerts.length > 0 && (
               <p className="mt-2 flex items-center gap-1.5 text-[12.5px] font-extrabold text-coral-600">
                 <Icon name="alert" size={14} strokeWidth={2.2} className="shrink-0" />

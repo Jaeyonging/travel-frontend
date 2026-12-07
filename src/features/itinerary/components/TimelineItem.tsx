@@ -21,6 +21,8 @@ export interface TimelineItemProps {
   weather?: HourWeather
   /** 야외인데 비·눈 예보일 때 '실내로 바꾸기' (내 일정에서만) */
   onSwapIndoor?: () => void
+  /** 그날 이 장소가 붐빌 것으로 예상되면 true (관광공사 집중률) */
+  busy?: boolean
 }
 
 /** 일정 시간표의 한 줄 (시각 · 정거장 번호 · 장소) */
@@ -34,6 +36,7 @@ export default function TimelineItem({
   showPet = false,
   weather,
   onSwapIndoor,
+  busy = false,
 }: TimelineItemProps) {
   const slot = SLOT_META[item.slot]
   // 야외인데 그 시각에 비·눈이면 한 번만 알린다
@@ -74,9 +77,10 @@ export default function TimelineItem({
           </p>
         )}
         {item.note && <p className="mt-0.5 line-clamp-1 text-[12px] text-ink-300">{item.note}</p>}
-        {(item.recommended || showPet || wetOutdoor) && (
+        {(item.recommended || showPet || wetOutdoor || busy) && (
           <div className="mt-1.5 flex flex-wrap items-center gap-1">
             {item.recommended && <Badge className="bg-amber-50 text-amber-700">주변 추천</Badge>}
+            {busy && <Badge className="bg-amber-50 text-amber-700">붐빔 예상</Badge>}
             {wetOutdoor && <Badge className="bg-amber-50 text-amber-700">야외 · {weather.kind === 'snow' ? '눈' : '비'} 예보</Badge>}
             {wetOutdoor && onSwapIndoor && (
               <button

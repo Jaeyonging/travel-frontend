@@ -37,7 +37,7 @@ import { preloadKakaoShare, shareItinerary } from '@/lib/kakaoShare'
 import { useCandidates, useCatalog, useTrip } from '@/store'
 import { ROUTES } from '@/app/routes'
 import { usePushPrimer } from '@/features/push/PushPrimer'
-import type { Festival, Itinerary, Place, TripWeather } from '@/types'
+import type { Festival, Itinerary, Place, TripCrowd, TripWeather } from '@/types'
 
 function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
   const navigate = useNavigate()
@@ -82,9 +82,11 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
 
   // 날씨 — 장소 좌표 기준 예보. 못 받아도 일정은 그대로 보인다
   const [weather, setWeather] = useState<TripWeather | null>(null)
+  const [crowd, setCrowd] = useState<TripCrowd | null>(null)
   useEffect(() => {
     let alive = true
     api.getTripWeather(itinerary.id).then((w) => alive && setWeather(w)).catch(() => {})
+    api.getTripCrowd(itinerary.id).then((c) => alive && setCrowd(c)).catch(() => {})
     return () => {
       alive = false
     }
@@ -95,6 +97,10 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
   const day = itinerary.days[Math.min(dayIndex, itinerary.days.length - 1)]
   const dayColor = DAY_COLORS[dayIndex % DAY_COLORS.length]
   const dayWeather = weather?.days.find((d) => d.day === day.day)
+  const busyIds = useMemo(
+    () => new Set((crowd?.days.find((d) => d.day === day.day)?.places ?? []).filter((c) => c.level === 'busy').map((c) => c.placeId)),
+    [crowd, day.day],
+  )
   const weatherKinds = useMemo(
     () => Object.fromEntries((weather?.days ?? []).filter((d) => d.summary).map((d) => [d.date, d.summary!.kind])),
     [weather],
@@ -460,6 +466,7 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
                 showPet={itinerary.companion === 'pet'}
                 weather={weatherAt(dayWeather?.places.find((w) => w.placeId === place.id), item.startTime)}
                 onSwapIndoor={isMine ? () => openIndoorSwap(place) : undefined}
+                busy={busyIds.has(place.id)}
                 onOpen={() => setDetail(place)}
                 onExclude={isMine ? () => {
                   toggleExcluded(place.id)
