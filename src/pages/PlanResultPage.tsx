@@ -12,6 +12,7 @@ import {
   DaySummary,
   DayTabs,
   DayWeather,
+  IndoorSwapSheet,
   weatherAt,
   ExcludedPlaces,
   ItineraryWarnings,
@@ -228,6 +229,40 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [removedHere?.id, day.day, isMine, itinerary.id])
 
+  // 비·눈 오는 날 야외 장소를 근처 실내 장소로 바꾸기
+  const [indoorFor, setIndoorFor] = useState<Place | null>(null)
+  const [indoorPlaces, setIndoorPlaces] = useState<Place[]>([])
+  const [indoorLoading, setIndoorLoading] = useState(false)
+  const openIndoorSwap = (place: Place) => {
+    setIndoorFor(place)
+    setIndoorPlaces([])
+    setIndoorLoading(true)
+    const exclude = itinerary.days.flatMap((d) => d.items.map((i) => i.placeId))
+    api
+      .getNearbyPlaces(place.id, exclude, { indoor: true, limit: 6 })
+      .then((r) => {
+        addPlaces(r.places)
+        setIndoorPlaces(r.places)
+      })
+      .catch(() => setIndoorPlaces([]))
+      .finally(() => setIndoorLoading(false))
+  }
+  const swapToIndoor = async (place: Place) => {
+    if (!indoorFor || replacingId) return
+    setReplacingId(place.id)
+    try {
+      const updated = await api.replaceTripPlace(itinerary.id, { day: day.day, fromPlaceId: indoorFor.id, toPlaceId: place.id })
+      addItinerary(updated)
+      if (customOrder) setDayOrder(orderKey, customOrder.map((id) => (id === indoorFor.id ? place.id : id)))
+      toast(`${placeTitle(place.name)}(으)로 바꾸고 시간을 다시 계산했어요`, 'success')
+      setIndoorFor(null)
+    } catch (e) {
+      toast(e instanceof ApiError && e.serverMessage ? e.serverMessage : '장소를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.', 'warn')
+    } finally {
+      setReplacingId(null)
+    }
+  }
+
   const replaceWith = async (place: Place) => {
     if (!removedHere || replacingId) return
     setReplacingId(place.id)
@@ -424,6 +459,7 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
                 color={dayColor}
                 showPet={itinerary.companion === 'pet'}
                 weather={weatherAt(dayWeather?.places.find((w) => w.placeId === place.id), item.startTime)}
+                onSwapIndoor={isMine ? () => openIndoorSwap(place) : undefined}
                 onOpen={() => setDetail(place)}
                 onExclude={isMine ? () => {
                   toggleExcluded(place.id)
@@ -446,6 +482,16 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
           onAdd={replaceWith}
         />
       )}
+
+      <IndoorSwapSheet
+        from={indoorFor}
+        places={indoorPlaces}
+        loading={indoorLoading}
+        replacingId={replacingId}
+        onPick={swapToIndoor}
+        onOpenDetail={setDetail}
+        onClose={() => setIndoorFor(null)}
+      />
 
       <ActionBar>
         {isMine ? (
