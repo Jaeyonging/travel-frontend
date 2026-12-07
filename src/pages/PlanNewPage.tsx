@@ -216,7 +216,7 @@ export default function PlanNewPage() {
         </div>
       )}
 
-      <TripConditionForm value={draft} onChange={setDraft} stepOffset={seedMode ? 1 : 0} />
+      <TripConditionForm value={draft} onChange={setDraft} stepOffset={seedMode ? 1 : 0} placeIds={selectedIds} />
 
       <div className="pb-4" />
 

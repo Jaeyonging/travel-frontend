@@ -1,23 +1,43 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import Icon from '@/components/icon'
 import { CardSection, Chip, DateRangeSheet, type CardAccent } from '@/components/ui'
 import { cn } from '@/lib/cn'
 import { COMPANION_OPTIONS, PACE_OPTIONS, THEME_OPTIONS, TRANSPORT_OPTIONS } from '@/lib/constants'
 import { formatDateRangeShort, nightsBetween } from '@/lib/format'
-import type { TripCondition } from '@/types'
+import { api } from '@/lib/api'
+import type { Hub, TripCondition } from '@/types'
 
 export interface TripConditionFormProps {
   value: TripCondition
   onChange: (next: TripCondition) => void
   /** 이 폼 앞에 다른 단계가 있으면 그 수만큼 번호를 민다 (시군 고르기가 1번일 때 1) */
   stepOffset?: number
+  /** 일정에 넣을 장소 — 대중교통일 때 가까운 역·터미널을 고르게 한다 */
+  placeIds?: string[]
 }
 
 /** 일정 생성 조건 입력 폼 (한 화면에 모두 노출) */
-export default function TripConditionForm({ value, onChange, stepOffset = 0 }: TripConditionFormProps) {
+export default function TripConditionForm({ value, onChange, stepOffset = 0, placeIds = [] }: TripConditionFormProps) {
   const [calendarOpen, setCalendarOpen] = useState(false)
   const patch = (partial: Partial<TripCondition>) => onChange({ ...value, ...partial })
   const nights = nightsBetween(value.startDate, value.endDate)
+
+  // 뚜벅이: 고른 장소(없으면 고른 시군)에서 가까운 역·터미널
+  const [hubs, setHubs] = useState<Hub[]>([])
+  const hubKey = value.transport === 'transit' ? `${placeIds.join(',')}|${value.cities.join(',')}` : ''
+  useEffect(() => {
+    if (!hubKey) return
+    let alive = true
+    api
+      .getHubs(placeIds, value.cities)
+      .then((r) => alive && setHubs(r.hubs))
+      .catch(() => alive && setHubs([]))
+    return () => {
+      alive = false
+    }
+    // hubKey 가 장소·시군 변화를 대표한다
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hubKey])
 
   const toggleTheme = (theme: string) =>
     patch({
@@ -76,10 +96,21 @@ export default function TripConditionForm({ value, onChange, stepOffset = 0 }: T
             </button>
           ))}
         </div>
-        {value.transport === 'transit' && (
-          <p className="mt-2 text-[11.5px] text-ink-500">
-            도시 사이는 시외버스·열차 시간표로 계산하고, 시내 이동은 대략적인 시간으로 보여드려요.
-          </p>
+        {value.transport === 'transit' && hubs.length > 0 && (
+          <div className="mt-3.5">
+            <p className="mb-2 text-[12.5px] font-extrabold text-ink-900">어디로 도착하세요?</p>
+            <div className="flex flex-wrap gap-1.5">
+              {hubs.map((hub) => (
+                <Chip
+                  key={hub.id}
+                  active={value.arrivalHub === hub.id}
+                  onClick={() => patch({ arrivalHub: value.arrivalHub === hub.id ? undefined : hub.id })}
+                >
+                  {hub.name}
+                </Chip>
+              ))}
+            </div>
+          </div>
         )}
       </Block>
 

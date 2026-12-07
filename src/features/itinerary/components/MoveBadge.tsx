@@ -9,6 +9,8 @@ export interface MoveBadgeProps {
   /** 출발·도착 장소 — 둘 다 있으면 카카오맵 길찾기 버튼을 보여준다 */
   from?: Place
   to?: Place
+  /** 출발지 이름 (뚜벅이 도착지에서 출발하는 첫 구간) — 있으면 '전날 마지막 장소' 대신 보여준다 */
+  fromLabel?: string
 }
 
 const won = (n: number) => `${n.toLocaleString('ko-KR')}원`
@@ -67,7 +69,7 @@ function LegRow({ leg }: { leg: TransitLeg }) {
 }
 
 /** 장소 사이 이동 거리·시간 표시 (+ 카카오맵 길찾기, 대중교통 시간표) */
-export default function MoveBadge({ move, from, to }: MoveBadgeProps) {
+export default function MoveBadge({ move, from, to, fromLabel }: MoveBadgeProps) {
   const transit = move.mode === 'transit'
   const canRoute = Boolean(from && to) && move.mode !== 'walk'
   const legs = move.transit?.legs ?? []
@@ -78,10 +80,11 @@ export default function MoveBadge({ move, from, to }: MoveBadgeProps) {
       <div className="flex items-center gap-2.5 pl-9">
         <span className="flex min-w-0 flex-wrap items-center gap-x-1 text-[11.5px] font-semibold tabular-nums text-ink-500">
           <Icon name={move.mode === 'walk' ? 'walk' : 'car'} size={12} className="shrink-0" />
-          {move.fromPrevDay && <span className="text-ink-300">전날 마지막 장소 →</span>}
+          {fromLabel ? <span className="text-ink-300">{fromLabel} →</span> : move.fromPrevDay && <span className="text-ink-300">전날 마지막 장소 →</span>}
           <span className="whitespace-nowrap">
             {move.distanceKm}km · {transit ? '약 ' : ''}{formatMinutes(move.minutes)}
           </span>
+          {move.transit?.taxi && <span className="whitespace-nowrap text-ink-300">· 택시 약 {won(move.transit.taxi.fare)}</span>}
         </span>
         {canRoute && (
           <button
