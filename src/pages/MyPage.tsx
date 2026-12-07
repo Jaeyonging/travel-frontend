@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Icon, { type IconName } from '@/components/icon'
-import { Badge, Button, CardSection, Chip, Divider } from '@/components/ui'
+import { Badge, Button, CardSection, Chip, Divider, Sheet } from '@/components/ui'
 import { TopBar } from '@/components/layout'
 import { useToast } from '@/components/feedback'
 import { useAuth } from '@/features/auth'
-import { useVisits } from '@/features/visits'
+import { useVisits, VisitForm } from '@/features/visits'
+import { placeTitle } from '@/lib/placeName'
 import { cn } from '@/lib/cn'
 
 const GANGWON_CITIES = ['춘천', '원주', '강릉', '동해', '태백', '속초', '삼척', '홍천', '횡성', '영월', '평창', '정선', '철원', '화천', '양구', '인제', '고성', '양양']
@@ -14,7 +15,7 @@ import { usePwaInstall } from '@/hooks'
 import { isAndroidApp, isIosGoogleApp, isNativeCancel } from '@/lib/native'
 import { renderGoogleButton } from '@/lib/google'
 import { COMPANION_OPTIONS, PACE_OPTIONS, TRANSPORT_OPTIONS, CATEGORY_META } from '@/lib/constants'
-import type { Place, TasteProfile } from '@/types'
+import type { Place, PlaceVisit, TasteProfile } from '@/types'
 import { api } from '@/lib/api'
 import { useCandidates, useCatalog, useTrip } from '@/store'
 import { ROUTES } from '@/app/routes'
@@ -207,6 +208,13 @@ export default function MyPage() {
   const { canInstall, installed, install } = usePwaInstall()
   const [confirmWithdraw, setConfirmWithdraw] = useState(false)
   const [busy, setBusy] = useState(false)
+  // 다녀온 곳 — 누른 시군의 기록 목록, 그 안에서 고치는 기록
+  const [visitCity, setVisitCity] = useState<string | null>(null)
+  const [visitEdit, setVisitEdit] = useState<PlaceVisit | null>(null)
+  const [visitBusy, setVisitBusy] = useState(false)
+  const cityVisits = visitCity
+    ? visits.visits.filter((v) => v.city === visitCity).sort((a, b) => (b.visitedOn ?? '').localeCompare(a.visitedOn ?? ''))
+    : []
 
   // 공유 진입에서 "로그인하고 계속"으로 왔다면, 로그인이 끝나는 순간 홈으로 돌려보내 이어간다 (lib/sharedLink.ts)
   useEffect(() => {
@@ -364,30 +372,26 @@ export default function MyPage() {
               {GANGWON_CITIES.map((city) => {
                 const n = visits.visits.filter((v) => v.city === city).length
                 return (
-                  <span
+                  <button
                     key={city}
+                    type="button"
+                    disabled={!n}
+                    aria-label={n ? `${city} 다녀온 곳 ${n}곳 보기` : `${city} 아직 없음`}
+                    onClick={() => {
+                      setVisitEdit(null)
+                      setVisitCity(city)
+                    }}
                     className={cn(
                       'flex h-11 flex-col items-center justify-center rounded-xl text-[12px] font-extrabold',
-                      n ? 'bg-brand-500 text-white' : 'bg-ink-50 text-ink-300',
+                      n ? 'pressable-sm bg-brand-500 text-white' : 'bg-ink-50 text-ink-300',
                     )}
                   >
                     {city}
                     {n > 0 && <span className="text-[10px] font-bold leading-none opacity-90">{n}</span>}
-                  </span>
+                  </button>
                 )
               })}
             </div>
-            {visits.visits.length > 0 && (
-              <ul className="mt-3 divide-y divide-ink-100">
-                {visits.visits.slice(0, 5).map((v) => (
-                  <li key={v.placeId} className="flex items-baseline gap-2 py-2 text-[13px]">
-                    <span className="min-w-0 flex-1 truncate font-bold text-ink-900">{v.name}</span>
-                    {v.rating ? <span className="shrink-0 font-bold text-amber-600">★{v.rating}</span> : null}
-                    <span className="shrink-0 text-[11.5px] tabular-nums text-ink-500">{v.visitedOn?.slice(5).replace('-', '.') ?? ''}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
           </CardSection>
         </section>
       )}
@@ -488,6 +492,72 @@ export default function MyPage() {
       <p className="px-5 pt-6 text-[11px] leading-relaxed text-ink-300">
         출처: ⓒ한국관광공사
       </p>
+
+      {/* 누른 시군에서 다녀온 곳 — 한 곳을 누르면 같은 시트에서 날짜·별점·메모를 고친다 */}
+      <Sheet
+        open={Boolean(visitCity)}
+        onClose={() => setVisitCity(null)}
+        title={visitEdit ? placeTitle(visitEdit.name) : visitCity ? `${visitCity} ${cityVisits.length}곳` : ''}
+      >
+        {visitEdit ? (
+          <>
+            <button type="button" onClick={() => setVisitEdit(null)} className="pressable flex items-center gap-1 px-5 pb-1 text-[13px] font-bold text-brand-600">
+              <Icon name="chevron-left" size={16} />
+              {visitCity} 목록
+            </button>
+            <VisitForm
+              key={visitEdit.placeId}
+              current={visitEdit}
+              busy={visitBusy}
+              onSave={async (rating, note, visitedOn) => {
+                setVisitBusy(true)
+                try {
+                  await visits.save({ placeId: visitEdit.placeId, visitedOn, rating, note })
+                  toast('고쳤어요', 'success')
+                  setVisitEdit(null)
+                } catch {
+                  toast('고치지 못했어요. 잠시 후 다시 시도해 주세요.', 'warn')
+                } finally {
+                  setVisitBusy(false)
+                }
+              }}
+              onRemove={async () => {
+                setVisitBusy(true)
+                try {
+                  await visits.remove(visitEdit.placeId)
+                  toast('기록을 지웠어요', 'remove')
+                  setVisitEdit(null)
+                  if (cityVisits.length <= 1) setVisitCity(null)
+                } catch {
+                  toast('지우지 못했어요. 잠시 후 다시 시도해 주세요.', 'warn')
+                } finally {
+                  setVisitBusy(false)
+                }
+              }}
+            />
+          </>
+        ) : (
+          <ul className="max-h-[60vh] divide-y divide-ink-100 overflow-y-auto px-5 pb-6">
+            {cityVisits.map((v) => (
+              <li key={v.placeId}>
+                <button type="button" onClick={() => setVisitEdit(v)} className="pressable flex w-full items-center gap-2 py-3 text-left">
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-baseline gap-1.5">
+                      <span className="min-w-0 truncate text-[14px] font-bold text-ink-900">{placeTitle(v.name)}</span>
+                      {v.rating ? <span className="shrink-0 text-[12.5px] font-bold text-amber-600">★{v.rating}</span> : null}
+                    </span>
+                    <span className="mt-0.5 block text-[12px] tabular-nums text-ink-500">
+                      {v.visitedOn ? v.visitedOn.replace(/-/g, '.') : '날짜 없음'}
+                    </span>
+                    {v.note && <span className="mt-0.5 block truncate text-[12.5px] text-ink-700">{v.note}</span>}
+                  </span>
+                  <Icon name="chevron-right" size={16} className="shrink-0 text-ink-300" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Sheet>
     </div>
   )
 }

@@ -522,12 +522,13 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
         place={visitFor}
         current={visitFor ? visits.get(visitFor.id) : undefined}
         busy={visitBusy}
+        defaultDate={day.date}
         onClose={() => setVisitFor(null)}
-        onSave={async (rating, note) => {
+        onSave={async (rating, note, visitedOn) => {
           if (!visitFor) return
           setVisitBusy(true)
           try {
-            await visits.save({ placeId: visitFor.id, visitedOn: day.date, rating, note, tripId: itinerary.id })
+            await visits.save({ placeId: visitFor.id, visitedOn, rating, note, tripId: itinerary.id })
             toast('다녀온 곳에 남겼어요', 'success')
             setVisitFor(null)
           } catch {
