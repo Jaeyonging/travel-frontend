@@ -17,6 +17,7 @@ import type {
   ChatTurn,
   TasteProfile,
   TripWeather,
+  PlaceForecast,
 } from '@/types'
 import { request } from './http'
 import type { AppleCredential } from '@/lib/native'
@@ -123,9 +124,12 @@ export const api = {
   getPlaceDetail: (placeId: string): Promise<{ place: Place; detail: PlaceDetail | null }> =>
     request(`/api/places/${encodeURIComponent(placeId)}`),
 
+  /** 한 장소의 오늘부터 5일 날씨와 기상특보 */
+  getPlaceWeather: (placeId: string): Promise<PlaceForecast> => request(`/api/places/${encodeURIComponent(placeId)}/weather`),
+
   /** 한 장소 근처의 대신 갈 만한 곳 — 관광공사 위치기반 조회 (실패하면 서버가 카탈로그로 대신 찾음) */
-  getNearbyPlaces: (placeId: string, exclude: string[] = []): Promise<{ source: 'tourapi' | 'catalog'; places: Place[] }> =>
-    request(`/api/places/${encodeURIComponent(placeId)}/nearby?exclude=${encodeURIComponent(exclude.join(','))}`),
+  getNearbyPlaces: (placeId: string, exclude: string[] = [], opts: { indoor?: boolean; limit?: number } = {}): Promise<{ source: 'tourapi' | 'catalog'; places: Place[] }> =>
+    request(`/api/places/${encodeURIComponent(placeId)}/nearby?exclude=${encodeURIComponent(exclude.join(','))}${opts.indoor ? '&indoor=1' : ''}${opts.limit ? `&limit=${opts.limit}` : ''}`),
 
   /** 하루 일정의 장소 하나를 다른 곳으로 바꾸고, 그날 시각·이동을 서버에서 다시 계산 */
   replaceTripPlace: (tripId: string, body: { day: number; fromPlaceId: string; toPlaceId: string }): Promise<Itinerary> => {

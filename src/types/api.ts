@@ -163,6 +163,15 @@ export interface TripWeatherDay {
   places: PlaceWeather[]
 }
 
+/** GET /api/places/:id/weather — 한 장소의 오늘부터 며칠치 날씨 */
+export interface PlaceForecast {
+  available: boolean
+  source: string
+  /** 이 기간에 이 장소에 걸린 기상특보 */
+  alerts: string[]
+  days: (DailyWeather & { date: string; cautions: string[]; alerts: string[] })[]
+}
+
 /** GET /api/trips/:id/weather */
 export interface TripWeather {
   available: boolean
