@@ -5,6 +5,10 @@ import { Badge, Button, CardSection, Chip, Divider } from '@/components/ui'
 import { TopBar } from '@/components/layout'
 import { useToast } from '@/components/feedback'
 import { useAuth } from '@/features/auth'
+import { useVisits } from '@/features/visits'
+import { cn } from '@/lib/cn'
+
+const GANGWON_CITIES = ['춘천', '원주', '강릉', '동해', '태백', '속초', '삼척', '홍천', '횡성', '영월', '평창', '정선', '철원', '화천', '양구', '인제', '고성', '양양']
 import DevErrorSimulator from '@/features/settings/DevErrorSimulator'
 import { usePwaInstall } from '@/hooks'
 import { isAndroidApp, isIosGoogleApp, isNativeCancel } from '@/lib/native'
@@ -196,6 +200,7 @@ export default function MyPage() {
   const navigate = useNavigate()
   const toast = useToast()
   const { user, token, isLoggedIn, logout, withdraw } = useAuth()
+  const visits = useVisits()
   const { candidates } = useCandidates()
   const { places } = useCatalog()
   const { condition, setCondition } = useTrip()
@@ -347,6 +352,42 @@ export default function MyPage() {
               </span>
             ))}
           </div>
+          </CardSection>
+        </section>
+      )}
+
+      {/* 다녀온 곳 — 시군 도장 */}
+      {isLoggedIn && (
+        <section className="px-5 pb-4">
+          <CardSection icon="check" title={`다녀온 곳 ${visits.visits.length}곳`}>
+            <div className="grid grid-cols-6 gap-1.5">
+              {GANGWON_CITIES.map((city) => {
+                const n = visits.visits.filter((v) => v.city === city).length
+                return (
+                  <span
+                    key={city}
+                    className={cn(
+                      'flex h-11 flex-col items-center justify-center rounded-xl text-[12px] font-extrabold',
+                      n ? 'bg-brand-500 text-white' : 'bg-ink-50 text-ink-300',
+                    )}
+                  >
+                    {city}
+                    {n > 0 && <span className="text-[10px] font-bold leading-none opacity-90">{n}</span>}
+                  </span>
+                )
+              })}
+            </div>
+            {visits.visits.length > 0 && (
+              <ul className="mt-3 divide-y divide-ink-100">
+                {visits.visits.slice(0, 5).map((v) => (
+                  <li key={v.placeId} className="flex items-baseline gap-2 py-2 text-[13px]">
+                    <span className="min-w-0 flex-1 truncate font-bold text-ink-900">{v.name}</span>
+                    {v.rating ? <span className="shrink-0 font-bold text-amber-600">★{v.rating}</span> : null}
+                    <span className="shrink-0 text-[11.5px] tabular-nums text-ink-500">{v.visitedOn?.slice(5).replace('-', '.') ?? ''}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </CardSection>
         </section>
       )}
