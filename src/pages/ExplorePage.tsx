@@ -358,7 +358,7 @@ export default function ExplorePage() {
                       이 시군만
                     </button>
                   </div>
-                  <ul className="mt-1 grid grid-cols-2 gap-x-3 gap-y-5">
+                  <ul className="mt-1 grid grid-cols-2 gap-3">
                     {group.places.map((place) => (
                       <li key={place.id} className="min-w-0">
                         <PlaceCard
@@ -375,7 +375,7 @@ export default function ExplorePage() {
               ))}
             </div>
           ) : (
-            <ul className="stagger grid grid-cols-2 gap-x-3 gap-y-5 px-4">
+            <ul className="stagger grid grid-cols-2 gap-3 px-4">
               {visiblePlaces.map((place) => (
                 <li key={place.id} className="min-w-0">
                   <PlaceCard

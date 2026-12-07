@@ -15,7 +15,7 @@ export interface PlaceCardProps {
   width?: number | 'full'
 }
 
-/** 사진이 주인공인 장소 카드 — 홈 캐러셀과 탐색 격자가 같이 쓴다 */
+/** 사진이 주인공인 장소 카드(흰 카드 안에 사진 + 글) — 홈 캐러셀과 탐색 격자가 같이 쓴다 */
 export default function PlaceCard({
   place,
   saved,
@@ -33,9 +33,9 @@ export default function PlaceCard({
       onClick={onOpen}
       onKeyDown={(e) => e.key === 'Enter' && onOpen()}
       style={width === 'full' ? undefined : { width }}
-      className={`pressable group cursor-pointer text-left ${width === 'full' ? 'w-full min-w-0' : 'shrink-0'}`}
+      className={`pressable group cursor-pointer overflow-hidden rounded-2xl bg-white text-left shadow-card ${width === 'full' ? 'h-full w-full min-w-0' : 'shrink-0'}`}
     >
-      <div className="relative overflow-hidden rounded-2xl">
+      <div className="relative overflow-hidden">
         <Photo
           seed={place.id} src={place.image} alt={place.name} kind={sceneOfPlace(place)}
           className="aspect-[1/1.08] w-full transition-transform duration-500 ease-spring group-hover:scale-[1.04]"
@@ -55,7 +55,7 @@ export default function PlaceCard({
         )}
       </div>
 
-      <div className="pt-2.5">
+      <div className="px-3 pb-3 pt-2.5">
         <p className="flex items-center gap-1.5 text-[11.5px] font-semibold text-ink-500">
           <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: CATEGORY_META[place.category].dot }} />
           <span className="truncate">
