@@ -163,6 +163,32 @@ export interface TripWeatherDay {
   places: PlaceWeather[]
 }
 
+/** GET /api/places/season — 이번 달에 가기 좋은 곳 (계절 테마별 묶음) */
+export interface SeasonCollections {
+  season: { id: 'winter' | 'spring' | 'summer' | 'autumn'; label: string }
+  themes: { id: string; title: string; places: Place[] }[]
+}
+
+/** 혼잡도 — 관광공사 관광지 집중률 예측 (busy 붐빔 / normal 보통 / calm 여유) */
+export type CrowdLevel = 'busy' | 'normal' | 'calm'
+export interface CrowdDay {
+  date: string
+  /** 0~100 */
+  rate: number
+  level: CrowdLevel
+  label: string
+}
+/** GET /api/places/:id/crowd — 자료가 없는 장소는 days 가 비어 있다 */
+export interface PlaceCrowd {
+  source: string
+  days: CrowdDay[]
+}
+/** GET /api/trips/:id/crowd — 자료가 있는 장소만 실린다 */
+export interface TripCrowd {
+  source: string
+  days: { day: number; date: string; places: { placeId: string; rate: number; level: CrowdLevel; label: string }[] }[]
+}
+
 /** GET /api/places/:id/weather — 한 장소의 오늘부터 며칠치 날씨 */
 export interface PlaceForecast {
   available: boolean

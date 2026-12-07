@@ -18,6 +18,9 @@ import type {
   TasteProfile,
   TripWeather,
   PlaceForecast,
+  PlaceCrowd,
+  SeasonCollections,
+  TripCrowd,
 } from '@/types'
 import { request } from './http'
 import type { AppleCredential } from '@/lib/native'
@@ -123,6 +126,15 @@ export const api = {
   /** 장소 상세 — 소개·운영시간·쉬는 날·주차·문의·홈페이지·사진 (카카오 장소는 detail null) */
   getPlaceDetail: (placeId: string): Promise<{ place: Place; detail: PlaceDetail | null }> =>
     request(`/api/places/${encodeURIComponent(placeId)}`),
+
+  /** 이번 달에 가기 좋은 곳 (계절 테마별 묶음) */
+  getSeasonCollections: (): Promise<SeasonCollections> => request('/api/places/season'),
+
+  /** 일정 장소의 그날 혼잡도 (관광공사 집중률 예측) */
+  getTripCrowd: (id: string): Promise<TripCrowd> => request(`/api/trips/${encodeURIComponent(id)}/crowd`),
+
+  /** 한 장소의 오늘부터 7일 혼잡도 */
+  getPlaceCrowd: (placeId: string): Promise<PlaceCrowd> => request(`/api/places/${encodeURIComponent(placeId)}/crowd`),
 
   /** 한 장소의 오늘부터 5일 날씨와 기상특보 */
   getPlaceWeather: (placeId: string): Promise<PlaceForecast> => request(`/api/places/${encodeURIComponent(placeId)}/weather`),
