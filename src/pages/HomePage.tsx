@@ -24,7 +24,9 @@ import { sceneOfPlace } from '@/lib/scene'
 import { festivalStatus, sortByClosingSoon } from '@/lib/festival'
 import { extractFirstUrl, splitLinkInput } from '@/lib/url'
 import { SHARED_LINK_PARAM, savePendingSharedLink, takePendingSharedLink } from '@/lib/sharedLink'
-import type { Festival, Place } from '@/types'
+import type { Festival, Place, SeasonCollections } from '@/types'
+import { api } from '@/lib/api'
+import { cn } from '@/lib/cn'
 
 /** 홈 바로가기 — 축제·일정 추천·모두가 찾은 링크·반려동물 동반 탐색 */
 const SHORTCUTS: { icon: IconName; label: string; to: string; state?: Record<string, unknown> }[] = [
@@ -40,7 +42,7 @@ export default function HomePage() {
   const toast = useToast()
   const { ensurePushPermission } = usePushPrimer()
 
-  const { places, regions, festivals, sample, snsContents } = useCatalog()
+  const { places, regions, festivals, sample, snsContents, addPlaces } = useCatalog()
   const { candidates, isCandidate, toggleCandidate } = useCandidates()
   const { getItinerary, savedTripIds } = useTrip()
   // 다가오는 여행 중 가장 가까운 것 (종료일이 오늘 이후)
@@ -80,6 +82,27 @@ export default function HomePage() {
   }, [params, setParams, isLoggedIn])
 
   const [detail, setDetail] = useState<Place | null>(null)
+
+  // 이번 달에 가기 좋은 곳 (계절 테마). 못 받으면 섹션을 안 보인다
+  const [season, setSeason] = useState<SeasonCollections | null>(null)
+  const [seasonThemeId, setSeasonThemeId] = useState<string | null>(null)
+  useEffect(() => {
+    let alive = true
+    api
+      .getSeasonCollections()
+      .then((r) => {
+        if (!alive || !r.themes.length) return
+        addPlaces(r.themes.flatMap((t) => t.places))
+        setSeason(r)
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+    // addPlaces는 매 렌더 같은 함수라 빼 둔다
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  const seasonTheme = season?.themes.find((t) => t.id === seasonThemeId) ?? season?.themes[0]
   // 축제 상세 시트 — 카드가 몇 번째였는지도 같이 들고 있어야 사진 없는 축제의 일러스트가 카드와 같아집니다
   const [festivalDetail, setFestivalDetail] = useState<{ festival: Festival; index: number } | null>(null)
 
@@ -288,6 +311,37 @@ export default function HomePage() {
             festivals={closingSoonFestivals}
             onSelect={(festival, index) => setFestivalDetail({ festival, index })}
           />
+        </Section>
+      )}
+
+      {seasonTheme && (
+        <Section title={`${season!.season.label}에 가기 좋은 곳`}>
+          <div className="no-scrollbar mb-3 flex gap-1.5 overflow-x-auto px-5 pb-1">
+            {season!.themes.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setSeasonThemeId(t.id)}
+                className={cn(
+                  'pressable shrink-0 rounded-full px-3.5 py-1.5 text-[12.5px] font-extrabold transition-colors',
+                  t.id === seasonTheme.id ? 'bg-brand-500 text-white' : 'bg-white text-ink-700 shadow-card',
+                )}
+              >
+                {t.title}
+              </button>
+            ))}
+          </div>
+          <HScroll key={seasonTheme.id}>
+            {seasonTheme.places.map((place) => (
+              <PlaceCard
+                key={place.id}
+                place={place}
+                saved={isCandidate(place.id)}
+                onToggle={() => handleToggle(place)}
+                onOpen={() => setDetail(place)}
+              />
+            ))}
+          </HScroll>
         </Section>
       )}
 
