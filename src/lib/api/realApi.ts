@@ -16,6 +16,7 @@ import type {
   ChatReply,
   ChatTurn,
   TasteProfile,
+  TripWeather,
 } from '@/types'
 import { request } from './http'
 import type { AppleCredential } from '@/lib/native'
@@ -139,6 +140,9 @@ export const api = {
 
   /** 저장된 일정 단건 (기기에 없을 때 — 새로고침/공유 링크) */
   getTrip: (id: string): Promise<GenerateItineraryResult> => request(`/api/trips/${encodeURIComponent(id)}`),
+
+  /** 일정의 날짜별·장소별 날씨 예보 (오늘부터 16일 안의 날짜만) */
+  getTripWeather: (id: string): Promise<TripWeather> => request(`/api/trips/${encodeURIComponent(id)}/weather`),
 
   /** 일정 삭제 (WAF가 DELETE를 막아 POST 사용) */
   deleteTrip: (id: string, token?: string | null): Promise<{ ok: boolean }> =>

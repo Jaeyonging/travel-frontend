@@ -121,6 +121,57 @@ export interface GenerateItineraryInput {
 }
 export type GenerateItineraryResult = Itinerary
 
+/** 날씨 종류 (서버 lib/weather.js 가 WMO 코드를 묶어 준다) */
+export type WeatherKind = 'sun' | 'partly' | 'cloud' | 'fog' | 'rain' | 'snow' | 'storm'
+
+/** 하루 날씨 */
+export interface DailyWeather {
+  kind: WeatherKind
+  label: string
+  tmax: number
+  tmin: number
+  /** 강수 확률 % (없으면 null) */
+  pop: number | null
+  rainMm: number
+  snowCm: number
+  /** 최대 풍속 m/s */
+  windMax: number | null
+}
+
+/** 일정의 한 장소가 그날 맞는 날씨 — 장소 좌표·고도 기준 */
+export interface PlaceWeather extends DailyWeather {
+  placeId: string
+  /** 해발 고도 m */
+  elevation: number | null
+  /** 이 날 값의 출처: 기상청 단기예보(kma) / 고도 보정 예보(om) */
+  source?: 'kma' | 'om'
+  /** 시간대별(06~23시) */
+  hours: { h: number; kind: WeatherKind; temp: number; pop: number | null }[]
+}
+
+export interface TripWeatherDay {
+  day: number
+  date: string
+  /** 예보 범위(오늘부터 16일) 밖이면 false */
+  available: boolean
+  /** 그날 들르는 곳을 합친 값 + 주의 낱말(눈·비·강풍·한파·폭염) */
+  summary?: DailyWeather & { cautions: string[] }
+  /** 출처 표기 (예: '기상청', '기상청 · Open-Meteo') */
+  source?: string
+  /** 그날 들르는 곳에 걸린 기상특보 (예: '대설주의보', '대설 예비특보') */
+  alerts?: string[]
+  places: PlaceWeather[]
+}
+
+/** GET /api/trips/:id/weather */
+export interface TripWeather {
+  available: boolean
+  source: string
+  forecastDays?: number
+  fetchedAt?: string | null
+  days: TripWeatherDay[]
+}
+
 /** 모두가 분석한 링크 한 건 */
 export interface SnsLibraryItem {
   content: SnsContent

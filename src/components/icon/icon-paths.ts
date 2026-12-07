@@ -29,6 +29,12 @@ export type IconName =
   | 'grip'
   | 'paw'
   | 'rain'
+  | 'sun'
+  | 'cloud-sun'
+  | 'cloud'
+  | 'fog'
+  | 'snow'
+  | 'storm'
   | 'chart'
   | 'chat'
   | 'send'
@@ -36,6 +42,12 @@ export type IconName =
 export const ICON_PATHS: Record<IconName, { d: string; fill?: boolean }[]> = {
   // 실제 그림은 lucide(Icon.tsx). 여기 path는 타입을 맞추기 위한 단순 대체 모양
   paw: [{ d: 'M12 20c-3 0-5-2-5-4s2.5-4 5-4 5 2 5 4-2 4-5 4ZM6 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM18 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM9.5 7a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM14.5 7a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z' }],
+  sun: [{ d: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM12 2v2M12 20v2M2 12h2M20 12h2' }],
+  'cloud-sun': [{ d: 'M7 18a4 4 0 1 1 1-7.9A5 5 0 0 1 17.5 12 3 3 0 0 1 17 18H7ZM12 3v1.5M18.5 5.5l-1 1' }],
+  cloud: [{ d: 'M7 17a4 4 0 1 1 1-7.9A5 5 0 0 1 17.5 11 3 3 0 0 1 17 17H7Z' }],
+  fog: [{ d: 'M7 13a4 4 0 1 1 1-7.9A5 5 0 0 1 17.5 7 3 3 0 0 1 17 13H7ZM5 17h14M7 20h10' }],
+  snow: [{ d: 'M7 14a4 4 0 1 1 1-7.9A5 5 0 0 1 17.5 8 3 3 0 0 1 17 14H7ZM8 18h.01M12 18h.01M16 18h.01M10 21h.01M14 21h.01' }],
+  storm: [{ d: 'M7 14a4 4 0 1 1 1-7.9A5 5 0 0 1 17.5 8 3 3 0 0 1 17 14H7ZM12 15l-2 3h3l-2 3' }],
   rain: [{ d: 'M7 15a4 4 0 1 1 1-7.9A5 5 0 0 1 17.5 9 3 3 0 0 1 17 15H7ZM9 18l-1 2M13 18l-1 2M17 18l-1 2' }],
   chart: [{ d: 'M4 20h16M7 16v-5M12 16V7M17 16v-8' }],
   chat: [{ d: 'M4 5h16v11H9l-5 4V5Z' }],
