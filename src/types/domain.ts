@@ -127,6 +127,8 @@ export interface TransitLeg {
 
 export interface TransitInfo {
   legs: TransitLeg[]
+  /** 시내 구간의 택시 어림 (대중교통 일정, 시외 시간표가 없는 구간) */
+  taxi?: { fare: number; minutes: number }
 }
 
 export interface ItineraryItem {
@@ -158,6 +160,17 @@ export interface ItinerarySummary {
   totalDistanceKm: number
   totalMoveMinutes: number
   snsPlaceRatio: number
+  /** 뚜벅이 도착지(역·터미널) — 첫날 여기서 출발하고 마지막에 여기로 돌아간다 */
+  arrival?: {
+    id: string
+    name: string
+    lat: number
+    lng: number
+    returnMinutes?: number
+    returnKm?: number
+    returnMode?: 'car' | 'walk' | 'transit'
+    returnTaxiFare?: number
+  }
 }
 
 export interface Itinerary {
@@ -205,6 +218,8 @@ export interface TripCondition {
   companion: CompanionType
   themes: string[]
   pace: TripPace
+  /** 대중교통일 때 도착하는 역·터미널 id (없으면 안 정함) */
+  arrivalHub?: string
 }
 
 export type NotificationType =

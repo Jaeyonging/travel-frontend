@@ -163,6 +163,39 @@ export interface TripWeatherDay {
   places: PlaceWeather[]
 }
 
+/** 다녀온 곳 기록 한 건 (나만 본다) */
+export interface PlaceVisit {
+  placeId: string
+  name: string
+  city: string
+  category: string
+  image: string
+  /** YYYY-MM-DD (모르면 null) */
+  visitedOn: string | null
+  /** 1~5 (안 매겼으면 null) */
+  rating: number | null
+  note: string
+  tripId: string | null
+}
+/** GET /api/me/visits */
+export interface MyVisits {
+  visits: PlaceVisit[]
+  /** 시군 → 다녀온 곳 수 */
+  cities: Record<string, number>
+}
+
+/** 뚜벅이 도착지 후보 (역·터미널·공항) */
+export interface Hub {
+  id: string
+  name: string
+  type: 'train' | 'bus' | 'air'
+  city: string
+  lat: number
+  lng: number
+  /** 고른 장소에서 가장 가까운 거리 km */
+  distanceKm: number | null
+}
+
 /** GET /api/places/season — 이번 달에 가기 좋은 곳 (계절 테마별 묶음) */
 export interface SeasonCollections {
   season: { id: 'winter' | 'spring' | 'summer' | 'autumn'; label: string }

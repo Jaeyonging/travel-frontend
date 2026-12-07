@@ -20,6 +20,9 @@ import type {
   PlaceForecast,
   PlaceCrowd,
   SeasonCollections,
+  Hub,
+  MyVisits,
+  PlaceVisit,
   TripCrowd,
 } from '@/types'
 import { request } from './http'
@@ -126,6 +129,19 @@ export const api = {
   /** 장소 상세 — 소개·운영시간·쉬는 날·주차·문의·홈페이지·사진 (카카오 장소는 detail null) */
   getPlaceDetail: (placeId: string): Promise<{ place: Place; detail: PlaceDetail | null }> =>
     request(`/api/places/${encodeURIComponent(placeId)}`),
+
+  /** 내가 다녀온 곳 */
+  getMyVisits: (token: string): Promise<MyVisits> => request('/api/me/visits', { headers: { Authorization: `Bearer ${token}` } }),
+  /** 다녀온 곳 표시·수정 */
+  saveVisit: (token: string, body: { placeId: string; visitedOn?: string; rating?: number | null; note?: string; tripId?: string }): Promise<PlaceVisit> =>
+    request('/api/me/visits', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(body) }),
+  /** 다녀온 곳 기록 지우기 */
+  deleteVisit: (token: string, placeId: string): Promise<{ ok: boolean }> =>
+    request(`/api/me/visits/${encodeURIComponent(placeId)}/delete`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: '{}' }),
+
+  /** 뚜벅이 도착지 후보 — 고른 장소에서 가까운 역·터미널 */
+  getHubs: (placeIds: string[], cities: string[] = []): Promise<{ hubs: Hub[] }> =>
+    request(`/api/itinerary/hubs?placeIds=${encodeURIComponent(placeIds.slice(0, 60).join(','))}&cities=${encodeURIComponent(cities.join(','))}`),
 
   /** 이번 달에 가기 좋은 곳 (계절 테마별 묶음) */
   getSeasonCollections: (): Promise<SeasonCollections> => request('/api/places/season'),
