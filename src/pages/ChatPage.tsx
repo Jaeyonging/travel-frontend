@@ -266,6 +266,20 @@ export default function ChatPage() {
                     ))}
                   </CardRow>
                 )}
+                {/* 추천받은 곳으로 바로 일정 만들기 — 날짜·이동수단만 고르면 된다 */}
+                {m.places && m.places.length >= 2 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      addPlaces(m.places!)
+                      navigate(ROUTES.planNew, { state: { placeIds: m.places!.map((p) => p.id), subsetLabel: 'AI챗봇이 추천한' } })
+                    }}
+                    className="pressable mt-2.5 flex h-10 items-center gap-1.5 rounded-full bg-brand-500 px-4 text-[13px] font-extrabold text-white"
+                  >
+                    <Icon name="route" size={15} strokeWidth={2.2} />
+                    이 {m.places.length}곳으로 일정 만들기
+                  </button>
+                )}
               </div>
             ))}
 
