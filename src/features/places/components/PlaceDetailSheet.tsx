@@ -10,7 +10,7 @@ import { approximateDistanceKm } from '@/lib/geo'
 import { sceneOfPlace } from '@/lib/scene'
 import { placeTitle, splitPlaceName } from '@/lib/placeName'
 import { useCandidates, useCatalog } from '@/store'
-import type { Place, PlaceDetail } from '@/types'
+import type { Place, PlaceDetail, PlaceForecast, WeatherKind } from '@/types'
 import PlaceVerificationCard from './PlaceVerificationCard'
 
 export interface PlaceDetailSheetProps {
@@ -21,6 +21,10 @@ export interface PlaceDetailSheetProps {
 // 한 번 받은 상세·근처 장소는 앱이 켜져 있는 동안 다시 부르지 않는다 (시트를 여닫을 때마다 기다리지 않게)
 const detailCache = new Map<string, PlaceDetail | null>()
 const nearbyCache = new Map<string, Place[]>()
+// 날씨는 30분만 기억한다
+const weatherCache = new Map<string, { at: number; value: PlaceForecast }>()
+const WEATHER_ICON: Record<WeatherKind, IconName> = { sun: 'sun', partly: 'cloud-sun', cloud: 'cloud', fog: 'fog', rain: 'rain', snow: 'snow', storm: 'storm' }
+const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토']
 
 /** 장소 상세 바텀시트 */
 export default function PlaceDetailSheet({ place, onClose }: PlaceDetailSheetProps) {
@@ -39,6 +43,7 @@ export default function PlaceDetailSheet({ place, onClose }: PlaceDetailSheetPro
   // undefined = 불러오는 중, null = 상세 없음(카카오 장소·조회 실패)
   const [detail, setDetail] = useState<PlaceDetail | null | undefined>(undefined)
   const [nearby, setNearby] = useState<Place[]>([])
+  const [forecast, setForecast] = useState<PlaceForecast | null>(null)
   const [expanded, setExpanded] = useState(false)
 
   const open = Boolean(place)
@@ -58,6 +63,19 @@ export default function PlaceDetailSheet({ place, onClose }: PlaceDetailSheetPro
           if (alive) setDetail(r.detail)
         })
         .catch(() => alive && setDetail(null))
+    }
+
+    const cachedWeather = weatherCache.get(shownId)
+    if (cachedWeather && Date.now() - cachedWeather.at < 30 * 60000) setForecast(cachedWeather.value)
+    else {
+      setForecast(null)
+      api
+        .getPlaceWeather(shownId)
+        .then((r) => {
+          weatherCache.set(shownId, { at: Date.now(), value: r })
+          if (alive) setForecast(r)
+        })
+        .catch(() => {})
     }
 
     if (nearbyCache.has(shownId)) setNearby(nearbyCache.get(shownId)!)
@@ -187,6 +205,35 @@ export default function PlaceDetailSheet({ place, onClose }: PlaceDetailSheetPro
               />
             ))}
           </div>
+        )}
+
+        {forecast?.available && (
+          <section className="mt-4">
+            <p className="flex items-baseline justify-between text-[13px] font-extrabold text-ink-900">
+              날씨
+              <span className="text-[11px] font-medium text-ink-300">{forecast.source}</span>
+            </p>
+            <div className="mt-2 grid grid-cols-5 rounded-2xl py-3 ring-1 ring-inset ring-ink-100">
+              {forecast.days.map((d, i) => (
+                <div key={d.date} className="flex flex-col items-center gap-1 text-center">
+                  <span className="text-[11.5px] font-bold text-ink-500">
+                    {i === 0 ? '오늘' : DAY_NAMES[new Date(`${d.date}T00:00:00`).getDay()]}
+                  </span>
+                  <Icon name={WEATHER_ICON[d.kind]} size={20} strokeWidth={1.9} className="text-brand-600" />
+                  <span className="text-[12.5px] font-extrabold tabular-nums text-ink-900">
+                    {Math.round(d.tmin)}° / {Math.round(d.tmax)}°
+                  </span>
+                  <span className="text-[11px] font-semibold tabular-nums text-ink-500">{d.pop !== null ? `${d.pop}%` : ''}</span>
+                </div>
+              ))}
+            </div>
+            {forecast.alerts.length > 0 && (
+              <p className="mt-2 flex items-center gap-1.5 text-[12.5px] font-extrabold text-coral-600">
+                <Icon name="alert" size={14} strokeWidth={2.2} className="shrink-0" />
+                {forecast.alerts.join(' · ')}
+              </p>
+            )}
+          </section>
         )}
 
         {infoRows.length > 0 && (
