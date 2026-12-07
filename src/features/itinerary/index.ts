@@ -1,5 +1,6 @@
 export { default as AlternativePlaces } from './components/AlternativePlaces'
 export { default as DayReorderList } from './components/DayReorderList'
+export { default as TripCostRow } from './components/TripCostRow'
 export { default as IndoorSwapSheet } from './components/IndoorSwapSheet'
 export { default as DayWeather } from './components/DayWeather'
 export { default as DaySummary } from './components/DaySummary'

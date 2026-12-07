@@ -23,6 +23,9 @@ export interface TimelineItemProps {
   onSwapIndoor?: () => void
   /** 그날 이 장소가 붐빌 것으로 예상되면 true (관광공사 집중률) */
   busy?: boolean
+  /** 다녀온 곳 기록 버튼 (지난·오늘 일정, 로그인했을 때만). visited 는 남긴 별점(없으면 0) 또는 undefined(아직 안 남김) */
+  onVisit?: () => void
+  visited?: number
 }
 
 /** 일정 시간표의 한 줄 (시각 · 정거장 번호 · 장소) */
@@ -37,6 +40,8 @@ export default function TimelineItem({
   weather,
   onSwapIndoor,
   busy = false,
+  onVisit,
+  visited,
 }: TimelineItemProps) {
   const slot = SLOT_META[item.slot]
   // 야외인데 그 시각에 비·눈이면 한 번만 알린다
@@ -77,9 +82,26 @@ export default function TimelineItem({
           </p>
         )}
         {item.note && <p className="mt-0.5 line-clamp-1 text-[12px] text-ink-300">{item.note}</p>}
-        {(item.recommended || showPet || wetOutdoor || busy) && (
+        {(item.recommended || showPet || wetOutdoor || busy || onVisit) && (
           <div className="mt-1.5 flex flex-wrap items-center gap-1">
             {item.recommended && <Badge className="bg-amber-50 text-amber-700">주변 추천</Badge>}
+            {onVisit && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onVisit()
+                }}
+                className={
+                  visited !== undefined
+                    ? 'pressable-sm inline-flex items-center gap-1 rounded-md bg-brand-50 px-1.5 py-0.5 text-[11.5px] font-extrabold text-brand-600'
+                    : 'pressable-sm inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11.5px] font-extrabold text-ink-500 ring-1 ring-inset ring-ink-200'
+                }
+              >
+                <Icon name="check" size={11} strokeWidth={2.6} />
+                {visited !== undefined ? `다녀옴${visited ? ` ★${visited}` : ''}` : '다녀왔어요'}
+              </button>
+            )}
             {busy && <Badge className="bg-amber-50 text-amber-700">붐빔 예상</Badge>}
             {wetOutdoor && <Badge className="bg-amber-50 text-amber-700">야외 · {weather.kind === 'snow' ? '눈' : '비'} 예보</Badge>}
             {wetOutdoor && onSwapIndoor && (

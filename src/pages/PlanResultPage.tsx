@@ -13,6 +13,7 @@ import {
   DayTabs,
   DayWeather,
   IndoorSwapSheet,
+  TripCostRow,
   weatherAt,
   ExcludedPlaces,
   ItineraryWarnings,
@@ -37,6 +38,7 @@ import { preloadKakaoShare, shareItinerary } from '@/lib/kakaoShare'
 import { useCandidates, useCatalog, useTrip } from '@/store'
 import { ROUTES } from '@/app/routes'
 import { usePushPrimer } from '@/features/push/PushPrimer'
+import { useVisits, VisitSheet } from '@/features/visits'
 import type { Festival, Itinerary, Place, TripCrowd, TripWeather } from '@/types'
 
 function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
@@ -80,6 +82,11 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
   }, [mapOpen])
   const [reordering, setReordering] = useState(false)
 
+  // 다녀온 곳 기록 (로그인했을 때만, 오늘·지난 날짜에)
+  const visits = useVisits()
+  const [visitFor, setVisitFor] = useState<Place | null>(null)
+  const [visitBusy, setVisitBusy] = useState(false)
+
   // 날씨 — 장소 좌표 기준 예보. 못 받아도 일정은 그대로 보인다
   const [weather, setWeather] = useState<TripWeather | null>(null)
   const [crowd, setCrowd] = useState<TripCrowd | null>(null)
@@ -110,7 +117,14 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
 
   const dayIdx = itinerary.days.findIndex((d) => d.day === day.day)
   const prevDay = itinerary.days[dayIdx - 1]
-  const prevDayLast = prevDay ? getPlace(prevDay.items[prevDay.items.length - 1]?.placeId) : undefined
+  // 뚜벅이 도착지(역·터미널) — 첫날은 여기서 출발한다
+  const arrival = itinerary.summary.arrival
+  const arrivalPlace = useMemo(
+    () => (arrival ? ({ id: `hub-${arrival.id}`, name: arrival.name, lat: arrival.lat, lng: arrival.lng } as Place) : undefined),
+    [arrival],
+  )
+  const prevDayLast = prevDay ? getPlace(prevDay.items[prevDay.items.length - 1]?.placeId) : dayIdx === 0 ? arrivalPlace : undefined
+  const isLastDay = dayIdx === itinerary.days.length - 1
 
   const orderKey = `${itinerary.id}-${day.day}`
   const customOrder = dayOrders[orderKey]
@@ -384,6 +398,8 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
         }}
       />
 
+      <TripCostRow itinerary={itinerary} getPlace={getPlace} />
+
       <TripFestivals festivals={tripFestivals} onOpen={setFestivalDetail} />
 
       {isMultiDay && (
@@ -456,6 +472,7 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
                   move={item.moveFromPrev}
                   from={i > 0 ? getPlace(items[i - 1].placeId) : prevDayLast}
                   to={place}
+                  fromLabel={i === 0 && dayIdx === 0 && arrival ? arrival.name : undefined}
                 />
               )}
               <TimelineItem
@@ -467,6 +484,8 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
                 weather={weatherAt(dayWeather?.places.find((w) => w.placeId === place.id), item.startTime)}
                 onSwapIndoor={isMine ? () => openIndoorSwap(place) : undefined}
                 busy={busyIds.has(place.id)}
+                onVisit={visits.enabled && isMine && day.date <= todayYmd ? () => setVisitFor(place) : undefined}
+                visited={visits.get(place.id) ? (visits.get(place.id)!.rating ?? 0) : undefined}
                 onOpen={() => setDetail(place)}
                 onExclude={isMine ? () => {
                   toggleExcluded(place.id)
@@ -479,6 +498,15 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
       </ol>
       )}
 
+      {/* 뚜벅이: 마지막 날 끝에 도착지로 돌아가는 이동 */}
+      {arrival?.returnMinutes !== undefined && isLastDay && !reordering && (
+        <p className="mx-5 mt-3 flex flex-wrap items-center gap-x-1.5 text-[12px] font-semibold tabular-nums text-ink-500">
+          <Icon name="route" size={13} className="shrink-0" />
+          <span className="font-extrabold text-ink-900">{arrival.name}</span>까지 {arrival.returnKm}km · 약 {formatMinutes(arrival.returnMinutes)}
+          {arrival.returnTaxiFare !== undefined && <span className="text-ink-300">· 택시 약 {arrival.returnTaxiFare.toLocaleString('ko-KR')}원</span>}
+        </p>
+      )}
+
       <ExcludedPlaces places={excludedPlaces} onRestore={toggleExcluded} />
       {removedHere && (
         <AlternativePlaces
@@ -489,6 +517,39 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
           onAdd={replaceWith}
         />
       )}
+
+      <VisitSheet
+        place={visitFor}
+        current={visitFor ? visits.get(visitFor.id) : undefined}
+        busy={visitBusy}
+        onClose={() => setVisitFor(null)}
+        onSave={async (rating, note) => {
+          if (!visitFor) return
+          setVisitBusy(true)
+          try {
+            await visits.save({ placeId: visitFor.id, visitedOn: day.date, rating, note, tripId: itinerary.id })
+            toast('다녀온 곳에 남겼어요', 'success')
+            setVisitFor(null)
+          } catch {
+            toast('기록을 남기지 못했어요. 잠시 후 다시 시도해 주세요.', 'warn')
+          } finally {
+            setVisitBusy(false)
+          }
+        }}
+        onRemove={async () => {
+          if (!visitFor) return
+          setVisitBusy(true)
+          try {
+            await visits.remove(visitFor.id)
+            toast('기록을 지웠어요', 'remove')
+            setVisitFor(null)
+          } catch {
+            toast('지우지 못했어요. 잠시 후 다시 시도해 주세요.', 'warn')
+          } finally {
+            setVisitBusy(false)
+          }
+        }}
+      />
 
       <IndoorSwapSheet
         from={indoorFor}
