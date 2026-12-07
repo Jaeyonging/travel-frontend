@@ -11,6 +11,8 @@ import {
   DayReorderList,
   DaySummary,
   DayTabs,
+  DayWeather,
+  weatherAt,
   ExcludedPlaces,
   ItineraryWarnings,
   MoveBadge,
@@ -34,7 +36,7 @@ import { preloadKakaoShare, shareItinerary } from '@/lib/kakaoShare'
 import { useCandidates, useCatalog, useTrip } from '@/store'
 import { ROUTES } from '@/app/routes'
 import { usePushPrimer } from '@/features/push/PushPrimer'
-import type { Festival, Itinerary, Place } from '@/types'
+import type { Festival, Itinerary, Place, TripWeather } from '@/types'
 
 function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
   const navigate = useNavigate()
@@ -77,9 +79,27 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
   }, [mapOpen])
   const [reordering, setReordering] = useState(false)
 
+  // 날씨 — 장소 좌표 기준 예보. 못 받아도 일정은 그대로 보인다
+  const [weather, setWeather] = useState<TripWeather | null>(null)
+  useEffect(() => {
+    let alive = true
+    api.getTripWeather(itinerary.id).then((w) => alive && setWeather(w)).catch(() => {})
+    return () => {
+      alive = false
+    }
+    // 장소를 바꾸면(replace) 일정 객체가 새로 와서 다시 받는다
+  }, [itinerary])
+
   const isMultiDay = itinerary.days.length > 1
   const day = itinerary.days[Math.min(dayIndex, itinerary.days.length - 1)]
   const dayColor = DAY_COLORS[dayIndex % DAY_COLORS.length]
+  const dayWeather = weather?.days.find((d) => d.day === day.day)
+  const weatherKinds = useMemo(
+    () => Object.fromEntries((weather?.days ?? []).filter((d) => d.summary).map((d) => [d.date, d.summary!.kind])),
+    [weather],
+  )
+  const today = new Date()
+  const todayYmd = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
 
   const dayIdx = itinerary.days.findIndex((d) => d.day === day.day)
   const prevDay = itinerary.days[dayIdx - 1]
@@ -327,7 +347,7 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
 
       {isMultiDay && (
         <div className="pt-4">
-          <DayTabs days={itinerary.days} activeIndex={dayIndex} onChange={setDayIndex} />
+          <DayTabs days={itinerary.days} activeIndex={dayIndex} onChange={setDayIndex} weather={weatherKinds} />
         </div>
       )}
 
@@ -352,6 +372,8 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
         startChanged={Boolean(dayStart)}
         onChangeStart={isMine ? (t) => { setDayStart(orderKey, t); if (t) toast(`${t}부터 시작하도록 시간을 다시 계산했어요`) } : undefined}
       />
+
+      {weather && <DayWeather weather={dayWeather} upcoming={day.date >= todayYmd} />}
 
       {customOrder && (
         <div className="mx-5 mt-3 flex items-center gap-2 rounded-2xl bg-amber-50 px-3.5 py-2.5">
@@ -401,6 +423,7 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
                 index={i + 1}
                 color={dayColor}
                 showPet={itinerary.companion === 'pet'}
+                weather={weatherAt(dayWeather?.places.find((w) => w.placeId === place.id), item.startTime)}
                 onOpen={() => setDetail(place)}
                 onExclude={isMine ? () => {
                   toggleExcluded(place.id)

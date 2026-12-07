@@ -5,6 +5,7 @@ import { CATEGORY_META, SLOT_META } from '@/lib/constants'
 import { sceneOfPlace } from '@/lib/scene'
 import { placeTitle } from '@/lib/placeName'
 import type { ItineraryItem, Place } from '@/types'
+import { WEATHER_ICON, isWet, type HourWeather } from '../utils/weather'
 
 export interface TimelineItemProps {
   item: ItineraryItem
@@ -16,6 +17,8 @@ export interface TimelineItemProps {
   onExclude?: () => void
   /** 반려동물 동행 일정 — 동반 가능 여부를 배지로 */
   showPet?: boolean
+  /** 이 장소에 도착하는 시각의 날씨 (예보가 있을 때만) */
+  weather?: HourWeather
 }
 
 /** 일정 시간표의 한 줄 (시각 · 정거장 번호 · 장소) */
@@ -27,8 +30,11 @@ export default function TimelineItem({
   onOpen,
   onExclude,
   showPet = false,
+  weather,
 }: TimelineItemProps) {
   const slot = SLOT_META[item.slot]
+  // 야외인데 그 시각에 비·눈이면 한 번만 알린다
+  const wetOutdoor = weather && !place.indoor && isWet(weather.kind)
 
   return (
     <div
@@ -57,11 +63,19 @@ export default function TimelineItem({
         <p className="mt-0.5 text-[12.5px] font-semibold tabular-nums text-ink-700">
           {item.startTime}
           {item.endTime && ` – ${item.endTime}`}
+          {weather && (
+            <span className="ml-2 inline-flex items-center gap-1 whitespace-nowrap align-[-2px] text-ink-500">
+              <Icon name={WEATHER_ICON[weather.kind]} size={13} strokeWidth={2.1} />
+              {Math.round(weather.temp)}°
+              {weather.pop !== null && <span>· 강수 {weather.pop}%</span>}
+            </span>
+          )}
         </p>
         {item.note && <p className="mt-0.5 line-clamp-1 text-[12px] text-ink-300">{item.note}</p>}
-        {(item.recommended || showPet) && (
+        {(item.recommended || showPet || wetOutdoor) && (
           <div className="mt-1.5 flex flex-wrap items-center gap-1">
             {item.recommended && <Badge className="bg-amber-50 text-amber-700">주변 추천</Badge>}
+            {wetOutdoor && <Badge className="bg-amber-50 text-amber-700">야외 · {weather.kind === 'snow' ? '눈' : '비'} 예보</Badge>}
             {showPet && (place.pet ? (
               <Badge className="bg-forest-50 text-forest-600">
                 <Icon name="paw" size={10} strokeWidth={2.4} />
