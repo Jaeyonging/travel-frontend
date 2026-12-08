@@ -5,6 +5,7 @@ import { placeTitle } from '@/lib/placeName'
 import MockMap, { type MapLink } from '@/components/map'
 import { Button, Sheet, StatRow } from '@/components/ui'
 import { ActionBar } from '@/components/layout'
+import { useIsTabletWide } from '@/lib/tablet'
 import { ErrorState, LoadingScreen, useToast } from '@/components/feedback'
 import {
   AlternativePlaces,
@@ -69,6 +70,16 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
   const [festivalDetail, setFestivalDetail] = useState<Festival | null>(null)
   const [splitOpen, setSplitOpen] = useState(false)
   const [mapOpen, setMapOpen] = useState(false)
+  // 두 칸 화면(가로 태블릿)의 지도 높이 = 보이는 화면 높이
+  const split = useIsTabletWide()
+  const [paneHeight, setPaneHeight] = useState(() => window.innerHeight)
+  useEffect(() => {
+    if (!split) return
+    const sync = () => setPaneHeight(window.innerHeight)
+    sync()
+    window.addEventListener('resize', sync)
+    return () => window.removeEventListener('resize', sync)
+  }, [split])
   useEffect(() => preloadKakaoShare(), []) // 공유 버튼 누르기 전에 SDK 준비
   // 바텀시트가 화면 밖에서 올라오는 동안 지도를 만들면 마커 위치가 어긋난다 → 애니메이션이 끝난 뒤 마운트
   const [sheetMapReady, setSheetMapReady] = useState(false)
@@ -339,7 +350,9 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
   }
 
   return (
-    <div>
+    // 가로로 든 태블릿: 왼쪽에 일정(지금 화면 그대로), 오른쪽에 화면 높이를 꽉 채운 지도가 붙어 있다
+    <div className={split ? 'flex items-start' : undefined}>
+    <div className={split ? 'w-[480px] shrink-0' : undefined}>
       <TripHero itinerary={itinerary} onShare={copyLink} />
 
       {!isMine && (
@@ -408,6 +421,7 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
         </div>
       )}
 
+      {!split && (
       <div className="relative w-full">
         <MockMap markers={allMarkers} paths={paths} links={links} route height={200} showLabels={false} />
         <button
@@ -418,6 +432,7 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
           전체 동선 크게 보기
         </button>
       </div>
+      )}
 
       <DaySummary
         day={day}
@@ -681,6 +696,14 @@ function PlanResultView({ itinerary }: { itinerary: Itinerary }) {
 
       <PlaceDetailSheet place={detail} onClose={() => setDetail(null)} />
       <FestivalDetailSheet festival={festivalDetail} overlapsTrip onClose={() => setFestivalDetail(null)} />
+    </div>
+    {split && (
+      <aside className="sticky top-0 min-w-0 flex-1 p-3 pl-0" style={{ height: paneHeight }}>
+        <div className="h-full overflow-hidden rounded-3xl shadow-card">
+          <MockMap markers={allMarkers} paths={paths} links={links} route height={paneHeight - 24} onSelect={(id) => setDetail(getPlace(id) ?? null)} />
+        </div>
+      </aside>
+    )}
     </div>
   )
 }

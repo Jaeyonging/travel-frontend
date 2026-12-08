@@ -9,6 +9,7 @@ import { isFullscreenRoute } from './navigation'
 import AnalysisBanner from '@/features/sns/components/AnalysisBanner'
 import { useEdgeSwipeBack } from '@/hooks/useEdgeSwipeBack'
 import { isNativeApp } from '@/lib/native'
+import { useIsTabletWide } from '@/lib/tablet'
 
 /**
  * 앱 셸 — 데스크톱에서도 480px 모바일 앱 화면으로 중앙 정렬됩니다.
@@ -19,12 +20,14 @@ export default function AppShell() {
   const { pathname } = useLocation()
   const { candidateIds } = useCandidates()
   const fullscreen = isFullscreenRoute(pathname)
+  // 가로로 든 태블릿의 일정 결과 화면은 두 칸(일정 + 지도)이라 본문 폭 제한을 푼다
+  const split = useIsTabletWide() && /^\/plan\/(?!new$)[^/]+$/.test(pathname)
   // iOS 앱: 네이티브 뒤로 제스처 대신 웹에서 가장자리 스와이프를 받아 화면 부분만 뒤로 (탭바 고정)
   useEdgeSwipeBack(isNativeApp())
 
   return (
     <div className="flex min-h-dvh justify-center bg-parchment tablet:bg-paper tablet:pl-[var(--rail-w)]">
-      <div className="relative flex w-full max-w-[480px] flex-col bg-paper lg:shadow-app tablet:max-w-[840px] tablet:shadow-none">
+      <div className={cn('relative flex w-full max-w-[480px] flex-col bg-paper lg:shadow-app tablet:shadow-none', split ? 'tablet:max-w-none' : 'tablet:max-w-[840px]')}>
         <OfflineBanner />
         <AnalysisBanner />
 
