@@ -4,7 +4,7 @@ import { COLLECTIONS } from '../constants'
 /** 테마 컬렉션 2열 그리드 */
 export default function CollectionGrid({ onSelect }: { onSelect: () => void }) {
   return (
-    <div className="grid grid-cols-2 gap-3 px-5">
+    <div className="grid grid-cols-2 gap-3 px-5 tablet:grid-cols-4">
       {COLLECTIONS.map((collection) => (
         <button
           key={collection.id}

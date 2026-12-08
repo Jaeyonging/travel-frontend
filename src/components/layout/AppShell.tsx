@@ -11,6 +11,7 @@ import { isNativeApp } from '@/lib/native'
 
 /**
  * 앱 셸 — 데스크톱에서도 480px 모바일 앱 화면으로 중앙 정렬됩니다.
+ * 태블릿만 다르다: 왼쪽 세로 메뉴(--rail-w)만큼 비키고 본문 폭을 840px 까지 넓힌다.
  * 라우트마다 ErrorBoundary를 두어 한 화면의 오류가 앱 전체를 죽이지 않게 합니다.
  */
 export default function AppShell() {
@@ -21,8 +22,8 @@ export default function AppShell() {
   useEdgeSwipeBack(isNativeApp())
 
   return (
-    <div className="flex min-h-dvh justify-center bg-parchment">
-      <div className="relative flex w-full max-w-[480px] flex-col bg-paper lg:shadow-app">
+    <div className="flex min-h-dvh justify-center bg-parchment tablet:bg-paper tablet:pl-[var(--rail-w)]">
+      <div className="relative flex w-full max-w-[480px] flex-col bg-paper lg:shadow-app tablet:max-w-[840px] tablet:shadow-none">
         <OfflineBanner />
         <AnalysisBanner />
 

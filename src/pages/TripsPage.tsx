@@ -54,7 +54,7 @@ export default function TripsPage() {
         </button>
       </div>
 
-      <div className="space-y-3 px-5 pt-3">
+      <div className="space-y-3 px-5 pt-3 tablet:grid tablet:grid-cols-2 tablet:gap-3 tablet:space-y-0">
         {upcoming.map((trip) => (
           <div key={trip.id} className="surface overflow-hidden">
             <TripCard itinerary={trip} onOpen={() => navigate(ROUTES.plan(trip.id))} />

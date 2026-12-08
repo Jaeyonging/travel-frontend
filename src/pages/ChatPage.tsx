@@ -142,7 +142,7 @@ export default function ChatPage() {
   }
 
   return (
-    <div className={cn('flex flex-col overflow-hidden', PIN_PAGE && 'fixed inset-x-0 top-0 z-10 bg-paper')} style={{ height }}>
+    <div className={cn('flex flex-col overflow-hidden', PIN_PAGE && 'fixed inset-x-0 top-0 z-10 bg-paper tablet:left-[var(--rail-w)] tablet:mx-auto tablet:max-w-[840px]')} style={{ height }}>
       <TopBar
         back
         title="AI챗봇"

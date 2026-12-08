@@ -104,7 +104,7 @@ export default function Sheet({ open, onClose, title, children }: SheetProps) {
   const offset = Math.max(dragY, 0)
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-center" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-50 flex justify-center tablet:pl-[var(--rail-w)]" role="dialog" aria-modal="true">
       <div
         className={cn(
           'absolute inset-0 bg-ink-900/45',
@@ -116,6 +116,8 @@ export default function Sheet({ open, onClose, title, children }: SheetProps) {
       <div
         className={cn(
           'gpu relative mt-auto w-full max-w-[480px] rounded-t-3xl bg-white shadow-sheet',
+          // 태블릿: 바닥에 붙은 시트 대신 화면 가운데 뜨는 창
+          'tablet:my-auto tablet:max-w-[560px] tablet:overflow-hidden tablet:rounded-3xl',
           !manual && (closing ? 'animate-sheet-down' : 'animate-sheet-up'),
         )}
         style={

@@ -64,7 +64,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
       {/* 상단 토스트 — 앱 셸 폭에 맞춰 중앙 정렬 */}
       <div
-        className="pointer-events-none fixed inset-x-0 top-0 z-[70] mx-auto flex w-full max-w-[480px] justify-center px-4"
+        className="pointer-events-none fixed inset-x-0 top-0 z-[70] mx-auto flex w-full max-w-[480px] justify-center px-4 tablet:left-[var(--rail-w)] tablet:w-auto"
         style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 14px)' }}
       >
         {toast && t && (

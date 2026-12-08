@@ -1,3 +1,5 @@
+import plugin from 'tailwindcss/plugin'
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
@@ -227,5 +229,6 @@ export default {
       },
     },
   },
-  plugins: [],
+  // tablet: — 아이패드·안드로이드 태블릿에서만 (lib/tablet.ts 가 <html> 에 .tablet 을 붙인다). 데스크톱은 해당 없음
+  plugins: [plugin(({ addVariant }) => addVariant('tablet', '.tablet &'))],
 }

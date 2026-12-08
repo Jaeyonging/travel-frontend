@@ -31,7 +31,7 @@ export default function AnalysisBanner() {
   const stageLabel = ANALYSIS_STEPS[Math.min(STAGE_INDEX[job.stage], ANALYSIS_STEPS.length - 1)]
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-[62px] z-40 flex justify-center px-4">
+    <div className="pointer-events-none fixed inset-x-0 top-[62px] z-40 flex justify-center px-4 tablet:left-[var(--rail-w)]">
       <div
         role="status"
         className="pointer-events-auto flex max-w-[440px] items-center gap-2 rounded-full bg-brand-600 py-2 pl-3 pr-1.5 text-white shadow-[0_8px_22px_-10px_rgba(20,21,23,.5)] animate-fade-up"
