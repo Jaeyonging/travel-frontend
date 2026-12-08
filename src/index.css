@@ -1,5 +1,4 @@
-/* Wanted Sans (OFL) — 필요한 글자만 나눠 받는 split 버전 */
-@import url('https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css');
+/* Wanted Sans 는 index.html 의 <link> 로 받는다 (CSS 안의 @import 는 이 파일을 다 받은 뒤에야 시작돼 글꼴이 늦게 뜬다) */
 
 @tailwind base;
 @tailwind components;
@@ -119,10 +118,12 @@
     @apply flex items-center gap-2.5 border-b border-ink-100 px-4 py-3;
   }
   /* 스크롤에 붙는 상단 바 — 종이 위에 얹힌 유리 */
+  /*
+   * 블러는 뺐다 — 화면 위에 늘 붙어 있는 바에 backdrop-filter 를 걸면 스크롤하는 내내 그 밑을 매 프레임 다시 흐려야 해서
+   * 보급형 폰·태블릿에서 버벅였다. 원래도 96% 불투명이라 눈에 보이는 차이는 거의 없다.
+   */
   .glass-bar {
-    background: rgba(244, 250, 248, 0.96);
-    backdrop-filter: saturate(180%) blur(14px);
-    -webkit-backdrop-filter: saturate(180%) blur(14px);
+    background: theme('colors.paper');
   }
   /* 섹션 등장 — 아래에서 살짝 올라오며 나타남 (transform/opacity만 사용) */
   .reveal {

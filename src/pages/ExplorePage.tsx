@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import Icon from '@/components/icon'
 import TripMap from '@/components/map'
@@ -95,7 +95,9 @@ export default function ExplorePage() {
 
   // 전체 카탈로그가 수천 곳이라 한 번에 다 그리지 않고,
   // 목록 끝 감지(IntersectionObserver)로 스크롤에 따라 이어서 렌더링
-  const PAGE_SIZE = 40
+  // 처음엔 24장, 이어 붙일 땐 12장씩(2열·3열 모두 줄이 딱 맞는다) — 한 번에 많이 붙일수록 그 순간 스크롤이 멈칫한다
+  const PAGE_SIZE = 24
+  const MORE_SIZE = 12
   const [limit, setLimit] = useState(PAGE_SIZE)
   // 필터·정렬·검색이 바뀌면 첫 결과부터 보이도록 맨 위로 (페이지가 줄어 어중간하게 튀는 대신 일관되게).
   // 결과 배열(result)이 아니라 조건 값으로 본다 — 장소 상세를 열면 '근처 가볼 만한 곳'이 카탈로그에 더해져
@@ -152,9 +154,10 @@ export default function ExplorePage() {
     if (!el) return
     const io = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting) setLimit((prev) => prev + PAGE_SIZE)
+        // 급하지 않은 갱신으로 돌려 스크롤·터치가 먼저 처리되게 한다
+        if (entries[0].isIntersecting) startTransition(() => setLimit((prev) => prev + MORE_SIZE))
       },
-      { rootMargin: '800px 0px' }, // 끝에 닿기 전에 미리 로드
+      { rootMargin: '1200px 0px' }, // 끝에 닿기 전에 미리 로드
     )
     io.observe(el)
     observerRef.current = io
@@ -167,6 +170,11 @@ export default function ExplorePage() {
     toggleCandidate(place.id)
     toast(wasSaved ? '담은 곳에서 뺐어요' : '담은 곳에 추가했어요', wasSaved ? 'remove' : 'success')
   }
+
+  // 카드(memo)에 늘 같은 함수를 넘기려고 최신 구현은 ref 에 둔다
+  const toggleRef = useRef(handleToggle)
+  toggleRef.current = handleToggle
+  const onToggleCard = useCallback((place: Place) => toggleRef.current(place), [])
 
   return (
     <div>
@@ -365,8 +373,8 @@ export default function ExplorePage() {
                           width="full"
                           place={place}
                           saved={isCandidate(place.id)}
-                          onToggle={() => handleToggle(place)}
-                          onOpen={() => setDetail(place)}
+                          onToggle={onToggleCard}
+                          onOpen={setDetail}
                         />
                       </li>
                     ))}
@@ -382,8 +390,8 @@ export default function ExplorePage() {
                     width="full"
                     place={place}
                     saved={isCandidate(place.id)}
-                    onToggle={() => handleToggle(place)}
-                    onOpen={() => setDetail(place)}
+                    onToggle={onToggleCard}
+                    onOpen={setDetail}
                   />
                 </li>
               ))}

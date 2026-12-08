@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { memo, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 import { thumb, type ThumbWidth } from '@/lib/thumb'
 import { DAYTIME_MOODS, MOODS, type Mood } from './moods'
@@ -29,28 +29,33 @@ export interface PhotoProps {
  * 사진이 없는 장소는 일러스트 풍경으로 폴백합니다.
  * 씬 구현은 scenes.tsx, 색은 moods.ts로 분리되어 있습니다.
  */
-export default function Photo({ seed, src, width = 480, alt = '', kind = 'beach', mood, className, children }: PhotoProps) {
-  const scene = useMemo(() => buildScene(seed, kind, mood), [seed, kind, mood])
+function Photo({ seed, src, width = 480, alt = '', kind = 'beach', mood, className, children }: PhotoProps) {
   const [failed, setFailed] = useState(false)
   useEffect(() => setFailed(false), [src])
 
   const photoUrl = !failed ? thumb(src, width) : null
+  // 일러스트는 실사진이 없거나 못 받았을 때만 만든다. 예전엔 사진 뒤에 늘 깔아서
+  // 사진 한 장마다 SVG 도형 수십 개가 붙었고, 목록 화면 DOM 의 3분의 2가 보이지도 않는 그림이었다
+  const scene = useMemo(() => (photoUrl ? null : buildScene(seed, kind, mood)), [photoUrl, seed, kind, mood])
 
   return (
     <div className={cn('relative overflow-hidden bg-ink-100', className)}>
-      <svg
-        viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
-        preserveAspectRatio="xMidYMid slice"
-        className="absolute inset-0 h-full w-full"
-        aria-hidden="true"
-      >
-        {scene}
-      </svg>
+      {scene && (
+        <svg
+          viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+          preserveAspectRatio="xMidYMid slice"
+          className="absolute inset-0 h-full w-full"
+          aria-hidden="true"
+        >
+          {scene}
+        </svg>
+      )}
       {photoUrl && (
         <img
           src={photoUrl}
           alt={alt}
           loading="lazy"
+          decoding="async"
           onError={() => setFailed(true)}
           className="absolute inset-0 h-full w-full object-cover"
         />
@@ -59,6 +64,8 @@ export default function Photo({ seed, src, width = 480, alt = '', kind = 'beach'
     </div>
   )
 }
+
+export default memo(Photo)
 
 function buildScene(seed: string, kind: SceneKind, forcedMood?: Mood) {
   const rand = createRandom(seed)

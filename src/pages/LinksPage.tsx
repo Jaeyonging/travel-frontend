@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import Icon from '@/components/icon'
 import { Button, Chip, EmptyState } from '@/components/ui'
@@ -132,7 +132,8 @@ export default function LinksPage() {
     api
       .getSnsLibrary({ q, city, page: lastPage.page + 1 })
       .then((page) => {
-        if (key === queryKeyRef.current) setPages((prev) => [...prev, page])
+        // 급하지 않은 갱신으로 — 스크롤 중에 붙으니 터치가 먼저 처리되게
+        if (key === queryKeyRef.current) startTransition(() => setPages((prev) => [...prev, page]))
       })
       .catch(() => {
         if (key === queryKeyRef.current) setMoreError(true)
@@ -145,7 +146,7 @@ export default function LinksPage() {
       })
   }, [lastPage, q, city])
 
-  // 무한 스크롤: 목록 끝 표시가 화면 아래 400px 안에 들어오면 다음 쪽
+  // 무한 스크롤: 목록 끝 표시가 화면 아래 1000px 안에 들어오면 다음 쪽
   const sentinelRef = useRef<HTMLDivElement>(null)
   const canLoadMore = tab === 'all' && Boolean(lastPage?.hasMore) && !moreError
   useEffect(() => {
@@ -153,7 +154,7 @@ export default function LinksPage() {
     if (!el || !canLoadMore) return
     const io = new IntersectionObserver((entries) => {
       if (entries.some((e) => e.isIntersecting)) loadMore()
-    }, { rootMargin: '0px 0px 400px 0px' })
+    }, { rootMargin: '0px 0px 1000px 0px' })
     io.observe(el)
     return () => io.disconnect()
   }, [canLoadMore, loadMore])
@@ -162,7 +163,7 @@ export default function LinksPage() {
 
   const items = tab === 'mine' ? mineFiltered : allItems
   const cities = tab === 'mine' ? mineCities : allCities
-  const open = (url: string) => navigate(ROUTES.extractResult, { state: { url } })
+  const open = useCallback((url: string) => navigate(ROUTES.extractResult, { state: { url } }), [navigate])
   const filtered = Boolean(q || city)
 
   return (
@@ -280,7 +281,7 @@ export default function LinksPage() {
                   cities={it.cities}
                   placeNames={it.placeNames}
                   mine={tab === 'all' && mineIds.has(it.content.id)}
-                  onClick={() => open(it.content.url)}
+                  onOpen={open}
                 />
               </li>
             ))}

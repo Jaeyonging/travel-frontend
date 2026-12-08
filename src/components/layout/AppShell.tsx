@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { ErrorBoundary, OfflineBanner } from '@/components/feedback'
 import { useCandidates } from '@/store'
@@ -33,7 +34,10 @@ export default function AppShell() {
         >
           <main id="main">
             <ErrorBoundary resetKey={pathname}>
-              <Outlet />
+              {/* 화면 조각을 아직 못 받았으면(첫 진입 직후) 잠깐 빈 화면 — 대개는 미리 받아 둬서 안 보인다 */}
+              <Suspense fallback={<div className="min-h-[60dvh]" />}>
+                <Outlet />
+              </Suspense>
             </ErrorBoundary>
           </main>
         </PageTransition>

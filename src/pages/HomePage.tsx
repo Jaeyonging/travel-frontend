@@ -42,7 +42,7 @@ export default function HomePage() {
   const toast = useToast()
   const { ensurePushPermission } = usePushPrimer()
 
-  const { places, regions, festivals, sample, snsContents, addPlaces } = useCatalog()
+  const { places, regions, festivals, sample, snsContents, addPlaces, getPlace } = useCatalog()
   const { candidates, isCandidate, toggleCandidate } = useCandidates()
   const { getItinerary, savedTripIds } = useTrip()
   // 다가오는 여행 중 가장 가까운 것 (종료일이 오늘 이후)
@@ -123,12 +123,13 @@ export default function HomePage() {
   const featured = useMemo(() => {
     const content = snsContents[0] ?? sample
     if (!content) return null
+    // 장소는 id 색인(getPlace)으로 찾는다 — 장소마다 5천 곳을 처음부터 훑지 않게
     const found = content.extractedPlaceIds
-      .map((id) => places.find((p) => p.id === id))
+      .map((id) => getPlace(id))
       .filter((p): p is Place => Boolean(p))
     if (!found.length) return null
     return { content, places: found, example: snsContents.length === 0 }
-  }, [snsContents, sample, places])
+  }, [snsContents, sample, getPlace])
 
   // 담은 장소가 있으면 그 주변(10km) 장소를, 없으면 실사진 있는 인기 장소를 추천
   const recommended = useMemo(() => {
@@ -189,21 +190,28 @@ export default function HomePage() {
    * 인기도 데이터는 없어서 '덜 붐빈다'가 아니라 '덜 알려진 시군'이라고만 말합니다.
    */
   const hiddenGems = useMemo(() => {
+    // 카탈로그를 한 번만 훑어 시군별 개수와 후보를 같이 모은다 (시군마다 다시 훑지 않는다)
     const counts = new Map<string, number>()
-    for (const p of places) counts.set(p.city, (counts.get(p.city) ?? 0) + 1)
+    const picks = new Map<string, Place[]>()
+    for (const p of places) {
+      counts.set(p.city, (counts.get(p.city) ?? 0) + 1)
+      if (
+        p.image.startsWith('http') &&
+        (p.category === 'attraction' || p.category === 'culture') &&
+        !/캠핑|카라반|글램핑|야영|코스|구간|\[|주차장|화장실|안내소/.test(p.name)
+      ) {
+        const list = picks.get(p.city)
+        if (list) list.push(p)
+        else picks.set(p.city, [p])
+      }
+    }
     const ranked = [...counts.entries()].sort((a, b) => a[1] - b[1])
     const quiet = ranked.slice(0, Math.ceil(ranked.length / 2)).map(([city]) => city)
     const today = Math.floor(Date.now() / 86400000)
     return quiet
       .map((city) => {
-        const list = places.filter(
-          (p) =>
-            p.city === city &&
-            p.image.startsWith('http') &&
-            (p.category === 'attraction' || p.category === 'culture') &&
-            !/캠핑|카라반|글램핑|야영|코스|구간|\[|주차장|화장실|안내소/.test(p.name),
-        )
-        return list.length ? list[today % list.length] : null
+        const list = picks.get(city)
+        return list?.length ? list[today % list.length] : null
       })
       .filter((p): p is Place => Boolean(p))
   }, [places])
@@ -337,8 +345,8 @@ export default function HomePage() {
                 key={place.id}
                 place={place}
                 saved={isCandidate(place.id)}
-                onToggle={() => handleToggle(place)}
-                onOpen={() => setDetail(place)}
+                onToggle={handleToggle}
+                onOpen={setDetail}
               />
             ))}
           </HScroll>
@@ -357,8 +365,8 @@ export default function HomePage() {
                 key={place.id}
                 place={place}
                 saved={isCandidate(place.id)}
-                onToggle={() => handleToggle(place)}
-                onOpen={() => setDetail(place)}
+                onToggle={handleToggle}
+                onOpen={setDetail}
               />
             ))}
           </HScroll>
@@ -388,8 +396,8 @@ export default function HomePage() {
               key={place.id}
               place={place}
               saved={isCandidate(place.id)}
-              onToggle={() => handleToggle(place)}
-              onOpen={() => setDetail(place)}
+              onToggle={handleToggle}
+              onOpen={setDetail}
             />
           ))}
         </HScroll>

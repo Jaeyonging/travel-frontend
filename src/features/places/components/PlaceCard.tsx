@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import Photo from '@/components/photo'
 import Icon from '@/components/icon'
 import { CATEGORY_META } from '@/lib/constants'
@@ -9,14 +10,15 @@ import SaveButton from './SaveButton'
 export interface PlaceCardProps {
   place: Place
   saved: boolean
-  onToggle: () => void
-  onOpen: () => void
+  /** 장소를 인자로 받는다 — 부모가 같은 함수를 계속 넘기면 다시 그리지 않는다(memo) */
+  onToggle: (place: Place) => void
+  onOpen: (place: Place) => void
   /** 가로 캐러셀에서는 고정 폭(px), 격자에서는 'full' */
   width?: number | 'full'
 }
 
 /** 사진이 주인공인 장소 카드(흰 카드 안에 사진 + 글) — 홈 캐러셀과 탐색 격자가 같이 쓴다 */
-export default function PlaceCard({
+function PlaceCard({
   place,
   saved,
   onToggle,
@@ -30,8 +32,8 @@ export default function PlaceCard({
     <div
       role="button"
       tabIndex={0}
-      onClick={onOpen}
-      onKeyDown={(e) => e.key === 'Enter' && onOpen()}
+      onClick={() => onOpen(place)}
+      onKeyDown={(e) => e.key === 'Enter' && onOpen(place)}
       style={width === 'full' ? undefined : { width }}
       className={`pressable group cursor-pointer overflow-hidden rounded-2xl bg-white text-left shadow-card ${width === 'full' ? 'h-full w-full min-w-0' : 'shrink-0'}`}
     >
@@ -41,7 +43,7 @@ export default function PlaceCard({
           className="aspect-[1/1.08] w-full transition-transform duration-500 ease-spring group-hover:scale-[1.04]"
         />
         <div className="absolute right-2 top-2">
-          <SaveButton saved={saved} onToggle={onToggle} tone="dark" />
+          <SaveButton saved={saved} onToggle={() => onToggle(place)} tone="dark" />
         </div>
         {place.pet && (
           <span className="absolute bottom-2 right-2 grid h-6 w-6 place-items-center rounded-full bg-white/90 text-brand-600" title="반려동물 동반">
@@ -73,3 +75,6 @@ export default function PlaceCard({
     </div>
   )
 }
+
+/** 긴 목록(탐색 수백 장)에서 한 장 바뀔 때 전부 다시 그리지 않게 */
+export default memo(PlaceCard)

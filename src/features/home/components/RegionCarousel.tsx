@@ -9,17 +9,9 @@ const REGION_ORDER = ['east-coast', 'metro-near', 'mountain', 'south-coast', 'dm
 const MOSAIC_COUNT = 6
 
 /** 권역 안의 실사진 장소를 고르게(도시별로 돌아가며) 6곳 뽑는다 — 관광지·문화시설 우선 */
-function pickMosaic(places: Place[], region: Region): Place[] {
-  // 코스/구간 안내판 같은 항목은 빼고, 이름이 짧은(= 대표 명소일 가능성이 높은) 관광지부터
-  const pool = places
-    .filter(
-      (p) =>
-        p.regionId === region.id &&
-        p.image.startsWith('http') &&
-        (p.category === 'attraction' || p.category === 'culture') &&
-        !/코스|구간|\[|둘레길|올레|트레킹|등산로|주차장/.test(p.name),
-    )
-    .sort((a, b) => a.name.length - b.name.length)
+function pickMosaic(candidates: Place[], region: Region): Place[] {
+  // 이름이 짧은(= 대표 명소일 가능성이 높은) 관광지부터
+  const pool = [...candidates].sort((a, b) => a.name.length - b.name.length)
   const byCity = new Map<string, Place[]>()
   for (const p of pool) (byCity.get(p.city) ?? byCity.set(p.city, []).get(p.city)!).push(p)
   const out: Place[] = []
@@ -44,10 +36,22 @@ export default function RegionCarousel({
   places: Place[]
   onSelect: (regionId: string) => void
 }) {
-  const mosaics = useMemo(
-    () => Object.fromEntries(regions.map((r) => [r.id, pickMosaic(places, r)])),
-    [regions, places],
-  )
+  // 카탈로그(5천여 곳)는 한 번만 훑는다 — 권역별 개수와 모자이크 후보(코스/구간 안내판 같은 항목은 뺀 실사진 관광지·문화시설)를 같이 모은다
+  const { mosaics, counts } = useMemo(() => {
+    const counts: Record<string, number> = {}
+    const pools: Record<string, Place[]> = {}
+    for (const p of places) {
+      counts[p.regionId] = (counts[p.regionId] ?? 0) + 1
+      if (
+        p.image.startsWith('http') &&
+        (p.category === 'attraction' || p.category === 'culture') &&
+        !/코스|구간|\[|둘레길|올레|트레킹|등산로|주차장/.test(p.name)
+      ) {
+        ;(pools[p.regionId] ??= []).push(p)
+      }
+    }
+    return { counts, mosaics: Object.fromEntries(regions.map((r) => [r.id, pickMosaic(pools[r.id] ?? [], r)])) }
+  }, [regions, places])
 
   const ordered = [...regions].sort(
     (a, b) => REGION_ORDER.indexOf(a.id) - REGION_ORDER.indexOf(b.id),
@@ -57,7 +61,7 @@ export default function RegionCarousel({
     <HScroll>
       {ordered.map((region) => {
         const photos = mosaics[region.id] ?? []
-        const count = places.filter((p) => p.regionId === region.id).length
+        const count = counts[region.id] ?? 0
         return (
           <button
             key={region.id}

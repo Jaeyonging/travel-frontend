@@ -295,7 +295,7 @@ export default function ChatPage() {
 
           <form
             onSubmit={handleSubmit}
-            className="flex shrink-0 items-center gap-2 border-t border-ink-200 bg-white/95 px-4 pt-2.5 backdrop-blur pb-[calc(max(var(--safe-b),0.5rem)+0.625rem)]"
+            className="flex shrink-0 items-center gap-2 border-t border-ink-200 bg-white px-4 pt-2.5 pb-[calc(max(var(--safe-b),0.5rem)+0.625rem)]"
           >
             <input
               value={text}
