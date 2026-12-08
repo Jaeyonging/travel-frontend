@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import Icon from '@/components/icon'
 import { cn } from '@/lib/cn'
+import { useBackToClose } from '@/hooks/useBackToClose'
 
 const EXIT_MS = 260
 /** 이만큼 아래로 끌면 닫습니다 */
@@ -44,6 +45,9 @@ export default function Sheet({ open, onClose, title, children }: SheetProps) {
     }, EXIT_MS)
     return () => clearTimeout(timer)
   }, [open, mounted])
+
+  // 뒤로가기를 누르면 이전 화면으로 가지 않고 시트만 닫힌다
+  useBackToClose(open, onClose)
 
   // 시트가 열려 있는 동안 배경 스크롤 잠금
   useEffect(() => {
