@@ -1,21 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useSyncExternalStore } from 'react'
+import { isOnline, subscribeConnectivity } from '@/lib/connectivity'
 
-/** 브라우저 온라인/오프라인 상태 구독 */
+/** 온라인/오프라인 상태 구독 — 서버에 실제로 닿는지까지 확인한 값 */
 export function useOnlineStatus() {
-  const [online, setOnline] = useState(
-    typeof navigator === 'undefined' ? true : navigator.onLine,
-  )
-
-  useEffect(() => {
-    const goOnline = () => setOnline(true)
-    const goOffline = () => setOnline(false)
-    window.addEventListener('online', goOnline)
-    window.addEventListener('offline', goOffline)
-    return () => {
-      window.removeEventListener('online', goOnline)
-      window.removeEventListener('offline', goOffline)
-    }
-  }, [])
-
-  return online
+  return useSyncExternalStore(subscribeConnectivity, isOnline, () => true)
 }

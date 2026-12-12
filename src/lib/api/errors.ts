@@ -63,14 +63,15 @@ export function kindFromStatus(status: number): ApiErrorKind {
 export function toApiError(error: unknown): ApiError {
   if (error instanceof ApiError) return error
 
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-    return new ApiError('offline', '인터넷 연결이 끊겼습니다.', { cause: error })
-  }
   if (error instanceof DOMException && error.name === 'AbortError') {
     return new ApiError('timeout', '요청 시간이 초과되었습니다.', { cause: error })
   }
   if (error instanceof TypeError) {
     // fetch 실패(네트워크 레벨)는 TypeError로 올라옵니다.
+    // navigator.onLine 은 연결돼 있어도 false 일 때가 있어, 요청이 실제로 실패한 뒤에만 참고합니다.
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return new ApiError('offline', '인터넷 연결이 끊겼습니다.', { cause: error })
+    }
     return new ApiError('network', '서버에 연결하지 못했습니다.', { cause: error })
   }
   if (error instanceof SyntaxError) {

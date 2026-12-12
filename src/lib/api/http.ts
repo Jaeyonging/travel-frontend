@@ -1,3 +1,4 @@
+import { reportReachable } from '@/lib/connectivity'
 import { ApiError, kindFromStatus, toApiError } from './errors'
 
 const DEFAULT_TIMEOUT_MS = 15_000
@@ -13,16 +14,13 @@ export interface RequestOptions extends RequestInit {
 export async function request<T>(url: string, options: RequestOptions = {}): Promise<T> {
   const { timeoutMs = DEFAULT_TIMEOUT_MS, signal, ...init } = options
 
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-    throw new ApiError('offline', '인터넷 연결이 끊겼습니다.')
-  }
-
   const controller = new AbortController()
   const timer = window.setTimeout(() => controller.abort(), timeoutMs)
   if (signal) signal.addEventListener('abort', () => controller.abort(), { once: true })
 
   try {
     const res = await fetch(url, { ...init, signal: controller.signal })
+    reportReachable()
     if (!res.ok) {
       // 서버는 항상 { error: '사람이 읽을 수 있는 이유' }를 보낸다 — 화면에 그대로 보여준다
       let serverMessage: string | undefined
